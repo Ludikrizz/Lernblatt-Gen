@@ -107,8 +107,10 @@ def test_each_length_prints_with_its_font_and_columns(drucke, profil, schrift, s
         fonts = " ".join(f[3] for f in seite.get_fonts())
         kanten = {round(seite.search_for(f"Thema{i}")[0].x0) for i in range(3)}
         kanten |= {round(r.x0) for i in range(12) for r in seite.search_for(f"Thema{i}")}
+        treffer = sum(len(s.search_for("Thema0")) for s in doc.pages())
         # Seitenzahl unten in der Mitte
         fuss = seite.get_text(clip=fitz.Rect(200, 795, 400, 842)).strip()
     assert schrift in fonts
     assert len(kanten) == spalten
+    assert treffer == 1  # das Inhaltsverzeichnis druckt nicht mit
     assert fuss == "1"

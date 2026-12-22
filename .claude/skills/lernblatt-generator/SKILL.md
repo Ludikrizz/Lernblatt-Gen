@@ -105,7 +105,9 @@ dieselbe Seite plus die neuen Kapitel.
 4. Ist ein Rang gestiegen, kann ein Thema mehr Platz brauchen (aus einem Bullet
    wird ein Screenshot mit Rechenbeispiel). Ersetz den alten Block, statt einen
    zweiten daneben zu setzen.
-5. Skript laufen lassen. Die `.html` wird komplett neu geschrieben.
+5. Skript laufen lassen. Die `.html` wird komplett neu geschrieben. Meldet der Lauf
+   `Abschnitt entfallen`, obwohl das Thema nur umbenannt ist, setze die genannte `id`
+   beim neuen Titel: `lb.h_topic("Neuer Titel", id="…")`.
 6. Sag dem Nutzer, was dazugekommen ist: welche Kapitel, wie viele Screenshots,
    wie lang die Seite jetzt ist.
 

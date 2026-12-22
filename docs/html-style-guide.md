@@ -53,6 +53,17 @@ Lernblatt. **Verschicke diese Datei mit**, sonst zeigt der Browser eine Ersatzsc
 verschwimmen die Foliensätze zu einem Strom. Im Druck beginnt jeder Foliensatz
 (außer dem ersten) auf einer neuen Seite. In `kurz` läuft der Text weiter.
 
+## Abschnitts-IDs und Inhaltsverzeichnis
+Jeder Foliensatz und jedes Thema bekommt eine ID aus seinem Titel, etwa
+`03-grundlagen--delta-regel`. Sie hängt nicht von der Reihenfolge ab und ist in allen
+Längen gleich. Der Knopf **Inhalt** verlinkt alle Abschnitte und druckt nicht mit.
+
+- **Titel geändert:** `baue()` meldet einmalig `Abschnitt entfallen` mit der alten ID.
+  Setze sie fest: `lb.h_topic("Neuer Titel", id="03-grundlagen--delta-regel")`. Dasselbe
+  gilt für `h_deck`. Ohne feste ID ändern sich dort auch die IDs seiner Themen.
+- **Gleicher Titel im selben Foliensatz:** Die zweite ID endet auf `-2` und hängt damit
+  doch an der Reihenfolge. `baue()` meldet das. Gib dem Thema eine eigene `id`.
+
 ## PDF-Druck auf A4
 
 Der einzelne **A4**-Knopf ruft `window.print()` auf. Im Druckdialog kann das

@@ -47,7 +47,7 @@ def test_each_length_gets_its_own_file_with_the_same_topics(kurs):
     standard = lies(kurs, "Lernblatt_Probe.html")
     lang = lies(kurs, "Lernblatt_Probe_ausfuehrlich.html")
     for doc in (kurz, standard, lang):
-        assert "<h3>Kleinste Quadrate</h3>" in doc
+        assert ">Kleinste Quadrate</h3>" in doc
         assert DEFINITION in doc and "bilder/kern.png" in doc
     assert "zählen stärker" in kurz and "Das Quadrat" not in kurz and "extra.png" not in kurz
     assert "Das Quadrat" in standard and "zählen stärker" not in standard

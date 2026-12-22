@@ -9,6 +9,7 @@ import base64
 import html
 import os
 import re
+import unicodedata
 from contextlib import contextmanager
 from functools import cache
 from pathlib import Path
@@ -122,8 +123,19 @@ table.lb th{ color:var(--blau); font-weight:600; text-align:left; padding:.25em 
 table.lb td{ border-bottom:1px solid #cfd4dc; padding:.25em .5em; vertical-align:top; }
 table.lb td:first-child{ font-weight:600; }
 table.lb img{ display:block; max-width:100%; height:auto; }
-.knopf{ position:fixed; top:12px; right:12px; z-index:9; }
-.knopf button{ background:var(--blau); color:#fff; border:0; border-radius:6px;
+.knopf{ position:fixed; top:12px; right:12px; z-index:9; display:flex; gap:8px; }
+.knopf summary{ list-style:none; }
+.knopf summary::-webkit-details-marker{ display:none; }
+.knopf nav{ position:absolute; top:calc(100% + 8px); right:0; width:min(22rem,calc(100vw - 24px));
+         max-height:75vh; overflow-y:auto; padding:.5rem; background:#fff; font-size:.9rem;
+         border:1px solid #cfd4dc; border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,.2); }
+.knopf a{ display:block; padding:.3rem .5rem .3rem 1.3rem; color:var(--text);
+         text-decoration:none; border-radius:4px; }
+.knopf a.deck{ padding-left:.5rem; color:var(--blau); font-weight:600; }
+.knopf a:hover{ background:#eef2f9; }
+:focus-visible{ outline:3px solid var(--blau); outline-offset:2px; }
+h2,h3{ scroll-margin-top:.6rem; }
+.knopf button,.knopf summary{ background:var(--blau); color:#fff; border:0; border-radius:6px;
          padding:.5rem .9rem; font:inherit; font-size:.9rem; font-weight:600;
          cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.2); }
 #rail{ position:absolute; top:0; left:0; width:var(--rail); height:100%;
@@ -162,6 +174,8 @@ table.lb img{ display:block; max-width:100%; height:auto; }
   body{ font-size:18px; }
   .page{ padding:1rem 1rem 2rem; }
   #rail{ display:none; }
+  .knopf{ top:auto; bottom:12px; }
+  .knopf nav{ top:auto; bottom:calc(100% + 8px); }
   /* Bilder nutzen am Handy die ganze Breite, aber nie mehr als ihre eigene. */
   img.shot{ width:auto; max-width:100% !important; }
 }
@@ -191,6 +205,18 @@ def _seite(profil):
 
 DRUCK_JS = """
 function lbDruck(){ window.print(); }
+(function(){
+  var menue=document.querySelector('.knopf details');
+  if(!menue) return;
+  document.addEventListener('click',function(e){
+    if(e.target.closest('.knopf a') || !menue.contains(e.target)) menue.open=false;
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && menue.open){
+      menue.open=false; menue.querySelector('summary').focus();
+    }
+  });
+})();
 """
 
 # Bildschirmhoehe, die etwa einer gedruckten A4-Seite entspricht. Gemessen, denn der
@@ -216,6 +242,17 @@ RAIL_JS = """
 """
 
 
+def _klartext(markup):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", markup)).split())
+
+
+def _kennung(titel):
+    """Titel als ID-Teil: Kleinbuchstaben, Ziffern und Bindestriche."""
+    t = _klartext(titel).lower().translate({ord("ä"): "ae", ord("ö"): "oe", ord("ü"): "ue"})
+    t = unicodedata.normalize("NFKD", t.replace("ß", "ss")).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-") or "abschnitt"
+
+
 class LernblattHTML:
     def __init__(self, titel, img_dir=".", profil="standard"):
         """`titel` ist der Fachname, sonst nichts. Dozent, Quelle und
@@ -229,6 +266,9 @@ class LernblattHTML:
         self.body = []
         self.bilder = set()  # benutzte Bildpfade, fuer den Bericht in save()
         self.ohne_anker = []  # Kernaussagen ohne fettes Schluesselwort, fuer baue()
+        self.abschnitte = {}  # id -> (Ebene, Titel) in Lesereihenfolge
+        self.doppelt = []  # IDs mit Nummer, weil der Titel schon vorkam
+        self._deck = ""  # ID des laufenden Foliensatzes
         self._li = []  # offene Liste puffern
         self._li_def = False  # die offene Liste sammelt Definitionen
         self._block = False  # in einem fuer()-Block
@@ -289,16 +329,42 @@ class LernblattHTML:
         """Roter Kasten fuer einen typischen Fehler."""
         self._add(self._kasten("fehler", "Typischer Fehler") + f'<p class="text">{t}</p></div>')
 
-    def h_deck(self, t):
+    def _abschnitt(self, ebene, titel, id, vorsatz=""):
+        """Vergibt eine ID, die nicht von der Reihenfolge abhaengt."""
+        if id is not None:
+            if not re.fullmatch(r"[a-z0-9]+(-+[a-z0-9]+)*", id):
+                raise ValueError(f"id={id!r}: nur Kleinbuchstaben, Ziffern und Bindestriche")
+            if id in self.abschnitte:
+                raise ValueError(f"id={id!r} ist schon vergeben")
+        else:
+            id = basis = vorsatz + _kennung(titel)
+            nr = 1
+            while id in self.abschnitte:
+                nr += 1
+                id = f"{basis}-{nr}"
+            if nr > 1:
+                self.doppelt.append(id)
+        self.abschnitte[id] = ebene, _klartext(titel)
+        return id
+
+    def h_deck(self, t, id=None):
         """Trenner je Vorlesung. Ohne ihn verschwimmen mehrere Foliensaetze in
         einem Blatt zu einem Strom — beim Lernen will man wissen, aus welcher
-        Vorlesung ein Abschnitt kommt. Nur der Foliensatz-Name, kein Zusatz."""
+        Vorlesung ein Abschnitt kommt. Nur der Foliensatz-Name, kein Zusatz.
+        `id` siehe h_topic."""
         self._pflicht("h_deck")
-        self._add(f'<h2 class="deck">{t}</h2>')
+        self._deck = self._abschnitt("deck", t, id)
+        self._add(f'<h2 class="deck" id="{self._deck}">{t}</h2>')
 
-    def h_topic(self, t):
+    def h_topic(self, t, id=None):
+        """Thema mit fester Sprungmarke aus Foliensatz und Titel.
+
+        Aendert sich der Titel spaeter, haelt `id="<alte ID>"` die Marke fest, damit
+        Links und Rueckmeldungen weiter treffen.
+        """
         self._pflicht("h_topic")
-        self._add(f"<h3>{t}</h3>")
+        id = self._abschnitt("thema", t, id, self._deck and self._deck + "--")
+        self._add(f'<h3 id="{id}">{t}</h3>')
 
     def kern(self, t):
         """Kernaussage in normaler Schrift. Fett ist nur ihr Schluesselwort: `<b>..</b>`."""
@@ -400,8 +466,15 @@ class LernblattHTML:
         """Fertiges HTML. `basis` = Ordner, relativ zu dem die Bilder verlinkt
         werden. `bundle=True` bettet sie stattdessen als data:-URI ein."""
         self._flush()
+        links = "".join(
+            f'<a class="{ebene}" href="#{id}">{html.escape(titel, quote=False)}</a>'
+            for id, (ebene, titel) in self.abschnitte.items()
+        )
+        menue = (
+            f'<details><summary>Inhalt</summary><nav aria-label="Inhalt">{links}</nav></details>'
+        )
         knopf = (
-            '<div class="knopf">'
+            f'<div class="knopf">{menue if links else ""}'
             '<button onclick="lbDruck()" title="Druckdialog für A4 öffnen">A4</button></div>'
         )
         fonts = (
@@ -463,6 +536,13 @@ class LernblattHTML:
         return len(re.findall(r"\w+", html.unescape(text)))
 
 
+def _alte_ids(pfad):
+    """Abschnitts-IDs der Fassung, die der Bau gleich ueberschreibt."""
+    if not os.path.exists(pfad):
+        return []
+    return re.findall(r'<h[23][^>]* id="([^"]+)"', Path(pfad).read_text(encoding="utf-8"))
+
+
 def baue(fach, inhalt, profile=None):
     """Baut das Lernblatt eines Fachs in einer oder mehreren Laengen.
 
@@ -479,6 +559,7 @@ def baue(fach, inhalt, profile=None):
     for p in PROFILE:
         blaetter[p] = LernblattHTML(fach, img_dir=ausgabe(fach, "bilder"), profil=p)
         inhalt(blaetter[p])
+    alt = _alte_ids(ziel("standard"))
     for p, lb in blaetter.items():
         if p in profile if profile else p == "standard" or os.path.exists(ziel(p)):
             lb.save(ziel(p))
@@ -489,6 +570,11 @@ def baue(fach, inhalt, profile=None):
         print("WARN Eine kürzere Länge hat mehr Wörter als die nächste.")
     for kern in blaetter["standard"].ohne_anker:
         print(f"Kernaussage ohne fettes Schlüsselwort: {kern}")
+    for id in blaetter["standard"].doppelt:
+        print(f'Abschnitt mit gleichem Titel: gib ihm eine feste id, sonst heißt er "{id}"')
+    for id in alt:
+        if id not in blaetter["standard"].abschnitte:
+            print(f'Abschnitt entfallen: War es nur ein neuer Titel, setze id="{id}"')
     if fehlt := blaetter["standard"].bilder - blaetter["kurz"].bilder:
         namen = ", ".join(sorted(os.path.basename(p) for p in fehlt))
         print(f"Nicht in kurz: {namen}. Steht die Aussage des Bildes dort als Text?")
@@ -519,7 +605,7 @@ def _selftest():
     assert a.count("<ul") == 2 and a.count("<li>") == 2, "Definition und Bullet nicht getrennt"
     assert '<li><b>a</b><span class="def">b</span></li>' in a, "Glossar-Form falsch"
     assert "max-width:min(400px,50%)" in a, "anteil nicht gesetzt"
-    assert '<h2 class="deck">' in a and "<h3>" in a
+    assert '<h2 class="deck" id="deck-01">' in a and '<h3 id="deck-01--thema">' in a
     assert '<div class="formel"><math' in a and "<mi>x</mi>" in a, "MathML fehlt"
     assert "lbDruck()" in a, "Druckknopf fehlt"
     assert "durchgehend" not in a, "Einseiten-Druck ist noch enthalten"
