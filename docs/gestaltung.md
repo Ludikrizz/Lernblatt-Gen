@@ -15,10 +15,10 @@ Studie, **eigene Wahl** = kein brauchbarer Beleg gefunden. *g* und *d* sind Effe
 | Nur Schlüsselwörter fett | Der Blick findet den Kern eines Satzes sofort. | Signalisierung, typografische Hervorhebung (*typographic cueing*) | stark [1, 2] |
 | Nie ganze Sätze fett | Fett wirkt nur im Kontrast zum normalen Text. | Signalisierung | mittel [3, 4] |
 | Bild direkt neben seinen Text | Niemand muss zwischen zwei Stellen suchen und sich dabei etwas merken. | Räumliche Nähe (*spatial contiguity*) | stark, *g* = 0,63 [5] |
-| Ein Thema = ein Block mit Überschrift und Kernaussage | Kleine, abgeschlossene Einheiten lassen sich leichter verarbeiten. | Segmentierung | stark, klein bis mittel [6] |
+| Ein Thema = ein Block mit dem Folientitel als Überschrift | Kleine, abgeschlossene Einheiten lassen sich leichter verarbeiten. | Segmentierung | stark, klein bis mittel [6] |
 | Keine Dekoration | Interessantes ohne Bezug zum Stoff lenkt ab. | Kohärenz (*seductive details*) | stark [7] |
 | Text aus einem Bild nicht wiederholen | Bild und gleicher Text belasten beide den visuellen Kanal. | Redundanz | mittel, Befunde gemischt [8] |
-| Durchgerechnetes Beispiel zur Formel | Ein vollständiger Lösungsweg entlastet beim ersten Lernen. | Lösungsbeispiele (*worked examples*) | stark für Mathematik, *g* = 0,48 [10] |
+| Zahlenbeispiel der Folie direkt unter der Formel | Ein vollständiger Lösungsweg entlastet beim ersten Lernen. | Lösungsbeispiele (*worked examples*) | stark für Mathematik, *g* = 0,48 [10] |
 
 ## Fett richtig einsetzen
 
@@ -28,7 +28,7 @@ Studie, **eigene Wahl** = kein brauchbarer Beleg gefunden. *g* und *d* sind Effe
    Forschung nennt keine Grenze.
 3. Fett ist das Wort, nach dem in der Klausur gefragt wird, nicht das auffälligste.
 4. Farbe zeigt die Art des Inhalts: Blau für Überschrift und Definition, Grün für
-   Beispiel, Rot für typische Fehler. Jeder Kasten trägt zusätzlich ein Etikett, damit
+   Beispiel, Ocker für Ergänztes, Rot für Hinweise des Dozenten. Jeder Kasten trägt zusätzlich ein Etikett, damit
    der Druck in Schwarz-Weiß verständlich bleibt. In `kurz` steht statt des Kastens nur
    eine farbige Linie, und der Begriff ersetzt das Etikett „Definition“.
 
@@ -42,8 +42,9 @@ also vom Richtigen ab.
 |---|---|---|
 | Druck mit 10,5 pt, `kurz` mit 9,5 pt | 9 bis 12 pt gelten bei normalem Leseabstand als am besten lesbar. | mittel [3] |
 | Bildschirm groß, mindestens 19 px | Auf Webseiten stiegen Lesbarkeit und Verständnis bis 18 pt (rund 24 px). | mittel [11] |
-| Am Bildschirm rund 70 Zeichen je Zeile | Bei langen Zeilen verliert das Auge den Zeilenanfang. Empfohlen sind 60 bis 70. | mittel [3] |
-| Im Druck bis rund 90 Zeichen je Zeile | Kompromiss: Schmalere Zeilen kosten mehr Papier. | eigene Wahl, gegen [3] |
+| Volle A4-Breite, 10 mm Rand, auch am Bildschirm gleich lange Zeilen | Wunsch des Nutzers: weniger Seiten und weniger Leerraum. Empfohlen sind 60 bis 70 Zeichen je Zeile, unsere Zeilen sind länger. Definitionen, Listen und `neben()` verkürzen viele davon. | eigene Wahl, gegen [3] |
+| Text neben schmalen Bildern | Spart Platz und hält Bild und Text zusammen. | stark für die Nähe [5] |
+| Kein Seitenwechsel vor einem Foliensatz, Kästen laufen weiter | Sonst bleiben ganze Seitenteile leer. | eigene Wahl |
 | `kurz` in zwei Spalten | Kurze Zeilen lassen sich beim Suchen nach einem Wort schneller überfliegen. | mittel [3] |
 | Dunkler Text auf weißem Grund | Im Druck deutlich lesbarer als heller Text auf dunklem Grund. | mittel [3] |
 | Keine langen kursiven Texte | Kursiv wird langsamer gelesen. | mittel [3] |
@@ -58,7 +59,14 @@ Lernvorteil. Größe, Zeilenlänge und Hervorhebung zählen mehr.
 
 Für farbige Kästen, die Zahl der Farben und den Leerraum fanden wir keine brauchbare
 Studie. Die Kästen sind eine Anwendung der Signalisierung: Man erkennt Definition,
-Beispiel und Fehler, ohne den Text zu lesen.
+Beispiel und Ergänzung, ohne den Text zu lesen.
+
+## Warum nur Folientext
+
+Der Nutzer lernt mit dem Wortlaut der Vorlesung. Eine eigene Zusammenfassung kann falsch
+gewichten und ist vom Folientext nicht zu unterscheiden. Deshalb gibt es keine Kernaussagen
+und keine Kästen für typische Fehler. Was der Nutzer zusätzlich verlangt, steht belegt in
+einem eigenen Kasten. Das ist eine Entscheidung des Nutzers, kein Befund aus einer Studie.
 
 ## Bewusst nicht enthalten
 

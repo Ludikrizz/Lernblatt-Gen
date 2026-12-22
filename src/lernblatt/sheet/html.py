@@ -323,7 +323,7 @@ class LernblattHTML:
     def fuer(self, *profile):
         """Bausteine nur fuer die genannten Laengen, z.B. `with lb.fuer("kurz"):`.
 
-        Alles ausserhalb steht in jeder Laenge. Themen, Kernaussagen und
+        Alles ausserhalb steht in jeder Laenge. Themen und
         Definitionen sind hier verboten, damit keine Laenge ein freigegebenes Thema
         verliert oder eine Definition kuerzt.
         """

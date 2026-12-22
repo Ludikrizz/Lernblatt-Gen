@@ -1,8 +1,6 @@
 """Druckt mit dem installierten Chrome auf A4. Ohne Chrome wird übersprungen."""
 
-import os
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -10,38 +8,19 @@ import pymupdf as fitz
 import pytest
 from PIL import Image, ImageChops
 
+from lernblatt.sheet import druckbild
 from lernblatt.sheet.html import LernblattHTML
-
-
-def _chrome():
-    for name in ("google-chrome", "chromium", "chromium-browser", "chrome"):
-        if pfad := shutil.which(name):
-            return pfad
-    for basis in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
-        pfad = Path(os.environ.get(basis, "")) / "Google/Chrome/Application/chrome.exe"
-        if pfad.is_file():
-            return str(pfad)
-    return None
 
 
 @pytest.fixture(scope="module")
 def drucke(tmp_path_factory):
-    chrome = _chrome()
-    if not chrome:
+    if not druckbild.chrome():
         pytest.skip("Chrome fehlt")
 
     def _drucke(lb):
         ordner = tmp_path_factory.mktemp("druck")
         pdf = ordner / "a.pdf"
-        html = Path(lb.save(ordner / "a.html"))
-        befehl = [chrome, "--headless=new", "--disable-gpu", "--no-first-run"]
-        befehl += [f"--user-data-dir={ordner / 'profil'}", "--no-pdf-header-footer"]
-        befehl += [f"--print-to-pdf={pdf}", html.as_uri()]
-        try:
-            subprocess.run(befehl, capture_output=True, timeout=60)
-        except subprocess.TimeoutExpired:
-            pass
-        if not pdf.is_file():
+        if not druckbild.drucke(lb.save(ordner / "a.html"), pdf, ordner / "profil"):
             pytest.skip("Chrome druckt in dieser Umgebung nicht")
         return fitz.open(pdf)
 
@@ -161,7 +140,7 @@ def test_kurz_spreads_a_long_definition_list_over_both_columns(drucke):
 
 
 def test_a_wide_table_scrolls_on_its_own_on_the_phone(tmp_path):
-    chrome = _chrome()
+    chrome = druckbild.chrome()
     if not chrome:
         pytest.skip("Chrome fehlt")
     lb = LernblattHTML("T")

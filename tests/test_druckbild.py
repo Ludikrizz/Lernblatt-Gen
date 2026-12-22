@@ -1,0 +1,54 @@
+"""Leerraum im Druck: Seitenende und Fläche neben schmalen Bildern."""
+
+import io
+
+import pymupdf
+import pytest
+from PIL import Image
+
+from lernblatt.sheet import druckbild
+
+
+@pytest.fixture
+def bild():
+    puffer = io.BytesIO()
+    Image.new("RGB", (40, 40), "gray").save(puffer, "PNG")
+    return puffer.getvalue()
+
+
+def _seite(doc, bis, bild=None, text_daneben=False):
+    s = doc.new_page(width=595, height=842)
+    for y in range(40, bis, 20):
+        if not (bild and 200 < y < 420 and not text_daneben):
+            s.insert_text((30, y), "Text auf der Seite")
+    if bild:
+        s.insert_image(pymupdf.Rect(300, 210, 450, 400), stream=bild)
+    s.insert_text((295, 825), "7")  # die Seitenzahl zählt nicht als Inhalt
+
+
+def test_full_pages_and_the_last_page_are_fine():
+    with pymupdf.open() as doc:
+        _seite(doc, 800)
+        _seite(doc, 200)
+        assert druckbild.pruefe(doc) == []
+
+
+def test_empty_page_end_is_reported_with_its_share():
+    with pymupdf.open() as doc:
+        _seite(doc, 400)
+        _seite(doc, 800)
+        [(seite, art, text)] = druckbild.pruefe(doc)
+    assert (seite, art) == (1, "LEER") and "%" in text
+
+
+def test_narrow_image_without_text_beside_it_is_reported(bild):
+    with pymupdf.open() as doc:
+        _seite(doc, 800, bild)
+        _seite(doc, 800, bild, text_daneben=True)
+        assert [(s, art) for s, art, _ in druckbild.pruefe(doc)] == [(1, "NEBEN")]
+
+
+def test_without_chrome_the_check_says_so(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(druckbild, "chrome", lambda: None)
+    druckbild.main(tmp_path / "a.html")
+    assert "nicht geprüft" in capsys.readouterr().out

@@ -25,7 +25,9 @@ _STUMM = {"style", "script", "math", "svg", "button", "figcaption", "title", "na
 
 def _woerter(text):
     # Silbentrennung am Zeilenende der Folie ("Kunden-\nservice") gehoert zu einem Wort.
-    return re.findall(r"\w+", re.sub(r"(?<=\w)-\s*\n\s*(?=[a-zäöü])", "", text).casefold())
+    text = re.sub(r"(?<=\w)-\s*\n\s*(?=[a-zäöü])", "", text).casefold()
+    # Formelzeichen wie x₁ oder h t trennt die PDF anders als das HTML. Zahlen bleiben.
+    return [w for w in re.findall(r"\w+", text) if len(w) > 2 or w.isdecimal()]
 
 
 def _folien(fach):

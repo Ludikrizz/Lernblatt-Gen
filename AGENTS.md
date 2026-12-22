@@ -4,7 +4,12 @@
 
 Dieses Repository erzeugt pro Studienfach HTML-Lernblätter aus Vorlesungsfolien,
 Übungen, Klausuren und Nutzer-Markierungen. Die Vorlesungsfolien sind die Ground
-Truth. Eigene Beispiel-Lernblätter liefern nur den visuellen und sprachlichen Stil.
+Truth. Eigene Beispiel-Lernblätter liefern nur den visuellen Stil.
+
+**Quellenregel:** Das Lernblatt enthält nur Text von den Folien. Mehr steht dort nur, wenn ein
+gelber Textmarker oder eine Notiz des Nutzers es verlangt. Dieser Zusatz kommt aus einer
+Websuche, steht in `ergaenzt()` und hat eine Quelle in
+`work/analyses/erweiterungen_quellen.md`. Verbindlich: `docs/style-guide.md`, Abschnitt 1.
 
 ## Verzeichnisstruktur
 
@@ -13,7 +18,7 @@ src/lernblatt/            Python-Paket mit der Kommandozeile `lernblatt`
   cli.py                  Einstieg: uv run lernblatt <befehl>
   paths.py                alle Pfade unter data/<Fach>/
   analysis/               extract, annotations, prompts, regions, visuell, graph (Themenanalyse)
-  sheet/                  slides, render, check, dubletten, annotate, html (Lernblatt-Bau)
+  sheet/                  slides, render, annotate, html (Bau), check, dubletten, herkunft, druckbild (Prüfung)
 tests/                    pytest: Selbsttests und CLI
 scripts/moodle/           PowerShell-Skripte für den Moodle-Download
 data/<Fach>/              Kursdaten, nicht im Git (Layout: data/README.md)
@@ -59,13 +64,13 @@ bleiben erhalten.
 Arbeite in drei Stufen:
 
 1. **Themenanalyse:** Extrakte, PDF-Markierungen, Übungen und Klausuren auswerten.
-2. **Optionale Erweiterung:** Aus Prüfungsanforderungen fehlende Grundlagen,
-   Beispiele und Transferwege ableiten, wenn dies freigegeben ist.
+2. **Ergänzung:** Gelbe Textmarker und Notizen, die mehr verlangen, per Websuche
+   beantworten. Ohne solche Markierung entfällt diese Stufe.
 3. **Generator:** Freigegebene Themen reproduzierbar als HTML-Lernblatt bauen.
 
-Übungs- und Klausurthemen liefern Grundlagen, Aufgabenformen und eigene Beispiele.
-Aufgaben werden nicht wörtlich kopiert. Erweiterungen erscheinen nur bei aktiver
-Freigabe und am passenden Ende eines Foliensatzes.
+Übungen und Klausuren entscheiden, welche Folien ins Lernblatt kommen und welchen Rang sie
+haben. Sie liefern keinen Text. Fehlt zu einer Aufgabe die Folie, steht das in der
+Themenliste unter `Offene Punkte`.
 
 ## Themenanalyse
 
@@ -154,10 +159,11 @@ uv run python -m py_compile "data/<Fach>/work/build/build_lernblatt.py"
 Nach jedem Build zusätzlich prüfen:
 
 1. Alle referenzierten Bildpfade existieren.
-2. Jeder `h_topic`-Block beginnt direkt mit genau einem `kern()`.
+2. `uv run lernblatt check "data/<Fach>/output/<datei>.html"` ausführen. Jedes `EIGENTEXT` ist
+   behoben oder steht auf der Folie in einem Bild oder als Formel. `LEER` und `NEBEN` sind
+   behoben oder begründet.
 3. HTML-Formeln verwenden `LernblattHTML.formel()` und natives MathML.
-4. Folientext aus einem Crop wird nicht nochmals als HTML geschrieben. Hinweise gibt
-   `uv run lernblatt check "data/<Fach>/output/<datei>.html"`.
+4. Folientext aus einem Crop wird nicht nochmals als HTML geschrieben (`DOPPELT`).
 5. Das HTML öffnet ohne Browserfehler.
 
 Für eine Browserprüfung kann die Projektwurzel temporär dienen:
@@ -171,12 +177,15 @@ Server nach der Prüfung.
 
 ## Inhalts- und Stilregeln
 
-- Markierte Kästen bestimmen den Inhalt. Textmarker verlangen eine Erklärung.
-  Notizen sind Arbeitsaufträge. Unmarkierte Seiten bleiben ausgeschlossen.
-- Ausgewählte Folientexte bleiben vollständig und inhaltlich 1:1. Nur die Länge `kurz`
-  darf sie verdichten, Definitionen nie.
-- Jeder Topic-Block beginnt mit einer kurzen `kern()`-Zusammenfassung.
-- Beispiele stehen in `beispiel()`, typische Fehler in `fehler()`.
+- Keine eigenen Zusammenfassungen, Merksätze, Beispiele, Rechnungen oder typischen Fehler.
+- Markierte Kästen bestimmen den Inhalt. Textmarker verlangen eine Erklärung per Websuche.
+  Notizen sind Arbeitsaufträge. Unmarkierte Seiten bleiben ausgeschlossen, außer eine Übung
+  oder Klausur braucht sie und die Themenliste gibt sie frei.
+- Ausgewählte Folientexte bleiben vollständig und wörtlich. Nur die Länge `kurz` darf ganze
+  Stichpunkte weglassen, Definitionen nie.
+- Beispiele der Folie stehen in `beispiel()`, verlangte Zusätze in `ergaenzt()`.
+- Der Druck nutzt die ganze A4-Breite. Bilder unter rund 55 % Breite stehen mit `neben()`
+  neben ihrem Text.
 - Labels vor `:` und zentrale Schlüsselwörter werden fett gesetzt, nie ganze Sätze.
   Unterstreichung bleibt seltenen Merksignalen vorbehalten.
 - Tabellenbegriffe und wichtige Begriffe werden zur Leseführung fett gesetzt.

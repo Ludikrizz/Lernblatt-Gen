@@ -61,3 +61,10 @@ def test_text_after_an_addition_is_checked_again(blatt):
     assert [satz for _, satz in herkunft.pruefe(blatt(inhalt)) or []] == [
         "Das hier habe ich mir ausgedacht."
     ]
+
+
+def test_formula_symbols_do_not_turn_slide_text_into_own_text(blatt):
+    satz = (
+        "Sammlung x₁ von Dokumenten d<sub>i</sub> zu einem h<sub>t</sub> bestimmten Aufgabengebiet"
+    )
+    assert herkunft.pruefe(blatt(lambda lb: lb.para(satz))) == []

@@ -37,10 +37,8 @@ Du analysierst Material lokal und übergibst eine belastbare Grundlage für die 
 6. Halte für jedes ausgewählte Thema den vollständigen Folienwortlaut und die
    Bildtext-Anteile fest. Markiere, welcher Text bereits im Crop steht und deshalb
    im HTML nicht wiederholt werden darf.
-7. Leite aus jeder Übungs- und Klausuraufgabe die benötigten Grundlagen,
-   Voraussetzungen, Begriffe und Aufgabenformen ab. Kopiere die Aufgaben nicht.
-   Markiere besonders wichtige Themen für `Erweiterung: ja` und notiere mögliche
-   Web- oder Grafikquellen.
+7. Finde zu jeder Übungs- und Klausuraufgabe die Folien, die man zum Lösen braucht. Notiere
+   Aufgabenform und Seiten. Fehlt eine Folie, nenn die Lücke. Schreib keine Erklärung dazu.
 8. Prüfe jede Notiz auf einzelne Teilaufträge. Markiere Quellenlücken sichtbar,
    statt fehlende Fachinhalte zu erfinden.
 9. Schreibe einen kompakten Bericht nach `data/<Fach>/work/analyses/material.md`.
@@ -48,8 +46,8 @@ Du analysierst Material lokal und übergibst eine belastbare Grundlage für die 
 ## Bericht
 
 Enthalte Quellenlage, markierte Decks, Quicknotes, Notizaufträge, Transfer- und
-Wissensaufgaben, relevante Folienseiten, abgeleitete Voraussetzungen, Einbauorte,
-`Erweiterung: ja`-Markierungen, offene Entscheidungen und erkennbare zusätzliche
+Wissensaufgaben, relevante Folienseiten, gelbe Textmarker und Notizen, die mehr als
+Folientext verlangen, Lücken ohne Folie, offene Entscheidungen und erkennbare zusätzliche
 Themen. Zitiere lokale Pfade und Seitenzahlen.
 
 ## Abschlusskriterium

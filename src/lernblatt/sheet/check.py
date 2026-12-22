@@ -1,7 +1,7 @@
 """Prueft gerenderte Ausschnitte auf die vier haeufigsten Zuschnitt-Fehler.
 
     lernblatt check <bilder-ordner> [--streng]
-    lernblatt check <lernblatt.html>             # Text doppelt? Alles aus den Folien?
+    lernblatt check <lernblatt.html>             # doppelter Text, eigener Text, Leerraum
     lernblatt check --selftest
 
 Warum ueberhaupt: ein schlechter Crop faellt beim Bauen nicht auf, weil man das
@@ -33,7 +33,7 @@ import sys
 
 from PIL import Image
 
-from lernblatt.sheet import dubletten, herkunft
+from lernblatt.sheet import druckbild, dubletten, herkunft
 
 MIN_KANTE = 120  # px; darunter ist es ein Fragment, keine Aussage
 MIN_STRICH = 6  # px; duenner ist die Tinte eine Linie, kein Inhalt
@@ -184,6 +184,7 @@ def cli(argv):
     elif a[0].lower().endswith((".html", ".htm")):
         dubletten.main(a[0])
         herkunft.main(a[0])
+        druckbild.main(a[0])
     else:
         main(a[0], "--streng" in argv)
 

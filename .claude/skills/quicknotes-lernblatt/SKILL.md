@@ -3,7 +3,7 @@ name: quicknotes-lernblatt
 description: >-
   Erstellt eine separate, extrem knappe Quicknotes- und Karteikartenfassung aus
   markierten Wiederholungsfolien, Quicknotes-Anweisungen oder Lernzettel-Begriffen.
-  Jede Definition oder jedes Konzept erhält 1–2 kurze deutsche Sätze. Nutze diesen
+  Jede Definition oder jedes Konzept erhält 1–2 kurze Sätze im Wortlaut der Folie. Nutze diesen
   Skill immer, wenn der Nutzer Quicknotes, Karteikarten, Wiederholungsfolien,
   Kurzdefinitionen oder eine schnelle Auswendiglernfassung aus Vorlesungsfolien
   verlangt, auch wenn er den Skill nicht ausdrücklich nennt. Vermische Quicknotes
@@ -34,18 +34,19 @@ das normale Lernblatt und enthält keine langen Herleitungen.
 
 ## Form
 
-- Schreibe pro Begriff oder Konzept **1–2 Sätze**.
-- Erkläre zuerst, was es ist, dann wozu es dient oder worin der Unterschied liegt.
-- Nutze deutsche Sätze. Lasse etablierte englische Fachbegriffe in Klammern stehen.
+- Übernimm pro Begriff oder Konzept **1–2 Sätze der Folie im Wortlaut**. Wähle zuerst den
+  Satz, der sagt, was es ist. Lass den Rest weg, statt ihn umzuschreiben.
+- Lasse etablierte englische Fachbegriffe in Klammern stehen.
 - Schreibe keine Quellenangaben, Foliennummern oder Meta-Kommentare in das Blatt.
 - Nutze eine kompakte Tabelle oder Glossarzeilen, wenn sie schneller scannbar sind.
-- Setze Begriffe vor einem Doppelpunkt, zentrale Schlüsselwörter und Kernaussagen
-  zur Leseführung fett. Unterstreiche nur seltene besondere Merksignale.
+- Setze Begriffe vor einem Doppelpunkt, und zentrale Schlüsselwörter zur
+  Leseführung fett. Unterstreiche nur seltene besondere Merksignale.
 - Setze wichtige Tabellenbegriffe fett.
 - Setze mathematische Formeln mit `LernblattHTML.formel()` als MathML.
 - Nutze keine Screenshots, außer eine markierte Grafik ist ohne Bild nicht verständlich.
 - Trenne Begriffe mit ähnlicher Bedeutung nicht künstlich auf.
-- Ergänze neue Inhalte nur, wenn eine Notiz das verlangt. Kennzeichne Ergänzungen kurz.
+- Mehr als Folientext gibt es nur für einen gelben Textmarker oder eine Notiz, per Websuche
+  und in `ergaenzt()`. Es gilt die Quellenregel in `docs/style-guide.md`, Abschnitt 1.
 
 ## Ausgabe
 
@@ -67,5 +68,7 @@ Prüfe vor der Ausgabe:
 
 - Jede Quicknotes-Anweisung ist abgedeckt.
 - Jeder Eintrag hat höchstens 2 kurze Sätze.
+- `uv run lernblatt check "data/<Fach>/output/Quicknotes_<Fach>.html"` meldet kein
+  unbegründetes `EIGENTEXT`.
 - Kein normaler Lernblatt-Abschnitt ist unbemerkt hineingerutscht.
 - Fehlende Quellen sind sichtbar markiert und im Chat genannt.

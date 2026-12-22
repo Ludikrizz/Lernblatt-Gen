@@ -29,23 +29,23 @@ Themenliste, das Build-Skript, Markierungsberichte und die erzeugten Artefakte.
 1. Prüfe Quellenlage und ob das HTML aus dem Build-Skript neu erzeugt werden kann.
 2. Vergleiche jedes `rein`-Thema mit dem Build-Skript und jede Markierung mit einer
    Text-, Glossar-, Tabellen- oder Bildumsetzung.
-3. Prüfe die Abdeckungsliste gegen alle Übungs- und Klausurthemen. Jedes Thema muss
-   einen Einbauort, die abgeleiteten Grundlagen, die Quelle, den Aufgabentyp und
-   ein Beispiel oder eine Lösung besitzen. Prüfe, dass Übungen und Klausuren nicht
-   1:1 kopiert wurden. Eine Lücke ist `NEEDS CHANGES`.
-4. Prüfe jedes `Erweiterung: ja`-Thema auf einen klar markierten Abschnitt am Ende
-   des passenden Foliensatzes. Prüfe eigene Erklärungen, Beispiele, Definitionen
-   und die Quellen externer Webinhalte oder Grafiken.
-4. Prüfe `*sollte mit rein*`-Ergänzungen auf einen dokumentierten Grund.
+3. Führe `uv run lernblatt check` für den Bilderordner und jedes HTML aus. Ein `EIGENTEXT`, das
+   nicht auf der Folie in einem Bild oder als Formel steht, ist `NEEDS CHANGES`. Das gilt auch
+   für fachlich richtige Sätze. `NEBEN` und `LEER` sind Funde, wenn sie behebbar sind.
+4. Prüfe jeden `ergaenzt()`-Kasten: Gibt es einen gelben Textmarker oder eine Notiz dazu, eine
+   Zeile im Quellenledger, und belegt die Quelle die Aussage? Prüfe umgekehrt, dass jede
+   solche Markierung beantwortet ist.
+5. Prüfe die Abdeckungsliste: Jedes Übungs- und Klausurthema hat eine Folie im Lernblatt oder
+   steht unter `Offene Punkte`. Prüfe `*sollte mit rein*`-Einträge auf einen dokumentierten
+   Grund.
 6. Prüfe Quicknotes separat: nur 1–2 Sätze je Begriff und keine normale Kapitelmasse.
 7. Prüfe Bilddateien, relative HTML-Pfade, finale Bauzustände und Markierungs-Crops.
-   Prüfe jeden Topic-Block auf eine erste Zusammenfassung, vollständigen 1:1-
-   Folientext, fette Labels, hervorgehobene Schlüsselwörter, aber keine ganz
+   Prüfe jeden Topic-Block auf vollständigen, wörtlichen Folientext, fette Labels, hervorgehobene Schlüsselwörter, aber keine ganz
    fetten Sätze, und fette Tabellenbegriffe. Prüfe, dass geschriebene Formeln MathML über `formel()` statt
    Plaintext nutzen und Bildtext nicht doppelt
    als HTML erscheint.
-   In der Länge `kurz` darf Folientext verdichtet sein. Definitionen, Themen und die
-   Aussagen weggelassener Bilder müssen auch dort stehen.
+   In der Länge `kurz` dürfen ganze Stichpunkte fehlen, aber keine Definitionen und Themen.
+   Umformulierter Text ist auch dort ein Fund.
 8. Führe gezielte Selbsttests und einen reproduzierbaren Build aus, ohne Inhalte
    eigenmächtig zu reparieren.
 
