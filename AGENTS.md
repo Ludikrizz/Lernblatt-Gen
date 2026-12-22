@@ -12,7 +12,7 @@ Truth. Eigene Beispiel-Lernblätter liefern nur den visuellen und sprachlichen S
 src/lernblatt/            Python-Paket mit der Kommandozeile `lernblatt`
   cli.py                  Einstieg: uv run lernblatt <befehl>
   paths.py                alle Pfade unter data/<Fach>/
-  analysis/               extract, annotations, graph (Themenanalyse)
+  analysis/               extract, annotations, prompts, regions, visuell, graph (Themenanalyse)
   sheet/                  slides, render, check, dubletten, annotate, html (Lernblatt-Bau)
 tests/                    pytest: Selbsttests und CLI
 scripts/moodle/           PowerShell-Skripte für den Moodle-Download

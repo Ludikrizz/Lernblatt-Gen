@@ -234,8 +234,11 @@ kein Dateiname und keine Kennung.
 | `pages[].figures[]` | Grafik-Kandidaten mit `id` und `rect` |
 | `pages[].marks[]` | Markierungen mit `span_ids` und `figure_ids` |
 
-- `review` steht auch auf jeder Seite ohne native Markierung. Das ist kein Fehler: Das
-  Skript kann eingebrannte Markierungen nicht ausschließen. Ein Blick auf die Seite
+- Hat das PDF gar keine native Markierung, steht `review` auf jeder Seite. Das ist kein
+  Fehler: Das Skript kann eingebrannte Markierungen nicht ausschließen. Hat es welche,
+  meldet `review` nur Seiten mit Verdacht: rote Rahmen, gelbe Textmarker oder rote
+  Linien im Seitenbild, jeweils mit Rechteck. Das können auch farbige Folienelemente
+  sein. Der Verdacht ist deshalb nie eine Markierung und kein Auftrag. Ein Blick auf die Seite
   genügt. Ist dort nichts markiert, bleibt sie draußen.
 - `role` ist `fact`, `prompt` (Wort einer Notiz) oder `review` (Rolle unklar).
 - `markdown.status` ist nur dann `exact`, wenn die Fundstelle eindeutig ist. `start`
@@ -251,6 +254,9 @@ kein Dateiname und keine Kennung.
 Thema. Passt der Index nicht mehr zum Markdown, bricht der Befehl ab. Führe dann
 `lernblatt extract` erneut aus.
 
-**Grenzen:** Eingebrannte und gescannte Markierungen werden nicht sicher erkannt. Auf
+**Grenzen:** Eingebrannte und gescannte Markierungen werden nicht sicher erkannt. Die
+Bildsuche kennt nur rote Rahmen und gelbe Textmarker. Andere Farben, Handschrift und
+eingebrannte Notizen findet sie nicht. Markierst du in einem PDF mal nativ und mal
+eingebrannt in einer anderen Farbe, sieh die Seiten ohne Markierung selbst durch. Auf
 OCR-Seiten kann Notiztext in die Themenzählung geraten. Beides meldet `review`. Sieh
 dir diese Seiten im PDF an, bevor du sie auswertest.

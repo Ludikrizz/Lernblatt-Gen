@@ -33,6 +33,7 @@ from typing import NotRequired, TypedDict
 import pymupdf as fitz
 
 from lernblatt.analysis.prompts import Action, LinkableMark, Rect, actions_for
+from lernblatt.analysis.visuell import kandidaten
 from lernblatt.paths import cache, pdfs
 
 # Rolle je Annotationstyp. Der Nutzer denkt in diesen drei Kategorien, nicht in
@@ -284,16 +285,35 @@ def _seitenmarkierungen(page: fitz.Page, nr: int, template, textpage: fitz.TextP
     return marks
 
 
-def _pruefhinweis(page: fitz.Page, marks: list[Mark]) -> str | None:
-    if not any(m["rolle"] in {"Kasten", "Textmarker", "Notiz"} for m in marks):
-        return "Keine nativen Markierungen erkannt. Eingebrannte Markierungen visuell prüfen."
+def _eingebrannt(doc) -> list[tuple[list, bool]]:
+    """Je Seite farbige Rahmen und Textmarker im Bild, ohne wiederkehrende Folienvorlage."""
+    seiten = [kandidaten(page) for page in doc.pages()]
+    zaehler = Counter(fund for funde, _ in seiten for fund in set(funde))
+    grenze = max(3, TEMPLATE_ANTEIL * doc.page_count)
+    return [([f for f in funde if zaehler[f] < grenze], alle) for funde, alle in seiten]
+
+
+def _pruefhinweis(page: fitz.Page, eingebrannt, nativ: bool) -> str | None:
+    """nativ sagt, ob irgendeine Seite des PDFs echte Markierungen hat."""
+    funde, vollstaendig = eingebrannt
+    hinweise = []
+    if funde:
+        liste = ", ".join(f"{art} {rect}" for art, rect in funde)
+        hinweise.append(f"Eingebrannte Markierungen oder farbige Folienelemente: {liste}.")
+    if not vollstaendig:
+        hinweise.append("Zu viele farbige Flächen. Eingebrannte Markierungen visuell prüfen.")
+    # Wer im selben PDF nativ markiert, hat eine leere Seite sehr wahrscheinlich nicht markiert.
+    if not nativ and not hinweise:
+        hinweise.append(
+            "Keine nativen Markierungen im PDF. Eingebrannte Markierungen visuell prüfen."
+        )
     flaeche = page.rect * page.derotation_matrix
     if any(
         (fitz.Rect(img["bbox"]) & flaeche).get_area() >= 0.75 * flaeche.get_area()
         for img in page.get_image_info()
     ):
-        return "Mögliche Scan-Seite. Zusätzlich sichtbare Markierungen visuell prüfen."
-    return None
+        hinweise.append("Mögliche Scan-Seite. Zusätzlich sichtbare Markierungen visuell prüfen.")
+    return " ".join(hinweise) or None
 
 
 def lies(pfad) -> tuple[list[Mark], list[Seite]]:
@@ -302,6 +322,7 @@ def lies(pfad) -> tuple[list[Mark], list[Seite]]:
     seiten: list[Seite] = []
     with fitz.open(pfad) as doc:
         template = template_pfade(doc)
+        eingebrannt = _eingebrannt(doc)
         for nr, page in enumerate(doc.pages(), 1):
             textpage = _folientext(page)
             an_seite = _seitenmarkierungen(page, nr, template, textpage)
@@ -312,9 +333,11 @@ def lies(pfad) -> tuple[list[Mark], list[Seite]]:
                 "woerter": len(textpage.extractTEXT().split()),
                 "grafik": len(grafik_teile(page, template)),
             }
-            if hinweis := _pruefhinweis(page, an_seite):
-                seite["review"] = hinweis
             seiten.append(seite)
+        nativ = any(m["rolle"] in {"Kasten", "Textmarker", "Notiz"} for m in marks)
+        for page, seite, funde in zip(doc.pages(), seiten, eingebrannt, strict=True):
+            if hinweis := _pruefhinweis(page, funde, nativ):
+                seite["review"] = hinweis
     return marks, seiten
 
 
