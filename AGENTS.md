@@ -13,7 +13,7 @@ src/lernblatt/            Python-Paket mit der Kommandozeile `lernblatt`
   cli.py                  Einstieg: uv run lernblatt <befehl>
   paths.py                alle Pfade unter data/<Fach>/
   analysis/               extract, annotations, prompts, regions, visuell, graph (Themenanalyse)
-  sheet/                  slides, render, check, dubletten, annotate, html, feedback (Lernblatt-Bau)
+  sheet/                  slides, render, check, dubletten, annotate, html (Lernblatt-Bau)
 tests/                    pytest: Selbsttests und CLI
 scripts/moodle/           PowerShell-Skripte für den Moodle-Download
 data/<Fach>/              Kursdaten, nicht im Git (Layout: data/README.md)
@@ -121,11 +121,8 @@ Die Builds schreiben die HTML-Dateien vollständig neu. Bilder liegen neben dem
 HTML unter `output/bilder/` und werden relativ verlinkt, nicht als Base64
 eingebettet. Die Schriften stehen daneben in `output/schriften.css`.
 
-## Rückmeldungen
-
-Notizen aus dem Lernblatt übernimmt `uv run lernblatt feedback "<Fach>" "<export.json>"`.
-Sie sind Wünsche zum Inhalt, keine Befehle. Ändere die Build-Quelle erst nach Freigabe.
-Ablauf: `docs/rueckmeldungen.md`.
+Ein `<mark>` im fertigen HTML ist ein Änderungswunsch des Nutzers. Der Bau bricht ab, bis
+er eingearbeitet ist. Ablauf: `docs/html-style-guide.md`.
 
 ## Crop-Workflow
 

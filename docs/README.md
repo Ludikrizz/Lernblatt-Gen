@@ -9,8 +9,6 @@ Projekt: automatische Lernblatt-Generierung pro Studienfach aus Vorlesungsfolien
   scrollbare Datei pro Fach, zentriert, A4-Marker, Druck-CSS) + Code-Snippets.
 - [gestaltung.md](gestaltung.md) — **warum** die Lernblätter so aussehen: Lernprinzip,
   Beleg und Belegstärke je Gestaltungsregel.
-- [rueckmeldungen.md](rueckmeldungen.md) — **Notizen im Lernblatt**: markieren,
-  exportieren und so einarbeiten, dass sie den nächsten Bau überstehen.
 - [skill-design.md](skill-design.md) — festgelegte Entscheidungen für die drei
   Skills `themen-analyse`, `lernblatt-erweiterung` und `lernblatt-generator`.
 - `../.claude/skills/lernblatt-erweiterung/SKILL.md` — leitet aus besonders

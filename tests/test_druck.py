@@ -1,5 +1,7 @@
 """Druckt mit dem installierten Chrome auf A4. Ohne Chrome wird übersprungen."""
 
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -7,20 +9,31 @@ import pymupdf as fitz
 import pytest
 from PIL import Image, ImageChops
 
-from conftest import CHROME
 from lernblatt.sheet.html import LernblattHTML
+
+
+def _chrome():
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome"):
+        if pfad := shutil.which(name):
+            return pfad
+    for basis in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+        pfad = Path(os.environ.get(basis, "")) / "Google/Chrome/Application/chrome.exe"
+        if pfad.is_file():
+            return str(pfad)
+    return None
 
 
 @pytest.fixture(scope="module")
 def drucke(tmp_path_factory):
-    if not CHROME:
+    chrome = _chrome()
+    if not chrome:
         pytest.skip("Chrome fehlt")
 
     def _drucke(lb):
         ordner = tmp_path_factory.mktemp("druck")
         pdf = ordner / "a.pdf"
         html = Path(lb.save(ordner / "a.html"))
-        befehl = [CHROME, "--headless=new", "--disable-gpu", "--no-first-run"]
+        befehl = [chrome, "--headless=new", "--disable-gpu", "--no-first-run"]
         befehl += [f"--user-data-dir={ordner / 'profil'}", "--no-pdf-header-footer"]
         befehl += [f"--print-to-pdf={pdf}", html.as_uri()]
         try:

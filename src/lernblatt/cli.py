@@ -37,11 +37,6 @@ BEFEHLE = {
         "cli",
         "Ausschnitte auf Zuschnittfehler, ein Lernblatt auf doppelten Text prüfen",
     ),
-    "feedback": (
-        "lernblatt.sheet.feedback",
-        "main",
-        "Notizen aus dem Lernblatt übernehmen und der Quelle zuordnen",
-    ),
     "annotate": (
         "lernblatt.sheet.annotate",
         "main",

@@ -111,11 +111,11 @@ dieselbe Seite plus die neuen Kapitel.
 6. Sag dem Nutzer, was dazugekommen ist: welche Kapitel, wie viele Screenshots,
    wie lang die Seite jetzt ist.
 
-#### Notizen einarbeiten
+#### Korrekturen einarbeiten
 
-Gibt dir der Nutzer eine Datei `Notizen_<Fach>_….json`, folge `docs/rueckmeldungen.md`:
-`lernblatt feedback` ausführen, Bericht lesen, jede Änderung mit Folienbeleg vorschlagen,
-Freigabe abwarten, Build-Quelle ändern, Status setzen, neu bauen.
+Der Nutzer schreibt Wünsche als `<mark>…</mark>` direkt in die fertige `.html`. Solange
+dort ein offenes `<mark>` steht, bricht der Bau ab. Ablauf: `docs/html-style-guide.md`,
+Abschnitt „Eigene Korrekturen mit `<mark>`“.
 
 ### 1b. Ist das Deck markiert? Dann führt die Markierung, nicht der Screenshot
 

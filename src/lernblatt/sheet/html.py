@@ -6,9 +6,7 @@ Stil-Spez: docs/html-style-guide.md.
 """
 
 import base64
-import hashlib
 import html
-import json
 import os
 import re
 import unicodedata
@@ -18,7 +16,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from lernblatt.paths import ausgabe, kursordner
+from lernblatt.paths import ausgabe
 
 # Platzhalter im Body; save() ersetzt ihn durch relativen Pfad oder data:-URI.
 IMG_MARKE = "\x00IMG\x00"
@@ -128,27 +126,13 @@ table.lb img{ display:block; max-width:100%; height:auto; }
 .knopf{ position:fixed; top:12px; right:12px; z-index:9; display:flex; gap:8px; }
 .knopf summary{ list-style:none; }
 .knopf summary::-webkit-details-marker{ display:none; }
-.knopf nav,.knopf .feld{ position:absolute; top:calc(100% + 8px); right:0; width:min(22rem,calc(100vw - 24px));
+.knopf nav{ position:absolute; top:calc(100% + 8px); right:0; width:min(22rem,calc(100vw - 24px));
          max-height:75vh; overflow-y:auto; padding:.5rem; background:#fff; font-size:.9rem;
          border:1px solid #cfd4dc; border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,.2); }
 .knopf a{ display:block; padding:.3rem .5rem .3rem 1.3rem; color:var(--text);
          text-decoration:none; border-radius:4px; }
 .knopf a.deck{ padding-left:.5rem; color:var(--blau); font-weight:600; }
 .knopf a:hover{ background:#eef2f9; }
-#notizen form,#notizen label{ display:grid; gap:.3rem; }
-#notizen form{ gap:.6rem; }
-#notizen select,#notizen textarea{ width:100%; padding:.3rem; border:1px solid #767b85;
-         border-radius:4px; background:#fff; color:inherit; font:inherit; }
-#notizen blockquote{ margin:0; padding:.2rem .5rem; max-height:6rem; overflow-y:auto;
-         border-left:3px solid #e0b400; background:#fff8d6; }
-#notizen ol{ margin:.6rem 0; padding:0; list-style:none; }
-#notizen li{ padding:.4rem 0; border-top:1px solid #cfd4dc; }
-#notizen li p{ margin:.1rem .5rem .3rem; overflow-wrap:anywhere; }
-#notizen li a{ padding-left:.5rem; font-style:italic; }
-#notizen li button{ margin-left:.5rem; padding:.15rem .5rem; background:#fff;
-         color:var(--rot); border:1px solid var(--rot); box-shadow:none; }
-#notizen [role=status]{ margin:.5rem 0; min-height:1.3em; }
-::highlight(notiz){ background-color:#ffe98a; }
 :focus-visible{ outline:3px solid var(--blau); outline-offset:2px; }
 h2,h3{ scroll-margin-top:.6rem; }
 .knopf button,.knopf summary{ background:var(--blau); color:#fff; border:0; border-radius:6px;
@@ -191,7 +175,7 @@ h2,h3{ scroll-margin-top:.6rem; }
   .page{ padding:1rem 1rem 2rem; }
   #rail{ display:none; }
   .knopf{ top:auto; bottom:12px; }
-  .knopf nav,.knopf .feld{ top:auto; bottom:calc(100% + 8px); }
+  .knopf nav{ top:auto; bottom:calc(100% + 8px); }
   /* Bilder nutzen am Handy die ganze Breite, aber nie mehr als ihre eigene. */
   img.shot{ width:auto; max-width:100% !important; }
 }
@@ -200,7 +184,6 @@ h2,h3{ scroll-margin-top:.6rem; }
   body.kurz{ font-size:9.5pt; }
   .page{ max-width:none; padding:0; box-shadow:none; }
   #rail,.knopf{ display:none; }
-  ::highlight(notiz){ background-color:transparent; }
   .formel{ overflow:visible; }
   figure,img.shot,table.lb tr,ul.text li,.kasten{ break-inside:avoid; }
   h1,h2,h3,.akzent,.kern,.sublabel{ break-after:avoid; }
@@ -223,18 +206,15 @@ def _seite(profil):
 DRUCK_JS = """
 function lbDruck(){ window.print(); }
 (function(){
-  var menues=document.querySelectorAll('.knopf details');
+  var menue=document.querySelector('.knopf details');
+  if(!menue) return;
   document.addEventListener('click',function(e){
-    // composedPath, weil ein geloeschter Listeneintrag schon aus der Seite ist.
-    var pfad=e.composedPath();
-    menues.forEach(function(m){
-      if(pfad[0].closest('.knopf a') || !pfad.includes(m)) m.open=false;
-    });
+    if(e.target.closest('.knopf a') || !menue.contains(e.target)) menue.open=false;
   });
   document.addEventListener('keydown',function(e){
-    menues.forEach(function(m){
-      if(e.key==='Escape' && m.open){ m.open=false; m.querySelector('summary').focus(); }
-    });
+    if(e.key==='Escape' && menue.open){
+      menue.open=false; menue.querySelector('summary').focus();
+    }
   });
 })();
 """
@@ -262,41 +242,6 @@ RAIL_JS = """
 """
 
 
-# Der Knopf "Notizen". Ablauf und Format: docs/rueckmeldungen.md
-NOTIZEN = """<details id="notizen"><summary>Notizen</summary><div class="feld">
-<form><blockquote hidden></blockquote>
-<label>Abschnitt <select></select></label>
-<label>Notiz <textarea rows="3" placeholder="z. B. Diesen Schritt genauer erklären"></textarea></label>
-<button>Speichern</button></form>
-<p role="status">Markiere zuerst Text im Lernblatt, wenn die Notiz eine genaue Stelle meint.</p>
-<ol></ol>
-<button type="button" class="export">Exportieren</button>
-<button type="button" class="import">Importieren</button>
-<input type="file" accept=".json" hidden></div></details>"""
-
-
-@cache
-def _notizen_js():
-    return Path(__file__).with_name("notizen.js").read_text(encoding="utf-8")
-
-
-def notizdatei(fach):
-    """Uebernommene Notizen eines Fachs. Legt nichts an."""
-    return Path(kursordner(fach), "work", "planning", "rueckmeldungen.json")
-
-
-def ausgabedatei(fach, profil):
-    return ausgabe(fach, f"Lernblatt_{fach}{'' if profil == 'standard' else '_' + profil}.html")
-
-
-def abschnitte(doc):
-    """{Abschnitts-ID: Markup} aus einem fertigen Lernblatt."""
-    _, _, rest = doc.partition('<div class="inhalt">\n')
-    koerper = rest.rpartition("\n</div>\n</div>\n<script")[0]
-    teile = re.split(r'(?=<h[23][^>]* id="[a-z0-9-]+")', koerper)[1:]
-    return {t.split(' id="', 1)[1].split('"', 1)[0]: t.strip() for t in teile}
-
-
 def _klartext(markup):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", "", markup)).split())
 
@@ -322,7 +267,6 @@ class LernblattHTML:
         self.bilder = set()  # benutzte Bildpfade, fuer den Bericht in save()
         self.ohne_anker = []  # Kernaussagen ohne fettes Schluesselwort, fuer baue()
         self.abschnitte = {}  # id -> (Ebene, Titel) in Lesereihenfolge
-        self.notizstatus = None  # {Notiz-ID: Status}, nur baue() schaltet Notizen ein
         self.doppelt = []  # IDs mit Nummer, weil der Titel schon vorkam
         self._deck = ""  # ID des laufenden Foliensatzes
         self._li = []  # offene Liste puffern
@@ -529,18 +473,8 @@ class LernblattHTML:
         menue = (
             f'<details><summary>Inhalt</summary><nav aria-label="Inhalt">{links}</nav></details>'
         )
-        koerper = "\n".join(self.body)
-        notizen = skript = ""
-        if links and self.notizstatus is not None:
-            stand = hashlib.sha256(koerper.encode()).hexdigest()[:12]
-            daten = {"fach": self.titel, "laenge": self.profil, "stand": stand}
-            daten = json.dumps({**daten, "status": self.notizstatus}, ensure_ascii=False)
-            daten = daten.replace("<", "\\u003c")
-            notizen = NOTIZEN
-            skript = f'<script type="application/json" id="lb-daten">{daten}</script>\n'
-            skript += f"<script>{_notizen_js()}</script>\n"
         knopf = (
-            f'<div class="knopf">{menue if links else ""}{notizen}'
+            f'<div class="knopf">{menue if links else ""}'
             '<button onclick="lbDruck()" title="Druckdialog für A4 öffnen">A4</button></div>'
         )
         fonts = (
@@ -557,8 +491,8 @@ class LernblattHTML:
             f'<body class="{self.profil}">\n{knopf}\n<div class="page">\n'
             f'<div id="rail" data-a4="{A4_PX[self.profil]}"></div>\n'
             f'<h1>{self.titel}</h1>\n<div class="inhalt">\n'
-            + koerper
-            + f"\n</div>\n</div>\n<script>{DRUCK_JS}{RAIL_JS}</script>\n{skript}</body></html>"
+            + "\n".join(self.body)
+            + f"\n</div>\n</div>\n<script>{DRUCK_JS}{RAIL_JS}</script>\n</body></html>"
         )
 
         def src(m):
@@ -602,35 +536,61 @@ class LernblattHTML:
         return len(re.findall(r"\w+", html.unescape(text)))
 
 
+_KOPF = r'<h[23][^>]* id="([^"]+)"'
+
+
+def _abschnitte(doc):
+    """{Abschnitts-ID: Markup} eines fertigen Lernblatts."""
+    koerper = doc.rpartition("\n</div>\n</div>\n<script")[0]
+    teile = re.split(f"(?={_KOPF.replace('(', '(?:')})", koerper)[1:]
+    return {t.split(' id="', 1)[1].split('"', 1)[0]: t.strip() for t in teile}
+
+
+def _offene_marks(doc, neu):
+    """Eigene <mark>-Korrekturen in `doc`, die nicht aus dem Build-Skript stammen."""
+    for m in re.finditer(r"<mark\b[^>]*>(?:.*?</mark>)?", doc, re.S):
+        if m.group() not in neu:
+            ids = re.findall(_KOPF, doc[: m.start()])
+            yield f"{ids[-1] if ids else 'Anfang'}: {' '.join(m.group().split())}"
+
+
 def baue(fach, inhalt, profile=None):
     """Baut das Lernblatt eines Fachs in einer oder mehreren Laengen.
 
     `inhalt(lb)` schreibt alle Bausteine, `lb.fuer(...)` grenzt einzelne auf Laengen
     ein. Ohne `profile` entstehen standard und jede Laenge, deren Datei es schon gibt,
     damit nach einer Ergaenzung keine alte Fassung liegen bleibt.
+
+    Steht in einer Datei noch ein eigenes <mark>, bricht der Bau ab, bevor er etwas
+    ueberschreibt.
     """
     _profil_pruefen(*(profile or PROFILE))
 
-    status = {}
-    if notizdatei(fach).is_file():
-        notizen = json.loads(notizdatei(fach).read_text(encoding="utf-8"))
-        status = {n["id"]: n["status"] for n in notizen if n["status"] != "offen"}
+    def ziel(p):
+        return ausgabe(fach, f"Lernblatt_{fach}{'' if p == 'standard' else '_' + p}.html")
+
     blaetter = {}
     for p in PROFILE:
         blaetter[p] = LernblattHTML(fach, img_dir=ausgabe(fach, "bilder"), profil=p)
-        blaetter[p].notizstatus = status
         inhalt(blaetter[p])
-    alte_ids = {}
-    for p, lb in blaetter.items():
-        ziel = Path(ausgabedatei(fach, p))
-        alt = abschnitte(ziel.read_text(encoding="utf-8")) if ziel.is_file() else {}
-        if p == "standard":
-            alte_ids = alt
-        if p in profile if profile else p == "standard" or ziel.is_file():
-            lb.save(ziel)
-            neu = abschnitte(ziel.read_text(encoding="utf-8"))
-            if alt and (anders := [i for i in neu if alt.get(i) != neu[i]]):
-                print(f"Geändert in {p}: {', '.join(anders)}")
+    alt = {p: Path(ziel(p)).read_text(encoding="utf-8") for p in PROFILE if os.path.exists(ziel(p))}
+    bauen = [p for p in PROFILE if (p in profile if profile else p == "standard" or p in alt)]
+    offen = []
+    for p in bauen:
+        blaetter[p]._flush()
+        marks = _offene_marks(alt.get(p, ""), "\n".join(blaetter[p].body))
+        offen += [f"  {os.path.basename(ziel(p))}, {m}" for m in marks]
+    if offen:
+        raise SystemExit(
+            "Nicht gebaut, denn der Bau würde offene Korrekturen löschen:\n"
+            + "\n".join(offen)
+            + "\nArbeite sie ins Build-Skript ein und lösche dann das <mark> in der HTML-Datei."
+        )
+    for p in bauen:
+        neu = _abschnitte(Path(blaetter[p].save(ziel(p))).read_text(encoding="utf-8"))
+        vorher = _abschnitte(alt.get(p, ""))
+        if vorher and (anders := [i for i in neu if vorher.get(i) != neu[i]]):
+            print(f"Geändert in {p}: {', '.join(anders)}")
 
     worte = {p: lb.woerter() for p, lb in blaetter.items()}
     print("Länge: " + ", ".join(f"{p} {n} Wörter" for p, n in worte.items()))
@@ -640,7 +600,7 @@ def baue(fach, inhalt, profile=None):
         print(f"Kernaussage ohne fettes Schlüsselwort: {kern}")
     for id in blaetter["standard"].doppelt:
         print(f'Abschnitt mit gleichem Titel: gib ihm eine feste id, sonst heißt er "{id}"')
-    for id in alte_ids:
+    for id in re.findall(_KOPF, alt.get("standard", "")):
         if id not in blaetter["standard"].abschnitte:
             print(f'Abschnitt entfallen: War es nur ein neuer Titel, setze id="{id}"')
     if fehlt := blaetter["standard"].bilder - blaetter["kurz"].bilder:

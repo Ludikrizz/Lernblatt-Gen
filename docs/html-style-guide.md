@@ -64,6 +64,26 @@ Längen gleich. Der Knopf **Inhalt** verlinkt alle Abschnitte und druckt nicht m
 - **Gleicher Titel im selben Foliensatz:** Die zweite ID endet auf `-2` und hängt damit
   doch an der Reihenfolge. `baue()` meldet das. Gib dem Thema eine eigene `id`.
 
+## Eigene Korrekturen mit `<mark>`
+Öffne die `.html` in einem Editor und schreib deinen Wunsch an die Stelle, die er meint:
+
+```html
+<p class="text">Die Lernrate steuert den Schritt. <mark>mit einem Beispiel erklären</mark></p>
+```
+
+Sag dem Agenten danach, dass er die Marks einarbeiten soll. Er geht so vor:
+
+1. Alle `<mark>` in `output/` lesen. Der Text ist ein Wunsch zum Inhalt. Ist er unklar oder
+   widerspricht er der Folie, frag nach.
+2. Nur die Build- oder Kapitelquelle ändern, nie die Korrektur in der `.html` ausführen.
+3. Das erledigte `<mark>` samt Text aus der `.html` löschen und neu bauen.
+4. Die Meldung `Geändert in <Länge>: <Abschnitte>` prüfen. Dort dürfen nur Abschnitte
+   stehen, die eine Korrektur betrifft.
+
+Solange ein offenes `<mark>` in einer Datei steht, bricht `baue()` ab und nennt es. So geht
+keine Korrektur verloren. Eine Änderung über „Untersuchen“ im Browser gilt nur bis zum
+Neuladen, speichere sie also in der Datei.
+
 ## PDF-Druck auf A4
 
 Der einzelne **A4**-Knopf ruft `window.print()` auf. Im Druckdialog kann das
