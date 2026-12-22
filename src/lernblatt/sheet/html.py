@@ -131,7 +131,7 @@ table.lb img{ display:block; max-width:100%; height:auto; }
 .knopf{ position:fixed; top:12px; right:12px; z-index:9; display:flex; gap:8px; }
 .knopf summary{ list-style:none; }
 .knopf summary::-webkit-details-marker{ display:none; }
-.knopf nav{ position:absolute; top:calc(100% + 8px); right:0; width:min(22rem,calc(100vw - 24px));
+.knopf nav{ position:absolute; top:calc(100% + 8px); right:0; width:min(22rem,calc(100vw - 42px));
          max-height:75vh; overflow-y:auto; padding:.5rem; background:#fff; font-size:.9rem;
          border:1px solid #cfd4dc; border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,.2); }
 .knopf a{ display:block; padding:.3rem .5rem .3rem 1.3rem; color:var(--text);
@@ -218,6 +218,10 @@ function lbDruck(){ window.print(); }
   if(!menue) return;
   document.addEventListener('click',function(e){
     if(e.target.closest('.knopf a') || !menue.contains(e.target)) menue.open=false;
+  });
+  // Tab hinter den letzten Link: das offene Menue wuerde sonst den Text verdecken.
+  menue.addEventListener('focusout',function(e){
+    if(e.relatedTarget && !menue.contains(e.relatedTarget)) menue.open=false;
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape' && menue.open){
@@ -512,11 +516,11 @@ class LernblattHTML:
             f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n{fonts}\n"
             f"<style>{CSS}{_seite()}</style>\n"
             f"</head>\n"
-            f'<body class="{self.profil}">\n{knopf}\n<div class="page">\n'
+            f'<body class="{self.profil}">\n{knopf}\n<main class="page">\n'
             f'<div id="rail" data-a4="{A4_PX[self.profil]}"></div>\n'
             f'<h1>{self.titel}</h1>\n<div class="inhalt">\n'
             + "\n".join(self.body)
-            + f"\n</div>\n</div>\n<script>{DRUCK_JS}{RAIL_JS}</script>\n</body></html>"
+            + f"\n</div>\n</main>\n<script>{DRUCK_JS}{RAIL_JS}</script>\n</body></html>"
         )
 
         def src(m):
@@ -565,7 +569,8 @@ _KOPF = r'<h[23][^>]* id="([^"]+)"'
 
 def _abschnitte(doc):
     """{Abschnitts-ID: Markup} eines fertigen Lernblatts."""
-    koerper = doc.rpartition("\n</div>\n</div>\n<script")[0]
+    # Bis Dezember 2026 endete das Blatt mit </div> statt </main>.
+    koerper = re.split(r"\n</div>\n</(?:div|main)>\n<script", doc)[0]
     teile = re.split(f"(?={_KOPF.replace('(', '(?:')})", koerper)[1:]
     return {t.split(' id="', 1)[1].split('"', 1)[0]: t.strip() for t in teile}
 

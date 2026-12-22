@@ -139,18 +139,14 @@ def test_kurz_spreads_a_long_definition_list_over_both_columns(drucke):
     assert len(kanten) == 2
 
 
-def test_a_wide_table_scrolls_on_its_own_on_the_phone(tmp_path):
+def _titel_nach(lb, tmp_path, skript):
+    """Führt skript in der gebauten Seite aus und liefert den document.title danach."""
     chrome = druckbild.chrome()
     if not chrome:
         pytest.skip("Chrome fehlt")
-    lb = LernblattHTML("T")
-    lb.tabelle(["Kopf"] * 6, [["Donaudampfschifffahrt"] * 6])
     seite = Path(lb.save(str(tmp_path / "t.html")))
-    messen = (
-        "document.title=document.documentElement.scrollWidth-document.documentElement.clientWidth"
-    )
     seite.write_text(
-        seite.read_text(encoding="utf-8") + f"<script>{messen}</script>", encoding="utf-8"
+        seite.read_text(encoding="utf-8") + f"<script>{skript}</script>", encoding="utf-8"
     )
     dom = subprocess.run(
         [chrome, "--headless=new", "--disable-gpu", f"--user-data-dir={tmp_path / 'p'}"]
@@ -159,7 +155,29 @@ def test_a_wide_table_scrolls_on_its_own_on_the_phone(tmp_path):
         check=True,
         timeout=60,
     ).stdout.decode("utf-8")
-    assert "<title>0</title>" in dom
+    return dom.split("<title>")[1].split("</title>")[0]
+
+
+def test_a_wide_table_scrolls_on_its_own_on_the_phone(tmp_path):
+    lb = LernblattHTML("T")
+    lb.tabelle(["Kopf"] * 6, [["Donaudampfschifffahrt"] * 6])
+    messen = (
+        "document.title=document.documentElement.scrollWidth-document.documentElement.clientWidth"
+    )
+    assert _titel_nach(lb, tmp_path, messen) == "0"
+
+
+def test_the_contents_menu_closes_when_the_focus_leaves_it(tmp_path):
+    lb = LernblattHTML("T")
+    lb.h_topic("Eins")
+    lb.h_topic("Zwei")
+    wechseln = """
+      var d=document.querySelector('.knopf details'), a=d.querySelectorAll('a'), offen=[];
+      function hin(e){ e.focus(); offen.push(d.open); }
+      d.open=true; hin(a[0]); hin(a[1]); hin(document.querySelector('.knopf button'));
+      document.title=offen.join();
+    """
+    assert _titel_nach(lb, tmp_path, wechseln) == "true,true,false"
 
 
 def test_print_uses_the_full_page_and_continues_decks_and_boxes(drucke):

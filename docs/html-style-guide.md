@@ -59,6 +59,7 @@ einer neuen Seite, sonst bleibt davor viel Platz leer.
 Jeder Foliensatz und jedes Thema bekommt eine ID aus seinem Titel, etwa
 `03-grundlagen--delta-regel`. Sie hängt nicht von der Reihenfolge ab und ist in allen
 Längen gleich. Der Knopf **Inhalt** verlinkt alle Abschnitte und druckt nicht mit.
+Er geht auch ohne Maus: Enter oder Leertaste öffnet, Tab wandert durch die Links, Escape schließt.
 
 - **Titel geändert:** `baue()` meldet einmalig `Abschnitt entfallen` mit der alten ID.
   Setze sie fest: `lb.h_topic("Neuer Titel", id="03-grundlagen--delta-regel")`. Dasselbe

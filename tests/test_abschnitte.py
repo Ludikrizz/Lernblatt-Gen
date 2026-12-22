@@ -57,6 +57,12 @@ def test_contents_menu_links_every_section():
     assert "<nav" not in LernblattHTML("leer").html()
 
 
+def test_the_sheet_is_the_main_area_of_the_page():
+    seite = blatt("Delta-Regel").html()
+    assert seite.count("<main") == seite.count("</main>") == 1
+    assert "<nav" not in seite.split("<main")[1]
+
+
 def test_build_reports_lost_and_repeated_sections(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
 

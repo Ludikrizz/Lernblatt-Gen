@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from lernblatt.paths import ausgabe
-from lernblatt.sheet.html import baue
+from lernblatt.sheet.html import LernblattHTML, _abschnitte, baue
 
 ALLE = ["kurz", "standard", "ausfuehrlich"]
 
@@ -74,3 +74,12 @@ def test_build_names_only_the_changed_sections(bauen, capsys):
     assert "Geändert" not in capsys.readouterr().out
     bauen(eins="Neu.")
     assert "Geändert in standard: deck--eins\n" in capsys.readouterr().out
+
+
+def test_sheets_from_before_the_main_area_compare_section_by_section():
+    lb = LernblattHTML("T")
+    lb.h_topic("Eins")
+    lb.para("Text")
+    neu = lb.html()
+    alt = neu.replace("<main ", "<div ").replace("</main>", "</div>")
+    assert alt != neu and _abschnitte(alt) == _abschnitte(neu)
