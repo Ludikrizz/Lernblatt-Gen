@@ -15,7 +15,7 @@ effort: high
 Rufe die lokalen Dienste per `Bash` und `curl` auf. Es gibt keine MCP-Tools dafuer.
 
 - SearXNG: `curl -s "http://127.0.0.1:8080/search?q=<Suche>&format=json"`
-- Firecrawl: `curl -s -X POST "http://127.0.0.1:3002/v1/scrape" -H "Content-Type: application/json" -d '{"url":"<URL>","formats":["markdown"],"onlyMainContent":true}'`
+- Firecrawl: `curl -s -X POST "http://127.0.0.1:3002/v2/scrape" -H "Content-Type: application/json" -d '{"url":"<URL>","formats":["markdown"],"onlyMainContent":true}'`
 
 Suche zuerst mit SearXNG und hole die Belegstelle danach mit Firecrawl. Verwende die
 gehostete Firecrawl-Instanz nicht, solange die lokalen Dienste antworten. Melde einen
