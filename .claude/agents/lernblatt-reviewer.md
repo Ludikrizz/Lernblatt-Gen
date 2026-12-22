@@ -40,8 +40,8 @@ Themenliste, das Build-Skript, Markierungsberichte und die erzeugten Artefakte.
 6. Prüfe Quicknotes separat: nur 1–2 Sätze je Begriff und keine normale Kapitelmasse.
 7. Prüfe Bilddateien, relative HTML-Pfade, finale Bauzustände und Markierungs-Crops.
    Prüfe jeden Topic-Block auf eine erste Zusammenfassung, vollständigen 1:1-
-   Folientext, fette Labels, hervorgehobene Schlüsselwörter und fette
-   Tabellenbegriffe. Prüfe, dass geschriebene Formeln MathML über `formel()` statt
+   Folientext, fette Labels, hervorgehobene Schlüsselwörter, aber keine ganz
+   fetten Sätze, und fette Tabellenbegriffe. Prüfe, dass geschriebene Formeln MathML über `formel()` statt
    Plaintext nutzen und Bildtext nicht doppelt
    als HTML erscheint.
    In der Länge `kurz` darf Folientext verdichtet sein. Definitionen, Themen und die

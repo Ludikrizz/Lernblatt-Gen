@@ -29,7 +29,7 @@ MIN_DRIN = 0.9  # ein weiter angeschnittenes Wort gilt als nicht lesbar
 _ABSATZ = {"p", "li", "td", "th", "h1", "h2", "h3", "h4", "div", "ul", "ol", "table", "figure"}
 _IGNORIERT = {"style", "script", "math", "svg", "button", "figcaption", "title"}
 # Überschriften und Tabellenzellen dürfen heißen wie ein Label im Bild.
-_NAMEN = {"td", "th", "h1", "h2", "h3", "h4", "sublabel", "akzent"}
+_NAMEN = {"td", "th", "h1", "h2", "h3", "h4", "sublabel", "akzent", "etikett"}
 
 
 def _woerter(text):

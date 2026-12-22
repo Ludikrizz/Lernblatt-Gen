@@ -52,8 +52,8 @@ Ablauf:
 2. Pro Thema: zuerst eine kurze Zusammenfassung, danach vollständiger Folientext
    im Stil ([style-guide.md](style-guide.md)) + 1–2 Screenshots. Text aus einem
    verwendeten Crop nicht nochmals schreiben. Füge die markierten Erweiterungen am
-   Ende des passenden Foliensatzes ein. Labels, zentrale Schlüsselwörter und
-   Kernaussagen zur Leseführung fett setzen, seltene Merksignale unterstreichen,
+   Ende des passenden Foliensatzes ein. Labels und zentrale
+   Schlüsselwörter zur Leseführung fett setzen, seltene Merksignale unterstreichen,
    wichtige Tabellenbegriffe fett setzen und Formeln als MathML setzen, wenn sie
    als HTML erscheinen.
 3. Kapitelweise in **eine `.html` pro Fach** bauen (`lernblatt.sheet.html`),
@@ -85,8 +85,8 @@ lokale Firecrawl-Instanz. Sie bleiben auf Themen aus Folien und Übungen begrenz
 ## Gemeinsame Festlegungen der Lernblattpipeline
 - **Balance:** screenshot-lastig.
 - **Format:** `.html` (eine scrollbare Datei pro Fach, Bilder relativ verlinkt aus
-  `bilder/` daneben, druckbar auf A4); 3-Farben-Überschriften, fette Kernaussagen,
-  Bullets/farbige Sub-Bullets. Layout: `docs/html-style-guide.md`.
+  `bilder/` daneben, druckbar auf A4); farbige Kästen für Definition,
+  Beispiel und Fehler, `kurz` in zwei Spalten. Layout: `docs/html-style-guide.md`.
 - **Granularität:** eine `.html` pro Fach und Länge (`kurz`, `standard`, `ausfuehrlich`),
   alle aus einer Themenliste und einem Build-Skript.
 - **Länge:** ~1/8 der bereinigten Folien. Prüfungs- und Übungsthemen werden
@@ -94,8 +94,8 @@ lokale Firecrawl-Instanz. Sie bleiben auf Themen aus Folien und Übungen begrenz
 - **Texttreue:** ausgewählter Folientext bleibt vollständig und 1:1. Nur `kurz` darf ihn
   verdichten, Definitionen nie. Erweiterungen
   sind nur Definitionen, Erklärungen und konkrete Beispiele.
-- **Lernanker:** jeder Topic beginnt mit `kern`; Begriffe vor `:`, zentrale
-  Schlüsselwörter und Kernaussagen erscheinen zur Leseführung fett. Seltene,
+- **Lernanker:** jeder Topic beginnt mit `kern`; Begriffe vor `:` und zentrale
+  Schlüsselwörter erscheinen zur Leseführung fett, nie ganze Sätze. Seltene,
   besonders merkbare Anker dürfen unterstrichen werden. Wichtige Tabellenbegriffe
   erscheinen fett; Formeln erscheinen als MathML.
 - **Lesbarkeit:** kompakte Zeilen- und Absatzabstände, korrekte Umlaute und

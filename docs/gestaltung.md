@@ -18,7 +18,6 @@ Studie, **eigene Wahl** = kein brauchbarer Beleg gefunden. *g* und *d* sind Effe
 | Ein Thema = ein Block mit Überschrift und Kernaussage | Kleine, abgeschlossene Einheiten lassen sich leichter verarbeiten. | Segmentierung | stark, klein bis mittel [6] |
 | Keine Dekoration | Interessantes ohne Bezug zum Stoff lenkt ab. | Kohärenz (*seductive details*) | stark [7] |
 | Text aus einem Bild nicht wiederholen | Bild und gleicher Text belasten beide den visuellen Kanal. | Redundanz | mittel, Befunde gemischt [8] |
-| Frage zu jedem Thema | Selbst abrufen festigt mehr als nochmal lesen. | Testeffekt (*retrieval practice*) | stark, *g* = 0,50 [9] |
 | Durchgerechnetes Beispiel zur Formel | Ein vollständiger Lösungsweg entlastet beim ersten Lernen. | Lösungsbeispiele (*worked examples*) | stark für Mathematik, *g* = 0,48 [10] |
 
 ## Fett richtig einsetzen
@@ -29,8 +28,9 @@ Studie, **eigene Wahl** = kein brauchbarer Beleg gefunden. *g* und *d* sind Effe
    Forschung nennt keine Grenze.
 3. Fett ist das Wort, nach dem in der Klausur gefragt wird, nicht das auffälligste.
 4. Farbe zeigt die Art des Inhalts: Blau für Überschrift und Definition, Grün für
-   Beispiel, Rot für typische Fehler. Beispiel und Fehler tragen zusätzlich ein Wort als
-   Label, damit der Druck in Schwarz-Weiß verständlich bleibt.
+   Beispiel, Rot für typische Fehler. Jeder Kasten trägt zusätzlich ein Etikett, damit
+   der Druck in Schwarz-Weiß verständlich bleibt. In `kurz` steht statt des Kastens nur
+   eine farbige Linie, und der Begriff ersetzt das Etikett „Definition“.
 
 Vorsicht: Hervorhebung verbessert vor allem das Behalten der **hervorgehobenen** Stellen.
 Nicht markierter Text profitiert oft nicht [4]. Ein falsch gewähltes Schlüsselwort lenkt
@@ -40,31 +40,31 @@ also vom Richtigen ab.
 
 | Regel | Warum | Beleg |
 |---|---|---|
-| Druck mit 10 bis 11 pt | 9 bis 12 pt gelten bei normalem Leseabstand als am besten lesbar. | mittel [3] |
+| Druck mit 10,5 pt, `kurz` mit 9,5 pt | 9 bis 12 pt gelten bei normalem Leseabstand als am besten lesbar. | mittel [3] |
 | Bildschirm groß, mindestens 19 px | Auf Webseiten stiegen Lesbarkeit und Verständnis bis 18 pt (rund 24 px). | mittel [11] |
-| Rund 60 bis 70 Zeichen je Zeile | Bei langen Zeilen verliert das Auge den Zeilenanfang. | mittel [3] |
+| Am Bildschirm rund 70 Zeichen je Zeile | Bei langen Zeilen verliert das Auge den Zeilenanfang. Empfohlen sind 60 bis 70. | mittel [3] |
+| Im Druck bis rund 90 Zeichen je Zeile | Kompromiss: Schmalere Zeilen kosten mehr Papier. | eigene Wahl, gegen [3] |
+| `kurz` in zwei Spalten | Kurze Zeilen lassen sich beim Suchen nach einem Wort schneller überfliegen. | mittel [3] |
 | Dunkler Text auf weißem Grund | Im Druck deutlich lesbarer als heller Text auf dunklem Grund. | mittel [3] |
 | Keine langen kursiven Texte | Kursiv wird langsamer gelesen. | mittel [3] |
-| Serifenlose Schrift mit griechischen Buchstaben | θ, η und Σ stehen oft im Text und sollen nicht in eine Ersatzschrift springen. | eigene Wahl |
+| Lexend, in `kurz` Source Sans 3 | Lexend wirkt klar und ruhig, Source Sans 3 ist schmaler und spart Platz. θ, η und Σ fehlen in Lexend und kommen aus Source Sans 3. | eigene Wahl |
 
 **Zu „Lernschriften“:** Für Lexend fanden wir nur eine kleine Studie der Hersteller mit
 rund 20 Kindern [12]. Schriften für Legasthenie zeigen in einer Metaanalyse keinen
-Vorteil, *g* = −0,04 [13]. Eine Schrift ist deshalb Geschmack und Technik, kein
+Vorteil, *g* = −0,04 [13]. Lexend ist deshalb eine Geschmacksfrage, kein belegter
 Lernvorteil. Größe, Zeilenlänge und Hervorhebung zählen mehr.
 
 ## Eigene Wahl ohne Beleg
 
-Für die Randspalte, Kästen um Definitionen, die Zahl der Farben und den Leerraum fanden
-wir keine brauchbare Studie. Die Fragen am Rand folgen der Cornell-Methode. Belegt ist
-dabei der Selbsttest, nicht die Spalte.
+Für farbige Kästen, die Zahl der Farben und den Leerraum fanden wir keine brauchbare
+Studie. Die Kästen sind eine Anwendung der Signalisierung: Man erkennt Definition,
+Beispiel und Fehler, ohne den Text zu lesen.
 
-## Noch nicht umgesetzt
+## Bewusst nicht enthalten
 
-Diese Regeln sind beschlossen oder vorgeschlagen, der HTML-Bau folgt ihnen noch nicht:
-
-- Die Kernaussage ist noch als ganzer Satz fett.
-- Der Druck nutzt rund 14 pt statt 10 bis 11 pt.
-- Fragen am Rand, grüne Beispiele und eine mitgelieferte Schrift fehlen.
+**Fragen zum Selbsttest** stehen nicht im Lernblatt. Dabei ist der Testeffekt gut belegt:
+Selbst abrufen festigt mehr als nochmal lesen, *g* = 0,50 [9]. Deck beim Lernen deshalb
+die Definition unter dem Begriff ab und sag sie auf.
 
 ## Quellen
 

@@ -10,6 +10,8 @@ import html
 import os
 import re
 from contextlib import contextmanager
+from functools import cache
+from pathlib import Path
 
 from PIL import Image
 
@@ -33,97 +35,170 @@ def b64_of(path):
     return base64.b64encode(open(path, "rb").read()).decode()
 
 
+# Unveraenderte Originaldateien. Die Lizenz verbietet den Namen "Source" fuer
+# geaenderte Fassungen, deshalb kein Subsetting. Lexend hat keine griechischen
+# Buchstaben, der Browser nimmt dafuer Source Sans 3.
+SCHRIFTEN = (
+    ("Lexend", "Lexend-Regular", "400"),
+    ("Lexend", "Lexend-SemiBold", "600 700"),
+    ("Source Sans 3", "SourceSans3-Regular", "400"),
+    ("Source Sans 3", "SourceSans3-Bold", "600 700"),
+)
+
+
+@cache
+def schriften_css():
+    """@font-face mit eingebetteten Schriften.
+
+    Als eigene Stildatei neben dem Lernblatt bleibt die .html klein. Direkt verlinkte
+    Schriftdateien sperrt Firefox bei lokal geoeffneten Seiten, data:-URIs nicht.
+    """
+    ordner = Path(__file__).with_name("schriften")
+    return "".join(
+        f'@font-face{{ font-family:"{name}"; font-weight:{gewicht}; src:url(data:font/woff2;'
+        f'base64,{b64_of(ordner / f"{datei}.woff2")}) format("woff2"); }}\n'
+        for name, datei, gewicht in SCHRIFTEN
+    )
+
+
+# Gruende und Belege fuer diese Gestaltung: docs/gestaltung.md
 CSS = """
-:root{ --blau:#1F549B; --rot:#C0000C; --text:#111; --grau:#555;
-       --a4:1122px; --rail:3.2rem; --col:1040px;
-       }
+:root{ --blau:#1F549B; --rot:#C0000C; --gruen:#1B6E53; --text:#111; --grau:#555;
+       --rail:3.2rem; --col:780px; }
 *{ box-sizing:border-box; }
 html,body{ margin:0; }
 body{ background:#f4f4f6; color:var(--text);
-      font-family:"Segoe UI",Calibri,-apple-system,system-ui,Arial,sans-serif;
-      font-size:19px; line-height:1.28; }
+      font-family:Lexend,"Source Sans 3","Segoe UI",system-ui,Arial,sans-serif;
+      font-size:19px; line-height:1.42;
+      print-color-adjust:exact; -webkit-print-color-adjust:exact; }
 .page{ position:relative; max-width:var(--col); margin:0 auto; background:#fff;
        padding:1.6rem var(--rail) 3rem;
        box-shadow:0 0 0 1px #e3e3e8, 0 6px 24px rgba(0,0,0,.06); }
-/* Vertikale Abstaende an Text: hoechstens 3pt = 4px. Ein Lernblatt wird gescannt,
-   nicht gelesen — Luft zwischen den Zeilen kostet Seiten, ohne etwas zu klaeren.
-   Getrennt wird durch Fettung und Farbe, nicht durch Abstand. */
-h1{ color:var(--blau); font-size:2.1rem; font-weight:700; text-align:center;
-    margin:.2rem 0 1rem; }
-h2.deck{ color:var(--blau); font-size:1.75rem; font-weight:700; text-align:center;
-         margin:2.2rem 0 .6rem; padding-top:1rem;
-         border-top:3px solid var(--blau); }
-h2.deck:first-of-type{ margin-top:.4rem; }
-h3{ color:var(--blau); font-size:1.45rem; font-weight:700; margin:10px 0 2px; }
-.kern{ font-weight:700; margin:2px 0 3px; }
-/* Inline emphasis is a scan aid: bold the keyword, underline only rare anchors. */
-b,strong{ font-weight:700; }
+h1,h2.deck,h3{ color:var(--blau); font-weight:600; line-height:1.25; }
+h1{ font-size:1.75em; margin:0 0 .5em; }
+h2.deck{ font-size:1.45em; margin:1.6em 0 .5em; padding-bottom:.15em;
+         border-bottom:2px solid var(--blau); }
+h2.deck:first-child{ margin-top:0; }
+h3{ font-size:1.22em; margin:1.1em 0 .1em; }
+b,strong{ font-weight:600; }
+sub,sup{ line-height:0; }
 u{ text-decoration-thickness:1.5px; text-underline-offset:2px; }
-.sublabel{ font-weight:700; margin:4px 0 2px; }
-.text{ margin:2px 0 3px; }
+.kern{ margin:0 0 .35em; }
+.sublabel{ font-weight:600; margin:.4em 0 .1em; }
+.text{ margin:.15em 0 .3em; }
+ul.text{ padding-left:1.3em; }
+ul.text li{ margin:.1em 0; }
+ul.text li::marker{ color:var(--blau); }
+.def{ display:block; }
+li.red{ color:var(--rot); font-weight:600; }
+.akzent{ color:var(--rot); font-weight:600; margin:.7em 0 .2em; }
+/* Farbe zeigt die Art des Inhalts, das Etikett sagt sie auch ohne Farbe. */
+/* Den Rand zeichnet ::before. So liegt das Etikett im Kasten statt darueber und
+   wird beim Seitenumbruch nicht abgetrennt. */
+.kasten{ --f:var(--blau); position:relative; isolation:isolate; margin:.2em 0 .6em;
+         padding:1.4em .75em .4em; }
+.kasten::before{ content:""; position:absolute; inset:.65em 0 0; z-index:-1;
+         border:1px solid var(--f); border-radius:4px;
+         background:color-mix(in srgb, var(--f) 5%, #fff); }
+.beispiel{ --f:var(--gruen); }
+.fehler{ --f:var(--rot); }
+.etikett{ position:absolute; top:0; left:.6em; margin:0; padding:0 .45em;
+          border:1px solid var(--f); border-radius:3px; background:#fff;
+          color:var(--f); font-size:.76em; font-weight:600; }
+.definition ul.text{ list-style:none; padding:0; margin:0; }
+.definition li + li{ margin-top:.4em; }
 /* Hohe Formeln ragen etwas ueber ihre Zeile, sonst zeigt overflow-x auch einen
    senkrechten Rollbalken. */
 .formel{ margin:0 0 2px; padding:4px 0; overflow-x:auto; overflow-y:hidden;
          text-align:center; }
-.formel math{ font-size:1.3em; }
-/* Die Liste rueckt als Ganzes ein — Punkt UND Text stehen rechts vom Label
-   darueber. Auf gleicher Hoehe verschwimmt die Gliederung: man sieht nicht mehr,
-   welche Punkte zu welcher Ueberschrift gehoeren. */
-ul.text{ padding-left:2.4rem; margin:2px 0 3px; }
-ul.text li{ margin:1px 0; }
-table.lb td:first-child{ font-weight:700; }
-/* Definition umgebrochen unter ihren Begriff, noch eine Stufe eingerueckt. */
-.def{ display:block; padding-left:1rem; }
-li.red{ color:var(--rot); font-weight:700; }
-.akzent{ color:var(--rot); font-weight:700; font-size:1.15rem; margin:10px 0 3px; }
-.knopf{ position:fixed; top:12px; right:12px; z-index:9; display:flex; gap:6px; }
-.knopf button{ background:var(--blau); color:#fff; border:0; border-radius:6px;
-         padding:.5rem .9rem; font:inherit; font-size:.9rem; font-weight:700;
-         cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.2); }
-figure{ margin:5px auto 8px; text-align:center; }
+.formel math{ font-size:1.15em; }
+figure{ margin:.35em auto .5em; text-align:center; }
 img.shot{ display:block; margin:0 auto; width:100%; height:auto; }
-figcaption{ color:var(--grau); font-size:.82rem; font-style:italic;
-            margin-top:2px; }
-table.lb{ border-collapse:collapse; width:100%; margin:4px 0 8px;
-          font-size:.92rem; }
-table.lb th{ background:var(--blau); color:#fff; font-weight:700;
-             text-align:left; padding:.35rem .6rem; }
-table.lb td{ border:1px solid #d5d8de; padding:.35rem .6rem; vertical-align:top; }
-table.lb tr:nth-child(even) td{ background:#f7f8fa; }
+.kasten img{ mix-blend-mode:multiply; }
+figcaption{ color:var(--grau); font-size:.82em; font-style:italic; margin-top:2px; }
+table.lb{ border-collapse:collapse; width:100%; margin:.3em 0 .5em; font-size:.92em; }
+table.lb th{ color:var(--blau); font-weight:600; text-align:left; padding:.25em .5em;
+             border-bottom:2px solid var(--blau); }
+table.lb td{ border-bottom:1px solid #cfd4dc; padding:.25em .5em; vertical-align:top; }
+table.lb td:first-child{ font-weight:600; }
 table.lb img{ display:block; max-width:100%; height:auto; }
+.knopf{ position:fixed; top:12px; right:12px; z-index:9; }
+.knopf button{ background:var(--blau); color:#fff; border:0; border-radius:6px;
+         padding:.5rem .9rem; font:inherit; font-size:.9rem; font-weight:600;
+         cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.2); }
 #rail{ position:absolute; top:0; left:0; width:var(--rail); height:100%;
        pointer-events:none; }
 .a4mark{ position:absolute; left:0; width:var(--rail);
          display:flex; flex-direction:column; align-items:center; }
 .a4mark .tick{ width:0; height:22px; border-left:3px solid var(--blau); }
-.a4mark .num{ font-size:.95rem; font-weight:700; color:var(--blau);
+.a4mark .num{ font-size:.95rem; font-weight:600; color:var(--blau);
               background:#fff; padding:1px 4px; border-radius:4px;
               font-variant-numeric:tabular-nums; }
+
+/* kurz: kompakt in zwei Spalten, farbige Linie statt Kasten */
+.kurz{ --col:1180px; font-family:"Source Sans 3","Segoe UI",system-ui,Arial,sans-serif;
+       line-height:1.3; }
+.kurz h1,.kurz h2.deck{ font-size:1.4em; }
+.kurz h2.deck{ margin:.9em 0 .4em; column-span:all; }
+.kurz h3{ font-size:1.08em; margin:.6em 0 .15em; padding:.08em .3em;
+          background:color-mix(in srgb, var(--blau) 12%, #fff); }
+.kurz h2.deck + h3{ margin-top:0; }
+.kurz ul.text{ padding-left:1em; }
+.kurz .kasten{ margin:.25em 0; padding:0 0 0 .5em; border-left:2px solid var(--f); }
+.kurz .kasten::before{ display:none; }
+.kurz .etikett{ position:static; border:0; padding:0; background:none; font-size:1em; }
+.kurz .definition{ border:0; padding:0; }
+.kurz .definition .etikett{ display:none; }
+.kurz .definition ul.text{ padding:0; }
+.kurz .definition li + li{ margin-top:.1em; }
+.kurz .definition li > b:first-child{ color:var(--blau); }
+.kurz .definition li > b:first-child::after{ content:": "; }
+.kurz .def{ display:inline; }
+@media print, (min-width:900px){
+  .kurz .inhalt{ columns:2; column-gap:1.6em; column-rule:1px solid #ccc; }
+}
+
+@media screen and (max-width:640px){
+  body{ font-size:18px; }
+  .page{ padding:1rem 1rem 2rem; }
+  #rail{ display:none; }
+  /* Bilder nutzen am Handy die ganze Breite, aber nie mehr als ihre eigene. */
+  img.shot{ width:auto; max-width:100% !important; }
+}
 @media print{
-  @page{ size:A4; margin:12mm; }
-  body{ background:#fff; }
+  body{ background:#fff; font-size:10.5pt; }
+  body.kurz{ font-size:9.5pt; }
   .page{ max-width:none; padding:0; box-shadow:none; }
   #rail,.knopf{ display:none; }
   .formel{ overflow:visible; }
-  figure,img.shot,table.lb tr,ul.text li{ break-inside:avoid; }
-  h2,h3,.akzent,.kern,.sublabel{ break-after:avoid; }
+  figure,img.shot,table.lb tr,ul.text li,.kasten{ break-inside:avoid; }
+  h1,h2,h3,.akzent,.kern,.sublabel{ break-after:avoid; }
   h2.deck{ break-before:page; }
-  h2.deck:first-of-type{ break-before:auto; }
+  h2.deck:first-child,.kurz h2.deck{ break-before:auto; }
 }
 """
 
-# Durchgehendes PDF: eine Seite so hoch wie das ganze Dokument. Chrome nimmt die
-# @page-Groesse, die beim Oeffnen des Druckdialogs gilt — also erst messen, Regel
-# setzen, dann drucken. Grenze ist 200 Zoll (5080 mm); darueber faellt der Druck
-# auf A4 zurueck, sonst schneidet der Browser stillschweigend ab.
+
+def _seite(profil):
+    """Seitenrand (links Platz zum Lochen) und Seitenzahl. Andere Browser als Chrome
+    und Edge lassen die Seitenzahl weg."""
+    rand = "12mm 10mm 13mm 17mm" if profil == "kurz" else "16mm 20mm 17mm 25mm"
+    return (
+        f"@page{{ size:A4; margin:{rand}; @bottom-center{{ content:counter(page); "
+        'font:9pt "Source Sans 3",sans-serif; color:#555; } }\n'
+    )
+
+
 DRUCK_JS = """
 function lbDruck(){ window.print(); }
 """
 
-# A4-Marker alle ~1122px am linken Rand (Resume-Hilfe, "ungefaehr").
+# Bildschirmhoehe, die etwa einer gedruckten A4-Seite entspricht. Gemessen, denn der
+# Druck nutzt eine kleinere Schrift und andere Breite. Nur eine Orientierung.
+A4_PX = {"kurz": 1580, "standard": 1390, "ausfuehrlich": 1390}
 RAIL_JS = """
 (function(){
-  var A4=1122, rail=document.getElementById('rail'),
+  var rail=document.getElementById('rail'), A4=+rail.dataset.a4,
       page=document.querySelector('.page');
   function draw(){
     rail.innerHTML='';
@@ -153,22 +228,34 @@ class LernblattHTML:
         self.img_dir = img_dir
         self.body = []
         self.bilder = set()  # benutzte Bildpfade, fuer den Bericht in save()
-        self._li = []  # offene Bullet-Liste puffern
+        self.ohne_anker = []  # Kernaussagen ohne fettes Schluesselwort, fuer baue()
+        self._li = []  # offene Liste puffern
+        self._li_def = False  # die offene Liste sammelt Definitionen
         self._block = False  # in einem fuer()-Block
         self._aus = False  # der Block gehoert nicht zu dieser Laenge
 
     def _flush(self):
         if self._li:
-            self.body.append('<ul class="text">' + "".join(self._li) + "</ul>")
+            liste = '<ul class="text">' + "".join(self._li) + "</ul>"
+            if self._li_def:
+                liste = self._kasten("definition", "Definition") + liste + "</div>"
+            self.body.append(liste)
             self._li = []
+
+    @staticmethod
+    def _kasten(art, etikett):
+        return f'<div class="kasten {art}"><p class="etikett">{etikett}</p>'
 
     def _add(self, markup):
         if not self._aus:
             self._flush()
             self.body.append(markup)
 
-    def _punkt(self, markup):
+    def _punkt(self, markup, definition=False):
         if not self._aus:
+            if definition != self._li_def:
+                self._flush()
+            self._li_def = definition
             self._li.append(markup)
 
     def _pflicht(self, was):
@@ -191,6 +278,17 @@ class LernblattHTML:
         finally:
             self._block, self._aus = vorher
 
+    @contextmanager
+    def beispiel(self, titel):
+        """Gruener Kasten um ein Beispiel, z.B. `with lb.beispiel("Negation"):`."""
+        self._add(self._kasten("beispiel", "Beispiel") + f'<p class="sublabel">{titel}</p>')
+        yield
+        self._add("</div>")
+
+    def fehler(self, t):
+        """Roter Kasten fuer einen typischen Fehler."""
+        self._add(self._kasten("fehler", "Typischer Fehler") + f'<p class="text">{t}</p></div>')
+
     def h_deck(self, t):
         """Trenner je Vorlesung. Ohne ihn verschwimmen mehrere Foliensaetze in
         einem Blatt zu einem Strom — beim Lernen will man wissen, aus welcher
@@ -203,7 +301,10 @@ class LernblattHTML:
         self._add(f"<h3>{t}</h3>")
 
     def kern(self, t):
+        """Kernaussage in normaler Schrift. Fett ist nur ihr Schluesselwort: `<b>..</b>`."""
         self._pflicht("kern")
+        if "<b>" not in t:
+            self.ohne_anker.append(t)
         self._add(f'<p class="kern">{t}</p>')
 
     def sublabel(self, t):
@@ -223,14 +324,13 @@ class LernblattHTML:
         )
 
     def glossar(self, term, definition):
-        """Bullet mit fettem Begriff, Definition umgebrochen in die Zeile darunter.
+        """Definition im blauen Kasten, der Begriff steht fett ueber der Erklaerung.
 
-        Der Punkt bleibt am Begriff, die Erklaerung rueckt darunter ein. So bildet
-        die linke Kante eine Spalte aus Begriffen, die man senkrecht abscannen kann,
-        statt sie aus Fliesstext herauszusuchen.
+        Aufeinanderfolgende Definitionen teilen sich einen Kasten. So bildet die linke
+        Kante eine Spalte aus Begriffen, die man senkrecht abscannen kann.
         """
         self._pflicht("glossar")
-        self._punkt(f'<li><b>{term}</b><span class="def">{definition}</span></li>')
+        self._punkt(f'<li><b>{term}</b><span class="def">{definition}</span></li>', True)
 
     def bullet(self, text, color=None):
         # Labels before a colon are always study anchors, not disposable prose.
@@ -258,6 +358,8 @@ class LernblattHTML:
         """
         p = fname if os.path.isabs(fname) else os.path.join(self.img_dir, fname)
         w, _ = Image.open(p).size  # nur die Breite, lokal, gratis
+        if anteil and self.profil == "kurz":
+            anteil = min(1, 2 * anteil)  # halbe Spaltenbreite, gleiche Bildgroesse
         cap = min(width, w) if width else w
         pct = f",{round(anteil * 100)}%" if anteil else ""
         mw = f"min({cap}px{pct})" if pct else f"{cap}px"
@@ -302,15 +404,22 @@ class LernblattHTML:
             '<div class="knopf">'
             '<button onclick="lbDruck()" title="Druckdialog für A4 öffnen">A4</button></div>'
         )
+        fonts = (
+            f"<style>{schriften_css()}</style>"
+            if bundle
+            else '<link rel="stylesheet" href="schriften.css">'
+        )
         doc = (
             f'<!doctype html>\n<html lang="de"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n<style>{CSS}</style>\n"
+            f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n{fonts}\n"
+            f"<style>{CSS}{_seite(self.profil)}</style>\n"
             f"</head>\n"
-            f'<body>\n{knopf}\n<div class="page">\n<div id="rail"></div>\n'
-            f"<h1>{self.titel}</h1>\n"
+            f'<body class="{self.profil}">\n{knopf}\n<div class="page">\n'
+            f'<div id="rail" data-a4="{A4_PX[self.profil]}"></div>\n'
+            f'<h1>{self.titel}</h1>\n<div class="inhalt">\n'
             + "\n".join(self.body)
-            + f"\n</div>\n<script>{DRUCK_JS}{RAIL_JS}</script>\n</body></html>"
+            + f"\n</div>\n</div>\n<script>{DRUCK_JS}{RAIL_JS}</script>\n</body></html>"
         )
 
         def src(m):
@@ -340,6 +449,8 @@ class LernblattHTML:
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         doc = self.html(os.path.dirname(out_path), bundle)
         open(out_path, "w", encoding="utf-8").write(doc)
+        if not bundle:
+            Path(out_path).with_name("schriften.css").write_text(schriften_css(), encoding="utf-8")
         kb = len(doc.encode()) / 1024
         art = "eingebettet" if bundle else f"{len(self.bilder)} Bilder verlinkt"
         print(f"{out_path}  {kb:.0f} KB  ({art})")
@@ -376,6 +487,8 @@ def baue(fach, inhalt, profile=None):
     print("Länge: " + ", ".join(f"{p} {n} Wörter" for p, n in worte.items()))
     if list(worte.values()) != sorted(worte.values()):
         print("WARN Eine kürzere Länge hat mehr Wörter als die nächste.")
+    for kern in blaetter["standard"].ohne_anker:
+        print(f"Kernaussage ohne fettes Schlüsselwort: {kern}")
     if fehlt := blaetter["standard"].bilder - blaetter["kurz"].bilder:
         namen = ", ".join(sorted(os.path.basename(p) for p in fehlt))
         print(f"Nicht in kurz: {namen}. Steht die Aussage des Bildes dort als Text?")
@@ -393,7 +506,7 @@ def _selftest():
     lb.h_deck("Deck 01")
     lb.h_topic("Thema")
     lb.glossar("a", "b")  # Bullet, Definition umgebrochen
-    lb.bullet("c")  # glossar + bullet -> ein <ul>
+    lb.bullet("c")  # eigene Liste ausserhalb des Definitionskastens
     lb.formel("<mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow>", "x gleich 1")
     lb.pic("x.png", anteil=0.5)
     lb.tabelle(["K"], [[lb.img_tag("x.png", 100)]])
@@ -403,7 +516,7 @@ def _selftest():
     assert 'src="bilder/x.png"' in a, a[a.find("<img") :][:120]
     assert "base64," not in a, "verlinkte Fassung enthaelt doch Bilddaten"
     assert "data:image/png;base64," in b
-    assert a.count("<ul") == 1 and a.count("<li") == 2, "nicht eine gemeinsame Liste"
+    assert a.count("<ul") == 2 and a.count("<li>") == 2, "Definition und Bullet nicht getrennt"
     assert '<li><b>a</b><span class="def">b</span></li>' in a, "Glossar-Form falsch"
     assert "max-width:min(400px,50%)" in a, "anteil nicht gesetzt"
     assert '<h2 class="deck">' in a and "<h3>" in a

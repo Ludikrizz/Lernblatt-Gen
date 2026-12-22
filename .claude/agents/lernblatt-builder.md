@@ -46,8 +46,9 @@ Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
    nutze einen klar markierten Prüfungs- und Übungsergänzungsblock. Baue jedes
    `Erweiterung: ja`-Thema als markierten Abschnitt an das Foliensatzende vor dem
    nächsten Foliensatz. Setze Labels vor einem
-   Doppelpunkt, hebe zentrale Schlüsselwörter und Kernaussagen zur Leseführung
-   fett hervor und setze wichtige Tabellenbegriffe fett. Unterstreiche nur seltene
+   Doppelpunkt, hebe zentrale Schlüsselwörter zur Leseführung fett hervor, auch in
+   der Kernaussage, nie ganze Sätze. Setze Beispiele in `beispiel()`, typische Fehler in
+   `fehler()` und setze wichtige Tabellenbegriffe fett. Unterstreiche nur seltene
    besondere Merksignale. Setze HTML-Formeln mit `LernblattHTML.formel()` als
    MathML, nicht als Plaintext oder LaTeX-Quelltext. Übernimm Kästen, erkläre
    Marker und baue Tabellen nur bei Platz- oder Zeitgewinn.

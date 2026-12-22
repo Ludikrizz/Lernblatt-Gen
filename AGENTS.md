@@ -119,7 +119,7 @@ Ohne Argument entstehen `standard` und jede schon vorhandene Länge. Regeln je L
 
 Die Builds schreiben die HTML-Dateien vollständig neu. Bilder liegen neben dem
 HTML unter `output/bilder/` und werden relativ verlinkt, nicht als Base64
-eingebettet.
+eingebettet. Die Schriften stehen daneben in `output/schriften.css`.
 
 ## Crop-Workflow
 
@@ -173,8 +173,9 @@ Server nach der Prüfung.
 - Ausgewählte Folientexte bleiben vollständig und inhaltlich 1:1. Nur die Länge `kurz`
   darf sie verdichten, Definitionen nie.
 - Jeder Topic-Block beginnt mit einer kurzen `kern()`-Zusammenfassung.
-- Labels vor `:` und zentrale Schlüsselwörter werden fett gesetzt. Unterstreichung
-  bleibt seltenen Merksignalen vorbehalten.
+- Beispiele stehen in `beispiel()`, typische Fehler in `fehler()`.
+- Labels vor `:` und zentrale Schlüsselwörter werden fett gesetzt, nie ganze Sätze.
+  Unterstreichung bleibt seltenen Merksignalen vorbehalten.
 - Tabellenbegriffe und wichtige Begriffe werden zur Leseführung fett gesetzt.
 - Formeln erscheinen über `formel()` als MathML, nie als sichtbarer LaTeX-Quelltext.
 - Text aus Bildern wird nicht nochmals als HTML geschrieben.

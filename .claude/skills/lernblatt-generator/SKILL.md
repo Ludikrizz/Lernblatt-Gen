@@ -34,8 +34,8 @@ renderst.**
 Ground Truth = Vorlesungsfolien; die alten Lernblätter sind nur Stil-Referenz.
 
 ## Stil in einem Satz
-Eine zentrierte, durchgehend scrollbare HTML-Seite: BLAUE fette Themen-Überschrift
-+ fett-schwarze Kernaussage/Unter-Labels, Glossar-Bullets und **echte Folien-
+Eine zentrierte, durchgehend scrollbare HTML-Seite: blaue Themen-Überschrift,
+Kernaussage mit fettem Schlüsselwort, farbige Kästen (Definition, Beispiel, Fehler) und **echte Folien-
 Screenshots** (ohne Folien-Chrome, volle Spaltenbreite), A4-Marker links zur
 Orientierung. ~1/8 der bereinigten Folien. Klausur-Rechenbeispiele als
 **annotierte** Screenshots.
@@ -144,8 +144,8 @@ einem eigenen Label.
 
 Direkt nach jedem `h_topic` steht zuerst genau eine kurze `kern`-Zusammenfassung.
 Sie ersetzt keinen Folientext. Begriffe vor einem Doppelpunkt werden fett gesetzt,
-und wichtige Schlüsselwörter sowie Kernaussagen werden im Satz zur Leseführung fett
-markiert. Eine Unterstreichung bleibt seltenen, besonders merkbaren Ankern
+und wichtige Schlüsselwörter werden im Satz zur Leseführung fett markiert, auch in der
+Kernaussage und im Wortlaut einer Definition. Eine Unterstreichung bleibt seltenen, besonders merkbaren Ankern
 vorbehalten. Markiere nicht ganze Sätze und nicht jedes Fachwort. Auch in Tabellen
 sind wichtige Begriffe fett. Korrekte deutsche Umlaute und Grammatik sind Pflicht;
 fachübliche englische Begriffe bleiben erhalten.
@@ -260,13 +260,14 @@ from lernblatt.sheet.html import baue
 def inhalt(lb):
     lb.h_deck("03 Lineare Regression")  # Foliensatz-Trenner
     lb.h_topic("Kleinste Quadrate")  # Folientitel 1:1
-    lb.kern("Die Regressionsgerade minimiert die Summe der quadrierten Residuen.")
+    lb.kern("Die Gerade minimiert die <b>Summe der quadrierten Residuen</b>.")
     lb.formel("<mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow>", "x gleich 1")
     lb.glossar("Residuum", "Abstand zwischen Messwert und Vorhersage.")
     with lb.fuer("standard", "ausfuehrlich"):  # fehlt in kurz
         lb.sublabel("Modellannahmen:")
         lb.bullet("offenes Format (CSV statt Excel).", color="red")
-        lb.pic("VL03-11.png", anteil=0.62)  # so breit wie auf der Folie
+        with lb.beispiel("Gerade durch drei Punkte"):  # grüner Kasten
+            lb.pic("VL03-11.png", anteil=0.62)  # so breit wie auf der Folie
     lb.tabelle(["Verfahren", "Paradigma"], [["Klassifikation", "überwacht"]])
     lb.akzent("Klausur-Aufgabe: ...")
 
@@ -278,7 +279,10 @@ baue("<Fach>", inhalt, sys.argv[1:])  # z.B. `... build_lernblatt.py kurz standa
 Methoden: `h_deck`, `h_topic`, `kern`, `sublabel`, `para`, `formel(mathml,aria)`,
 `glossar(term,def)`, `bullet(text,color="red")`, `akzent`, `tabelle(kopf,zeilen)`, `img_tag` (Bild in
 einer Tabellenzelle), `raw` (inline-SVG), `pic(fname,anteil=,width=,hinweis=)`,
-`fuer(*längen)`. Aufeinanderfolgende `glossar`/`bullet` werden zu einem `<ul>`.
+`with beispiel(titel):`, `fehler(text)`, `fuer(*längen)`. Aufeinanderfolgende `glossar`
+teilen sich einen blauen Kasten. Jedes Beispiel kommt in `beispiel()`, jeder typische
+Fehler in `fehler()`. Meldet der Bau eine Kernaussage ohne fettes Schlüsselwort, setze
+eins mit `<b>`.
 
 **Drei Regeln, die das Blatt kurz halten:**
 - **Überschrift = Folientitel 1:1.** Der Nutzer sucht damit die Folie wieder.
@@ -319,6 +323,8 @@ oder als headless-Screenshot prüfen. Prüfen:
 - sitzen die Crops, ist ein Bild zu groß geraten, schneidet ein Crop Beschriftung ab?
 
 Mach die Sichtprüfung und `lernblatt check` für jede gebaute Länge.
+
+Neben jeder `.html` liegt `schriften.css`. Verschicke beide zusammen mit `bilder/`.
 
 Eine `.html` pro Fach und Länge, Reihenfolge folgt der Vorlesung, alles in dieselbe
 Funktion `inhalt(lb)` → ein durchgehender Scroll. Oben rechts öffnet **A4** den

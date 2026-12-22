@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pymupdf as fitz
 import pytest
+from PIL import Image, ImageChops
 
 from lernblatt.sheet.html import LernblattHTML
 
@@ -30,8 +31,8 @@ def drucke(tmp_path_factory):
 
     def _drucke(lb):
         ordner = tmp_path_factory.mktemp("druck")
-        html, pdf = ordner / "a.html", ordner / "a.pdf"
-        html.write_text(lb.html(), encoding="utf-8")
+        pdf = ordner / "a.pdf"
+        html = Path(lb.save(ordner / "a.html"))
         befehl = [chrome, "--headless=new", "--disable-gpu", "--no-first-run"]
         befehl += [f"--user-data-dir={ordner / 'profil'}", "--no-pdf-header-footer"]
         befehl += [f"--print-to-pdf={pdf}", html.as_uri()]
@@ -41,8 +42,7 @@ def drucke(tmp_path_factory):
             pass
         if not pdf.is_file():
             pytest.skip("Chrome druckt in dieser Umgebung nicht")
-        with fitz.open(pdf) as doc:
-            return [page.get_text() for page in doc.pages()]
+        return fitz.open(pdf)
 
     return _drucke
 
@@ -57,9 +57,58 @@ def test_page_breaks_keep_terms_and_headings_with_their_text(drucke):
         lb.glossar(f"Begriff{i}.", f"Anfang{i}. " + "Wort " * (12 + 7 * (i % 5)) + f"Ende{i}.")
         lb.sublabel(f"Label{i}.")
         lb.para(f"Absatz{i}.")
-    seiten = drucke(lb)
+    with drucke(lb) as doc:
+        seiten = [page.get_text() for page in doc.pages()]
     assert len(seiten) > 4
     for gruppe in (("Thema", "Kern", "Begriff", "Anfang", "Ende"), ("Label", "Absatz")):
         for i in range(n):
             orte = {nr for nr, text in enumerate(seiten) for w in gruppe if f"{w}{i}." in text}
             assert len(orte) == 1, (gruppe, i, orte)
+
+
+def test_box_label_stays_with_its_box(drucke):
+    lb = LernblattHTML("T")
+    for i in range(40):
+        lb.para("Wort " * (5 + 23 * (i % 4)))
+        lb.fehler("Satz.")
+    with drucke(lb) as doc:
+        assert doc.page_count > 2
+        for page in doc.pages():
+            pix = page.get_pixmap(dpi=72)
+            r, g, _ = Image.frombytes("RGB", (pix.width, pix.height), pix.samples).split()
+            rot = ImageChops.subtract(r, g).point([0] * 60 + [255] * 196)
+            kasten = rot.getbbox()
+            assert kasten, page.number
+            x0, _, x1, unten = kasten
+            rand = rot.crop((x0, unten - 2, x1, unten)).getbbox()
+            # Unten endet eine Seite mit dem breiten Kastenrand, nicht mit einem Etikett.
+            assert rand and rand[2] - rand[0] > 300, page.number
+
+
+def test_kurz_adds_a_colon_only_after_the_defined_term(drucke):
+    lb = LernblattHTML("T", profil="kurz")
+    lb.glossar("Begriff", "<b>Anker</b> und Rest")
+    with drucke(lb) as doc:
+        text = " ".join(doc[0].get_text().split())
+    assert "Begriff: Anker und Rest" in text
+
+
+@pytest.mark.parametrize(
+    "profil, schrift, spalten", [("standard", "Lexend", 1), ("kurz", "SourceSans3", 2)]
+)
+def test_each_length_prints_with_its_font_and_columns(drucke, profil, schrift, spalten):
+    lb = LernblattHTML("T", profil=profil)
+    lb.h_deck("Deck")
+    for i in range(12):
+        lb.h_topic(f"Thema{i}")
+        lb.para("Ein Satz mit griechischem θ und genug Wörtern für mehrere Zeilen. " * 5)
+    with drucke(lb) as doc:
+        seite = doc[0]
+        fonts = " ".join(f[3] for f in seite.get_fonts())
+        kanten = {round(seite.search_for(f"Thema{i}")[0].x0) for i in range(3)}
+        kanten |= {round(r.x0) for i in range(12) for r in seite.search_for(f"Thema{i}")}
+        # Seitenzahl unten in der Mitte
+        fuss = seite.get_text(clip=fitz.Rect(200, 795, 400, 842)).strip()
+    assert schrift in fonts
+    assert len(kanten) == spalten
+    assert fuss == "1"

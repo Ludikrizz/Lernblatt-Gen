@@ -55,16 +55,16 @@ entsteht `standard`.
   nicht zusammenfassen. Der Nutzer sucht damit die Folie wieder, und eine eigene
   Überschrift zerstört genau das. Erfinde nur dort einen Titel, wo die Folie keinen
   hat.
-- Direkt darunter steht als erster Inhalt eine **fett-schwarze Kernaussage**:
-  eine kurze Zusammenfassung des Folienthemas. Sie ersetzt keinen Folientext.
-- **Rot** ist der Akzent — Klausur-Hinweis, Ergebniszeile, Merksatz. Sparsam.
+- Direkt darunter steht als erster Inhalt eine **Kernaussage**: eine kurze
+  Zusammenfassung des Folienthemas mit einem fetten Schlüsselwort. Sie ersetzt keinen
+  Folientext.
+- **Rot** ist der Akzent: Klausur-Hinweis, typischer Fehler, Merksatz. Sparsam.
 - Jeder `h_topic`-Block beginnt mit genau dieser Zusammenfassung, bevor weitere
   Textbausteine, Tabellen oder Bilder folgen.
 
 ## 4. Text-Bausteine
-- **Begriff/Definition:** Bullet mit **fettem Begriff**, die Erklärung umgebrochen
-  in die Zeile darunter, noch eine Stufe eingerückt. Das Arbeitspferd des Blatts.
-  Der Punkt bleibt am Begriff — so bildet die linke Kante eine Spalte aus Begriffen,
+- **Begriff/Definition:** blauer Kasten mit **fettem Begriff**, die Erklärung in der Zeile
+  darunter. Das Arbeitspferd des Blatts. So bildet die linke Kante eine Spalte aus Begriffen,
   die man senkrecht abscannen kann, statt sie aus Fließtext herauszusuchen.
 - **Listen rücken als Ganzes ein**, Punkt und Text rechts vom Label darüber. Auf
   gleicher Höhe verschwimmt die Gliederung: man sieht nicht mehr, welche Punkte zu
@@ -72,7 +72,7 @@ entsteht `standard`.
 - **Bullets:** Hauptpunkte. Aufzählungen aus den Folien bleiben Aufzählungen.
 - **Labels:** Der Begriff vor einem Doppelpunkt wird fett gesetzt, etwa
   **Aufgabe:**, **Performanz-Maß:** oder **Training:**.
-- **Schlüsselwörter:** Wichtige Begriffe und Kernaussagen werden im Satz mit
+- **Schlüsselwörter:** Wichtige Begriffe werden im Satz mit
   **Fettdruck** oder, sparsam bei besonderer Merkwürdigkeit, mit <u>Unterstreichung</u>
   ausgezeichnet. Die Hervorhebung dient der Leseführung: Beim Überfliegen muss das
   zentrale Keyword eines Absatzes oder Stichpunkts sofort sichtbar sein. Markiere
@@ -81,9 +81,10 @@ entsteht `standard`.
   im Wortlaut von Definitionen: Fettdruck ändert den Text nicht. Höchstens eine bis zwei
   Stellen je Satz. Begründung und Belege: [gestaltung.md](gestaltung.md).
 - **Tabellen:** Die erste Spalte und alle wichtigen Begriffe werden fett gesetzt.
-- **Beispiel:** konkrete Mini-Szenarien (Krankenhaus, Alice/Bob/Eve). Fehlt ein
+- **Beispiel:** grüner Kasten, konkrete Mini-Szenarien (Krankenhaus, Alice/Bob/Eve). Fehlt ein
   Beispiel in der Quelle, darf eine kurze, klar als Ergänzung erkennbare Tabelle
   oder Beispielzeile hinzukommen.
+- **Typischer Fehler:** roter Kasten, ein Satz.
 - **Texttreue:** Nicht kürzen, paraphrasieren oder still korrigieren. Erweitere nur
   mit einer Definition, einer Erklärung oder einem Beispiel. Einzige Ausnahme ist die
   kurze Länge, siehe Abschnitt 2.
