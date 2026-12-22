@@ -203,6 +203,9 @@ Was dabei leicht untergeht:
 - **Ein Deck ohne Markierungen ist nicht unwichtig** — der Nutzer ist dort nur noch
   nicht durch. Es fällt zurück auf Klausur, Übung und Graph. Schreib in die
   Quellenlage, **welche** Decks markiert sind, damit der Unterschied sichtbar ist.
+- **Ist kein einziges Deck markiert, frag zuerst nach der Auswahlregel** (Prüfung zuerst,
+  ganzer Kurs oder erst markieren) und trag sie als `Auswahlregel:` in die Quellenlage ein.
+  Die 3 Wege stehen in `docs/markierungen.md`, Regel 5.
 
 ### 3. Klausur-Material ganz lesen (Signal 1)
 Lies **alle** `data/<Fach>/work/cache/text/KL_*.md` (meist klein). Die

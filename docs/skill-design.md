@@ -97,6 +97,27 @@ lokale Firecrawl-Instanz. Sie bleiben auf Themen aus Folien und Übungen begrenz
 - **Rolle der Beispiel-Lernblätter:** reine Stil-Referenz, inhaltlich NICHT
   maßgeblich (können Fehler enthalten). Ground Truth = Vorlesungsfolien.
 
+## Auslöser, Ergebnis und Freigabe
+
+| Skill | Auslöser | Ergebnis | Freigabe durch den Nutzer |
+|---|---|---|---|
+| `themen-analyse` | neues Fach oder neues Material | `work/planning/themenliste.md` | Themenliste, offene Aufträge, bei einem Kurs ohne Markierungen die Auswahlregel |
+| `lernblatt-erweiterung` | gelber Textmarker oder Notiz, die mehr verlangt | `ergaenzt()`-Texte und Quellenledger | mit der Themenliste |
+| `lernblatt-generator` | freigegebene Liste und Auftrag zum Bau | HTML und Bilder unter `output/` | Themen, die nicht in die gewünschte Länge passen |
+
+## Annahmen, die aus Testkursen stammen
+
+Die Regeln gelten für jeden Kurs. Diese Werte sind aber an wenigen Kursen gemessen. Passt
+ein neuer Kurs nicht, ändere den Wert, nicht die Regel:
+
+- **Umfang:** 2,5 Themen je Blattseite und 1/8 der Folien.
+- **Sprache:** Die Notizerkennung kennt Stichwörter auf Deutsch und Englisch.
+- **Folienaufbau:** Titel im oberen Drittel, Fußzeile in den untersten 5 %, Folgezeilen
+  eines Satzes eingerückt.
+- **Markierfarben:** Gelb und Rot, wenn Markierungen ins Bild eingebrannt sind.
+- **Download:** `moodle-kurs-material` kennt nur das Moodle der Goethe-Uni. Dateien von
+  Hand abzulegen geht immer.
+
 ## Kalibrierungen
 - Screenshots auf relevanten Ausschnitt **zuschneiden**, nicht ganze Folienseite.
 - Prüfungsnahe **Aufzählungen vollständig** ausschreiben (z. B. eine vollständige Top-10-Liste).

@@ -190,6 +190,18 @@ jedes Deck-Abschnitts, damit du siehst, was du als Folieninhalt weglässt.
 nicht durch. Es fällt zurück auf die normale Bewertung über Klausur, Übung und
 Graph — nicht auf „alles weglassen".
 
+**Hat kein einziges Deck Markierungen, frag vor der Themenliste nach der Auswahlregel.**
+Nimm nicht still alles auf, und liefere keine leere Liste. Biete diese 3 Wege an:
+
+1. **Prüfung zuerst** (Empfehlung, wenn Übungen oder Klausuren vorliegen): Folien, die eine
+   Aufgabe braucht, sind `rein`. Alle anderen Themen stehen unter `optional`.
+2. **Ganzer Kurs:** Jedes Deck kommt vor. Rang und Budget entscheiden wie üblich.
+3. **Erst markieren:** Der Nutzer markiert die Folien, danach läuft die Analyse neu.
+
+Ohne Übungen und Klausuren entfällt der erste Weg. Die Antwort steht als `Auswahlregel:` in
+der Quellenlage der Themenliste und gilt auch für später ergänzte Decks ohne Markierungen.
+Prüf vorher die Hinweise von `lernblatt annots`: Eingebrannte Markierungen sind auch welche.
+
 ### 6. Vollständigkeitsprüfung
 Vor dem Build steht jede Übungs- und Klausuraufgabe, jeder Textmarker und jede Notiz in einer
 Abdeckungsliste. Bei Aufgaben steht dort die Folie oder `Offene Punkte`, bei Textmarkern und
@@ -212,8 +224,8 @@ Status dazu (Regel 3). Lies trotzdem immer den Wortlaut: Die Auftragserkennung
 arbeitet mit Stichwörtern und kann einen Auftrag übersehen.
 
 Drei Rechtecke je Kasten, und die Reihenfolge ist die Rangfolge:
-1. **`mit Beschriftung`** — Grafik plus Text auf ihrer Höhe, 3 pt innerhalb des
-   Rahmens. Nimm dieses, wenn es da steht.
+1. **`mit Beschriftung`** — Grafik plus der Text, der zu ihr gehört
+   (`docs/bild-zuschnitt.md`). Nimm dieses, wenn es da steht.
 2. **`Crop`** — nur die Grafik. Nimm dieses, wenn kein `mit Beschriftung` da ist.
 3. **`Rechteck`** — der ganze Kasten. Nur, wenn du beides begründet verwirfst.
 

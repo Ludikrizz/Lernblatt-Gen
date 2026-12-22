@@ -32,7 +32,8 @@ und folge den dort verankerten Regeln. Lies zusätzlich `docs/markierungen.md` u
    eine Nutzerentscheidung und wird fortgeschrieben, nicht still überschrieben.
 2. Extrahiere Material und Markierungen lokal.
 3. Verdichte Folientitel zu echten Themen. Entferne Organisations- und Wiederholungstitel,
-   außer sie sind markiert.
+   außer sie sind markiert. Ist kein Deck markiert, gib die Frage nach der Auswahlregel
+   zurück (`docs/markierungen.md`, Regel 5), bevor du die Tabelle schreibst.
 4. Werte Klausur und Übungen als Pflichtquellen aus. Erfasse jede Aufgabe und
    jedes Wissensthema einzeln, auch wenn es nicht als Folientitel vorkommt. Eine
    Probeklausur ist eine Stichprobe für die Aufgabenform, aber kein Grund, Themen
