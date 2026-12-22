@@ -53,7 +53,8 @@ zusammenhängende Endlosseite gehören nicht zur Toolchain. Der Knopf druckt sic
 nicht mit.
 
 `@media print` sonst: weißer Grund, Rahmen und Marker weg,
-`break-inside:avoid` auf Bildern und Tabellenzeilen.
+`break-inside:avoid` auf Bildern, Tabellenzeilen und Listenpunkten. Überschrift,
+`kern` und `sublabel` bleiben bei dem Baustein, der ihnen folgt.
 
 ## Bau-Muster
 ```python

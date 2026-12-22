@@ -61,7 +61,10 @@ b,strong{ font-weight:700; }
 u{ text-decoration-thickness:1.5px; text-underline-offset:2px; }
 .sublabel{ font-weight:700; margin:4px 0 2px; }
 .text{ margin:2px 0 3px; }
-.formel{ margin:4px 0 6px; overflow-x:auto; text-align:center; }
+/* Hohe Formeln ragen etwas ueber ihre Zeile, sonst zeigt overflow-x auch einen
+   senkrechten Rollbalken. */
+.formel{ margin:0 0 2px; padding:4px 0; overflow-x:auto; overflow-y:hidden;
+         text-align:center; }
 .formel math{ font-size:1.3em; }
 /* Die Liste rueckt als Ganzes ein — Punkt UND Text stehen rechts vom Label
    darueber. Auf gleicher Hoehe verschwimmt die Gliederung: man sieht nicht mehr,
@@ -101,8 +104,9 @@ table.lb img{ display:block; max-width:100%; height:auto; }
   body{ background:#fff; }
   .page{ max-width:none; padding:0; box-shadow:none; }
   #rail,.knopf{ display:none; }
-  figure,img.shot,table.lb tr{ break-inside:avoid; }
-  h2,h3,.akzent{ break-after:avoid; }
+  .formel{ overflow:visible; }
+  figure,img.shot,table.lb tr,ul.text li{ break-inside:avoid; }
+  h2,h3,.akzent,.kern,.sublabel{ break-after:avoid; }
   h2.deck{ break-before:page; }
   h2.deck:first-of-type{ break-before:auto; }
 }
