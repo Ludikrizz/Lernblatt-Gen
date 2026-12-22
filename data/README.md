@@ -27,6 +27,7 @@ data/<Fach>/
     cache/                 vollständig wegwerfbar
       text/                PDF-Extrakte (lernblatt extract)
       regions/             privater Seitenindex je PDF (lernblatt extract)
+      crops/               private Nachweise je Folien-Crop (lernblatt crop)
       slide_titles.txt     Folientitel (lernblatt extract)
       markierungen.md      PDF-Markierungen (lernblatt annots)
       graph.md             Themengraph und Budget (lernblatt graph)

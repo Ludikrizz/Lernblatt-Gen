@@ -44,6 +44,16 @@ def kursordner(fach):
     return f"{root()}/data/{fach}"
 
 
+def fach_von(pfad):
+    """Fachname zu einem Pfad unter data/<Fach>/, sonst None."""
+    basis = Path(root(), "data").resolve()
+    try:
+        teile = Path(pfad).resolve().relative_to(basis).parts
+    except ValueError:
+        return None
+    return teile[0] if len(teile) > 1 else None
+
+
 def _anlegen(basis, teile):
     p = os.path.join(basis, *teile)
     os.makedirs(os.path.dirname(p) if teile else p, exist_ok=True)
@@ -108,6 +118,8 @@ def _selftest():
             assert cache("X", "text", "a.md").endswith("data/X/work/cache/text/a.md")
             assert fest("X", "planning", "terms.txt").endswith("data/X/work/planning/terms.txt")
             assert ausgabe("X", "bilder", "a.png").endswith("data/X/output/bilder/a.png")
+            assert fach_von(ausgabe("X", "bilder", "a.png")) == "X"
+            assert fach_von(f"{tmp}/a.png") is None
             assert quellen("X") == [], "ohne sources/ keine Quellen"
             for u in ("slides", "exercises"):
                 os.makedirs(f"{tmp}/data/X/sources/{u}")

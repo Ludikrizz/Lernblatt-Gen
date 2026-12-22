@@ -35,7 +35,7 @@ BEFEHLE = {
     "check": (
         "lernblatt.sheet.check",
         "cli",
-        "gerenderte Ausschnitte auf Zuschnittfehler prüfen",
+        "Ausschnitte auf Zuschnittfehler, ein Lernblatt auf doppelten Text prüfen",
     ),
     "annotate": (
         "lernblatt.sheet.annotate",

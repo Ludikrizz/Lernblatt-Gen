@@ -293,7 +293,9 @@ oder als headless-Screenshot prüfen. Prüfen:
 - beginnt jeder Topic-Block mit einer Zusammenfassung?
 - ist der Folientext vollständig, sind Labels und Tabellenbegriffe fett und sind
   die zentralen Schlüsselwörter beim Überfliegen sichtbar hervorgehoben?
-- wiederholt kein HTML-Text den Inhalt eines Bildes?
+- wiederholt kein HTML-Text den Inhalt eines Bildes? `uv run lernblatt check
+  "<Ausgabeordner>/Lernblatt_<Fach>.html"` meldet Kandidaten als `DOPPELT`. Bilder mit
+  `UNGEPRÜFT` selbst ansehen. Regeln: `docs/bild-zuschnitt.md`
 - sind Formeln MathML und sind Zeilenabstände kompakt?
 - ist jedes Klausur- und Übungsthema im Lernblatt sichtbar vertreten?
 - sitzen die Crops, ist ein Bild zu groß geraten, schneidet ein Crop Beschriftung ab?

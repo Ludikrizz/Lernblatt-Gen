@@ -24,6 +24,7 @@ import sys
 
 import pymupdf
 
+from lernblatt.sheet.dubletten import merke_crop
 from lernblatt.sheet.slides import content_rect, figures, page_title, render, title_cut
 
 
@@ -112,6 +113,7 @@ def main(argv=None):
             for i, (art, r) in enumerate(figs, 1):
                 target = os.path.join(a.out, f"{a.prefix}-{p}-{i}_{art}.png")
                 render(page, target, dpi=a.dpi, clip=r)
+                merke_crop(target, a.pdf, page, r)
                 print(
                     f"OK {os.path.basename(target)} "
                     f"{round(r.width * a.dpi / 72)}x{round(r.height * a.dpi / 72)}px "
@@ -134,6 +136,7 @@ def main(argv=None):
             )
         target = os.path.join(a.out, f"{a.prefix}-{p}.png")
         render(page, target, dpi=a.dpi, clip=r)
+        merke_crop(target, a.pdf, page, r)
         px = (round(r.width * a.dpi / 72), round(r.height * a.dpi / 72))
         # Breitenanteil, nicht Flaechenanteil: er geht direkt als anteil= in pic().
         # So ist das Bild im Lernblatt so breit wie auf der Folie.

@@ -140,6 +140,20 @@ durchsuchbar und braucht mehr Platz. Siehe `markierungen.md`, Regel 1.
    Findet `LEER`, `WINZIG` und `SCHLITZ` in einer Sekunde, ohne dass ein Modell
    die Bilder ansehen muss. Auf den 84 Bildern eines Testkurs-Blatts meldet es 9 — und
    das sind genau die Fehlerarten oben.
+5. **Nach dem Build das HTML prüfen:**
+   ```bash
+   uv run lernblatt check "<Ausgabeordner>/Lernblatt_<Fach>.html"
+   ```
+   `DOPPELT` heißt: Ein Satzteil ab 5 Wörtern oder ein ganzes Label steht im Bild und
+   noch einmal als Text im selben Thema. Der Befehl ändert nichts. Streich den Text nur,
+   wenn er im Bild gut lesbar ist und nichts Neues erklärt. Bildunterschriften,
+   Überschriften und Tabellenzellen mit demselben Begriff meldet er nicht.
+
+   `UNGEPRÜFT` heißt: Das Bild hat keinen aktuellen Nachweis oder enthält ein Rasterbild.
+   Text in Rasterbildern liest der Befehl nicht. Sieh dir diese Bilder selbst an.
+
+   Den Nachweis schreibt `lernblatt crop` nach `work/cache/crops/`. Er ist privat und
+   kommt nie ins Lernblatt.
 
 ## Grenzwerte und warum sie so stehen
 

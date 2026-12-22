@@ -13,7 +13,7 @@ src/lernblatt/            Python-Paket mit der Kommandozeile `lernblatt`
   cli.py                  Einstieg: uv run lernblatt <befehl>
   paths.py                alle Pfade unter data/<Fach>/
   analysis/               extract, annotations, graph (Themenanalyse)
-  sheet/                  slides, render, check, annotate, html (Lernblatt-Bau)
+  sheet/                  slides, render, check, dubletten, annotate, html (Lernblatt-Bau)
 tests/                    pytest: Selbsttests und CLI
 scripts/moodle/           PowerShell-Skripte für den Moodle-Download
 data/<Fach>/              Kursdaten, nicht im Git (Layout: data/README.md)
@@ -144,7 +144,8 @@ Nach jedem Build zusätzlich prüfen:
 1. Alle referenzierten Bildpfade existieren.
 2. Jeder `h_topic`-Block beginnt direkt mit genau einem `kern()`.
 3. HTML-Formeln verwenden `LernblattHTML.formel()` und natives MathML.
-4. Folientext aus einem Crop wird nicht nochmals als HTML geschrieben.
+4. Folientext aus einem Crop wird nicht nochmals als HTML geschrieben. Hinweise gibt
+   `uv run lernblatt check "data/<Fach>/output/<datei>.html"`.
 5. Das HTML öffnet ohne Browserfehler.
 
 Für eine Browserprüfung kann die Projektwurzel temporär dienen:
