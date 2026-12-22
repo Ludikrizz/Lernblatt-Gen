@@ -187,11 +187,13 @@ h2,h3{ scroll-margin-top:.6rem; }
   #rail,.knopf{ display:none; }
   .formel{ overflow:visible; }
   figure,img.shot,table.lb tr,ul.text li,.kasten{ break-inside:avoid; }
+  /* Eine lange Begriffsliste fuellt beide Spalten. Umbruch nur zwischen Begriffen. */
+  .kurz .definition{ break-inside:auto; }
   h1,h2,h3,.akzent,.kern,.sublabel{ break-after:avoid; }
   /* Kein einzelner Listenpunkt, keine einzelne Zeile, kein Bild ohne seinen Vorspann. */
   ul.text li:first-child:not(:last-child),ul.text li:nth-last-child(2),
   table.lb tr:first-child:not(:last-child),table.lb tr:nth-last-child(2),
-  .text:has(+ figure),.text:has(+ .formel){ break-after:avoid; }
+  .text:has(+ figure),.text:has(+ .formel),p.text:has(+ ul.text){ break-after:avoid; }
   h2.deck{ break-before:page; }
   h2.deck:first-child,.kurz h2.deck{ break-before:auto; }
 }

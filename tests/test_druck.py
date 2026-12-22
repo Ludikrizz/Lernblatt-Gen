@@ -139,3 +139,15 @@ def test_lists_tables_and_lead_lines_do_not_leave_single_lines(drucke, tmp_path)
         assert ort[f"Zeile{i}.2."] == ort[f"Zeile{i}.3."], i
     # Jeder Vorspann steht auf der Seite seines Bildes.
     assert [t.count("Vorspann") for t in text] == bilder
+
+
+def test_kurz_spreads_a_long_definition_list_over_both_columns(drucke):
+    lb = LernblattHTML("T", profil="kurz")
+    lb.h_deck("Deck")
+    for i in range(16):
+        lb.glossar(
+            f"Begriff{i}", "Eine Erklärung mit genug Wörtern für mehr als eine Zeile im Druck."
+        )
+    with drucke(lb) as doc:
+        kanten = {round(doc[0].search_for(f"Begriff{i}:")[0].x0) for i in range(16)}
+    assert len(kanten) == 2
