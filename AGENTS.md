@@ -99,14 +99,23 @@ uv run python "data/<Fach>/work/build/build_quicknotes.py"
 Ein Build-Skript importiert den HTML-Builder aus dem Paket und schreibt nach `output/`:
 
 ```python
-from lernblatt.paths import ausgabe
-from lernblatt.sheet.html import LernblattHTML
+import sys
 
-lb = LernblattHTML("<Fach>", img_dir=ausgabe("<Fach>", "bilder"))
-lb.h_deck("01 Einführung")
-lb.pic("VL01-3.png", anteil=0.58)
-lb.save(ausgabe("<Fach>", "Lernblatt_<Fach>.html"))
+from lernblatt.sheet.html import baue
+
+
+def inhalt(lb):
+    lb.h_deck("01 Einführung")
+    with lb.fuer("standard", "ausfuehrlich"):
+        lb.pic("VL01-3.png", anteil=0.58)
+
+
+baue("<Fach>", inhalt, sys.argv[1:])
 ```
+
+`build_lernblatt.py kurz standard ausfuehrlich` baut drei Längen in getrennte Dateien.
+Ohne Argument entstehen `standard` und jede schon vorhandene Länge. Regeln je Länge:
+`docs/style-guide.md`, Abschnitt 2.
 
 Die Builds schreiben die HTML-Dateien vollständig neu. Bilder liegen neben dem
 HTML unter `output/bilder/` und werden relativ verlinkt, nicht als Base64
@@ -161,7 +170,8 @@ Server nach der Prüfung.
 
 - Markierte Kästen bestimmen den Inhalt. Textmarker verlangen eine Erklärung.
   Notizen sind Arbeitsaufträge. Unmarkierte Seiten bleiben ausgeschlossen.
-- Ausgewählte Folientexte bleiben vollständig und inhaltlich 1:1.
+- Ausgewählte Folientexte bleiben vollständig und inhaltlich 1:1. Nur die Länge `kurz`
+  darf sie verdichten, Definitionen nie.
 - Jeder Topic-Block beginnt mit einer kurzen `kern()`-Zusammenfassung.
 - Labels vor `:` und zentrale Schlüsselwörter werden fett gesetzt. Unterstreichung
   bleibt seltenen Merksignalen vorbehalten.

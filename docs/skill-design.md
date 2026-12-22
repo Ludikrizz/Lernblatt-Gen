@@ -87,10 +87,12 @@ lokale Firecrawl-Instanz. Sie bleiben auf Themen aus Folien und Übungen begrenz
 - **Format:** `.html` (eine scrollbare Datei pro Fach, Bilder relativ verlinkt aus
   `bilder/` daneben, druckbar auf A4); 3-Farben-Überschriften, fette Kernaussagen,
   Bullets/farbige Sub-Bullets. Layout: `docs/html-style-guide.md`.
-- **Granularität:** eine `.html` pro Fach.
+- **Granularität:** eine `.html` pro Fach und Länge (`kurz`, `standard`, `ausfuehrlich`),
+  alle aus einer Themenliste und einem Build-Skript.
 - **Länge:** ~1/8 der bereinigten Folien. Prüfungs- und Übungsthemen werden
   zusätzlich vollständig abgedeckt; das Budget darf dafür überschritten werden.
-- **Texttreue:** ausgewählter Folientext bleibt vollständig und 1:1. Erweiterungen
+- **Texttreue:** ausgewählter Folientext bleibt vollständig und 1:1. Nur `kurz` darf ihn
+  verdichten, Definitionen nie. Erweiterungen
   sind nur Definitionen, Erklärungen und konkrete Beispiele.
 - **Lernanker:** jeder Topic beginnt mit `kern`; Begriffe vor `:`, zentrale
   Schlüsselwörter und Kernaussagen erscheinen zur Leseführung fett. Seltene,

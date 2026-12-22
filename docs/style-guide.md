@@ -24,6 +24,30 @@ Bei markierten Decks gilt `markierungen.md`, nicht Abschnitt 5 hier.
 Gemessen: 1/8, 1/14 und 1/16 der bereinigten Folien in drei Testkursen. Richtwert 1/8.
 Spätere Kapitel dürfen textdichter sein als frühe.
 
+### Drei Längen
+Alle Längen folgen derselben freigegebenen Themenliste. Ohne Ansage des Nutzers
+entsteht `standard`.
+
+| | `kurz` | `standard` | `ausfuehrlich` |
+|---|---|---|---|
+| Themen, `kern`, Definitionen | alle, im vollen Wortlaut | alle | alle |
+| Übriger ausgewählter Folientext | verdichtet, höchstens 3 Stichpunkte je Thema | vollständig und 1:1 | vollständig und 1:1 |
+| Bilder | nur wenn das Thema ohne Bild unverständlich ist | nach den Bildregeln | wie `standard` |
+| Klausur- und Übungsthemen | Aufgabenform und Lösungsweg | mit Beispiel und Lösung | mit Beispiel und Lösung |
+| Zusätzlich | — | — | je Thema höchstens ein durchgerechnetes Beispiel und bis zu 3 typische Fehler |
+
+- **Definitionen kürzt keine Länge.** Verdichten heißt weglassen und zusammenziehen,
+  nie eine Aussage ändern.
+- **Fehlt in `kurz` ein Bild, steht seine Aussage dort als Satz.** Sonst geht markierter
+  Inhalt verloren.
+- **Nicht auffüllen.** Geben die Folien nicht mehr her, ist `ausfuehrlich` bei diesem
+  Thema gleich `standard`. Zusätze brauchen eine Grundlage in Folien, Übungen oder
+  Klausuren.
+- **Passt der Pflichtinhalt nicht in die gewünschte Länge,** nenn dem Nutzer die
+  Überschreitung und frag, was wegfallen darf. Kürze nicht still.
+- **Quicknotes sind keine Länge.** Sie enthalten nur ausdrücklich verlangte Begriffe,
+  `kurz` enthält jedes freigegebene Thema.
+
 ## 3. Überschriften
 - **Foliensatz-Trenner:** der Name des Foliensatzes, sonst nichts. Kein Dozent,
   keine Quelle, kein „Ground Truth"-Zusatz.
@@ -59,7 +83,8 @@ Spätere Kapitel dürfen textdichter sein als frühe.
   Beispiel in der Quelle, darf eine kurze, klar als Ergänzung erkennbare Tabelle
   oder Beispielzeile hinzukommen.
 - **Texttreue:** Nicht kürzen, paraphrasieren oder still korrigieren. Erweitere nur
-  mit einer Definition, einer Erklärung oder einem Beispiel.
+  mit einer Definition, einer Erklärung oder einem Beispiel. Einzige Ausnahme ist die
+  kurze Länge, siehe Abschnitt 2.
 - **Nummerierte Sequenz** für Abläufe und Phasen.
 - **Vier-Felder-Schema** für Mechanismen und Angriffe: Erklärung / Ziel / Schwächen
   / Attacke.

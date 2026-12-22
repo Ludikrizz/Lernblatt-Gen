@@ -39,7 +39,7 @@ Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
    `pic(anteil=...)` exakt auf Crop-Breite durch Folienbreite.
 4. Beginne jeden `h_topic`-Block mit einer kurzen `kern`-Zusammenfassung.
    Übernimm den danach nötigen Folientext vollständig und 1:1. Kürze oder
-   paraphrasiere nicht. Führe jedes Übungs- und Klausurthema in den passenden
+   paraphrasiere nicht. Nur die Länge `kurz` darf Text außer Definitionen verdichten. Führe jedes Übungs- und Klausurthema in den passenden
    Themenblock ein. Übernimm Übungen und Klausuren nicht 1:1, sondern leite daraus
    die benötigten Grundlagen, Begriffe und Aufgabenformen ab. Ergänze Definition,
    Beispiel und bei Transfer eine geprüfte Lösung. Fehlt ein passender Folienblock,
@@ -53,7 +53,8 @@ Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
    Marker und baue Tabellen nur bei Platz- oder Zeitgewinn.
 5. Ergänze Klausur-Transferaufgaben mit geprüften Beispielen oder annotierten
    Screenshots. Kennzeichne externe oder selbst gezeichnete Grafiken knapp.
-6. Erzeuge eine HTML-Datei pro Fach mit `LernblattHTML`. Wiederhole Text aus einem
+6. Erzeuge mit `baue()` eine HTML-Datei je verlangter Länge, ohne Ansage nur
+   `standard`. Regeln je Länge: `docs/style-guide.md`, Abschnitt 2. Wiederhole Text aus einem
    Folien-Crop nicht nochmals als HTML. Bilder bleiben relativ verlinkt, nicht
    base64-eingebettet. Eigene SVGs oder Skizzen erstellst du nur nach
    ausdrücklicher Nutzerfreigabe; bei „frag nach“ fragst du zuerst.

@@ -1,7 +1,7 @@
 # HTML-Style-Guide — Lernblätter
 
-Ein Lernblatt = **eine scrollbare `.html` pro Fach** plus einen Ordner `bilder/`
-daneben. Offline öffenbar, druckbar auf A4.
+Ein Lernblatt = **eine scrollbare `.html` pro Fach und Länge** plus einen Ordner
+`bilder/` daneben. Offline öffenbar, druckbar auf A4.
 
 **Bilder werden verlinkt, nicht als base64 eingebettet.** Eingebettet wäre die Datei
 631 statt 13 KB — auf der Platte egal, aber dann ist sie nicht mehr lesbar: wer sie
@@ -79,6 +79,42 @@ lb.akzent("Klausur-Aufgabe: …")
 lb.pic("VL03-17_annot.png", anteil=0.8)
 lb.save("data/<Fach>/output/Lernblatt_<Fach>.html")
 ```
+### Drei Längen aus einem Skript
+Was die Längen inhaltlich unterscheidet, steht in `style-guide.md`, Abschnitt 2.
+
+```python
+import sys
+
+from lernblatt.sheet.html import baue
+
+
+def inhalt(lb):
+    lb.h_topic("Online-Lernen")  # in jeder Länge
+    lb.kern("Nach <b>jedem Beispiel</b> werden die Gewichte angepasst.")
+    lb.glossar("Lernrate", "gibt an, wie groß die Änderungen sind")
+    with lb.fuer("kurz"):
+        lb.bullet("Ende: sobald kein Beispiel mehr falsch ist.")
+    with lb.fuer("standard", "ausfuehrlich"):
+        lb.para("…voller Folientext…")
+        lb.pic("VL03-8.png", anteil=0.24)
+    with lb.fuer("ausfuehrlich"):
+        lb.bullet("Typischer Fehler: …")
+
+
+baue("<Fach>", inhalt, sys.argv[1:])
+```
+
+- Dateien: `Lernblatt_<Fach>.html`, `Lernblatt_<Fach>_kurz.html` und
+  `Lernblatt_<Fach>_ausfuehrlich.html`. Sie überschreiben sich nicht.
+- Ohne Argument baut das Skript `standard` und jede Länge, die es schon gibt. So bleibt
+  nach einer Ergänzung keine alte Fassung liegen.
+- `h_deck`, `h_topic`, `kern` und `glossar` sind in `fuer()` verboten. So hat jede Länge
+  dieselben Themen und Definitionen.
+- Der Lauf nennt die Wörter je Länge und die Bilder, die in `kurz` fehlen.
+- Ein altes Skript mit `LernblattHTML(...)` und `save()` läuft unverändert weiter. Für
+  weitere Längen verschiebst du seine Bausteine nach `inhalt(lb)`.
+
+### Bausteine
 `formel(mathml, aria)` setzt einen MathML-Inhalt als zentrierte Blockformel. `aria`
 beschreibt sie für Screenreader. Jeder HTML-Formeltext nutzt diese Methode. Formeln,
 die bereits im Folien-Crop stehen, werden nicht nochmals als HTML gesetzt. Nutze MathML statt Plaintext oder sichtbarem

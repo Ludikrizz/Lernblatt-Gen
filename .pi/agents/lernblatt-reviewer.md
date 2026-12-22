@@ -44,6 +44,8 @@ Themenliste, das Build-Skript, Markierungsberichte und die erzeugten Artefakte.
    Tabellenbegriffe. Prüfe, dass geschriebene Formeln MathML über `formel()` statt
    Plaintext nutzen und Bildtext nicht doppelt
    als HTML erscheint.
+   In der Länge `kurz` darf Folientext verdichtet sein. Definitionen, Themen und die
+   Aussagen weggelassener Bilder müssen auch dort stehen.
 8. Führe gezielte Selbsttests und einen reproduzierbaren Build aus, ohne Inhalte
    eigenmächtig zu reparieren.
 

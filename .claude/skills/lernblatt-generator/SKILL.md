@@ -10,9 +10,11 @@ description: >-
   bestimmt, was reinkommt, ein Textmarker verlangt eine Begriffserklärung, eine
   handschriftliche Notiz ist eine Anweisung. Schreibt ein bestehendes Lernblatt fort,
   wenn während des Semesters neue Foliensätze dazukommen, statt es neu zu bauen.
+  Baut drei Längen aus derselben Themenliste: kurz, standard und ausführlich.
   Nutze diesen Skill immer,
   wenn der Nutzer aus Folien/Themen ein Lernblatt, eine Zusammenfassung, ein
-  Klausur-Lernblatt oder Übungsmaterial generieren will, oder wenn er ein
+  Klausur-Lernblatt oder Übungsmaterial generieren will, ein kurzes oder
+  ausführliches Lernblatt verlangt, oder wenn er ein
   vorhandenes Lernblatt um neue Vorlesungen erweitern, aktualisieren oder ergänzen
   will — auch wenn nur ein Fachname
   oder eine freigegebene Themenliste genannt wird. Dies ist Stufe 3 nach
@@ -41,6 +43,18 @@ Orientierung. ~1/8 der bereinigten Folien. Klausur-Rechenbeispiele als
 **Ausnahme: markierte Decks.** Hat der Nutzer im PDF Kästen gezogen, dreht sich das
 Verhältnis um — dann trägt der Text, und Screenshots kommen nur dort, wo die Aussage
 wirklich im Bild steckt. Warum, steht in Schritt 1b.
+
+## Länge wählen
+Es gibt `kurz`, `standard` und `ausfuehrlich`. Verlangt der Nutzer nichts anderes, bau
+`standard`. Alle Längen nutzen **dieselbe Themenliste und dasselbe Build-Skript**. Eine
+neue Länge braucht deshalb keine neue Themenanalyse und keine neue Freigabe.
+
+Pflichtinhalt und Grenzen je Länge stehen in `docs/style-guide.md`, Abschnitt 2, der
+Aufruf in `docs/html-style-guide.md`. Will der Nutzer nur einzelne Begriffe zum
+Wiederholen, ist das `quicknotes-lernblatt`, nicht `kurz`.
+
+Verlangt der Nutzer eine weitere Länge zu einem fertigen Blatt, ergänze im Build-Skript
+`fuer()`-Blöcke und lass den vorhandenen Text stehen.
 
 ## Ablauf pro Fach
 
@@ -122,7 +136,8 @@ Nutzer ihn gezogen. Ein Bild ist nur dann die richtige Form, wenn die Aussage **
 Bild** steckt: Diagramm, Baum, Verlauf, strukturierte Tabelle. Eine Aufzählung ist
 als Text besser: schärfer im Druck, durchsuchbar, halb so hoch.
 
-Beim Abschreiben gilt der Wortlaut der Folie vollständig und 1:1. Kürze, paraphrasiere
+Beim Abschreiben gilt der Wortlaut der Folie vollständig und 1:1. Nur `kurz` darf
+Text verdichten, der keine Definition ist. Kürze paraphrasiere
 oder glätte ihn nicht still. Erweitere nur mit einer Definition, einer Erklärung oder
 einem konkreten Beispiel. Markiere Ergänzungen knapp mit einer eigenen Zeile oder
 einem eigenen Label.
@@ -239,28 +254,31 @@ ohne Suchen zu finden ist.
 ```python
 import sys
 
-from lernblatt.sheet.html import LernblattHTML
+from lernblatt.sheet.html import baue
 
-lb = LernblattHTML("Lernblatt <Fach>", img_dir="<Ausgabeordner>/bilder")
-lb.h_deck("03 Lineare Regression")  # Foliensatz-Trenner
-lb.h_topic("Kleinste Quadrate")  # Folientitel 1:1
-lb.kern("Die Regressionsgerade minimiert die Summe der quadrierten Residuen.")
-lb.formel("<mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow>", "x gleich 1")
-lb.sublabel("Modellannahmen:")
-lb.glossar("Residuum", "Abstand zwischen Messwert und Vorhersage.")
-lb.bullet("offenes Format (CSV statt Excel).", color="red")
-lb.pic("VL03-11.png", anteil=0.62)  # so breit wie auf der Folie
-lb.tabelle(["Verfahren", "Paradigma"], [["Klassifikation", "überwacht"]])
-lb.akzent("Klausur-Aufgabe: ...")
-lb.save("data/<Fach>/output/Lernblatt_<Fach>.html")
+
+def inhalt(lb):
+    lb.h_deck("03 Lineare Regression")  # Foliensatz-Trenner
+    lb.h_topic("Kleinste Quadrate")  # Folientitel 1:1
+    lb.kern("Die Regressionsgerade minimiert die Summe der quadrierten Residuen.")
+    lb.formel("<mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow>", "x gleich 1")
+    lb.glossar("Residuum", "Abstand zwischen Messwert und Vorhersage.")
+    with lb.fuer("standard", "ausfuehrlich"):  # fehlt in kurz
+        lb.sublabel("Modellannahmen:")
+        lb.bullet("offenes Format (CSV statt Excel).", color="red")
+        lb.pic("VL03-11.png", anteil=0.62)  # so breit wie auf der Folie
+    lb.tabelle(["Verfahren", "Paradigma"], [["Klassifikation", "überwacht"]])
+    lb.akzent("Klausur-Aufgabe: ...")
+
+
+baue("<Fach>", inhalt, sys.argv[1:])  # z.B. `... build_lernblatt.py kurz standard`
 ```
-Bau das Skript mit **relativen Pfaden ab Projektwurzel** wie oben, sonst bricht der
-Lauf nächste Woche an einem anderen Arbeitsverzeichnis.
+`baue()` kennt die Ausgabe- und Bilderordner des Fachs, feste Pfade sind nicht nötig.
 
 Methoden: `h_deck`, `h_topic`, `kern`, `sublabel`, `para`, `formel(mathml,aria)`,
 `glossar(term,def)`, `bullet(text,color="red")`, `akzent`, `tabelle(kopf,zeilen)`, `img_tag` (Bild in
 einer Tabellenzelle), `raw` (inline-SVG), `pic(fname,anteil=,width=,hinweis=)`,
-`save`. Aufeinanderfolgende `glossar`/`bullet` werden zu einem `<ul>`.
+`fuer(*längen)`. Aufeinanderfolgende `glossar`/`bullet` werden zu einem `<ul>`.
 
 **Drei Regeln, die das Blatt kurz halten:**
 - **Überschrift = Folientitel 1:1.** Der Nutzer sucht damit die Folie wieder.
@@ -300,8 +318,10 @@ oder als headless-Screenshot prüfen. Prüfen:
 - ist jedes Klausur- und Übungsthema im Lernblatt sichtbar vertreten?
 - sitzen die Crops, ist ein Bild zu groß geraten, schneidet ein Crop Beschriftung ab?
 
-Eine `.html` pro Fach, Reihenfolge folgt der Vorlesung, alles in dasselbe
-`LernblattHTML`-Objekt → ein durchgehender Scroll. Oben rechts öffnet **A4** den
+Mach die Sichtprüfung und `lernblatt check` für jede gebaute Länge.
+
+Eine `.html` pro Fach und Länge, Reihenfolge folgt der Vorlesung, alles in dieselbe
+Funktion `inhalt(lb)` → ein durchgehender Scroll. Oben rechts öffnet **A4** den
 Druckdialog. Dort ist „Als PDF speichern" das Ziel. Eine zusammenhängende Endlosseite
 wird nicht angeboten.
 

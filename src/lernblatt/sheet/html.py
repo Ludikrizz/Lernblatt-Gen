@@ -9,11 +9,24 @@ import base64
 import html
 import os
 import re
+from contextlib import contextmanager
 
 from PIL import Image
 
+from lernblatt.paths import ausgabe
+
 # Platzhalter im Body; save() ersetzt ihn durch relativen Pfad oder data:-URI.
 IMG_MARKE = "\x00IMG\x00"
+
+# Laengen von kurz nach lang, dazu der Zusatz im Browser-Titel. Der Browser schlaegt
+# den Titel als PDF-Namen vor, ohne Zusatz ueberschreiben sich die Drucke.
+PROFILE = {"kurz": " (kurz)", "standard": "", "ausfuehrlich": " (ausführlich)"}
+
+
+def _profil_pruefen(*namen):
+    falsch = sorted(set(namen) - set(PROFILE))
+    if falsch or not namen:
+        raise ValueError(f"Länge fehlt oder unbekannt {falsch}, erlaubt: {', '.join(PROFILE)}")
 
 
 def b64_of(path):
@@ -125,53 +138,82 @@ RAIL_JS = """
 
 
 class LernblattHTML:
-    def __init__(self, titel, img_dir="."):
+    def __init__(self, titel, img_dir=".", profil="standard"):
         """`titel` ist der Fachname, sonst nichts. Dozent, Quelle und
         Ground-Truth-Hinweis gehoeren nicht aufs Blatt — sie kosten die erste
         Zeile und helfen beim Lernen nicht. Woher ein Abschnitt stammt, sagt der
         Foliensatz-Trenner `h_deck`."""
+        _profil_pruefen(profil)
         self.titel = titel
+        self.profil = profil
         self.img_dir = img_dir
         self.body = []
         self.bilder = set()  # benutzte Bildpfade, fuer den Bericht in save()
         self._li = []  # offene Bullet-Liste puffern
+        self._block = False  # in einem fuer()-Block
+        self._aus = False  # der Block gehoert nicht zu dieser Laenge
 
     def _flush(self):
         if self._li:
             self.body.append('<ul class="text">' + "".join(self._li) + "</ul>")
             self._li = []
 
+    def _add(self, markup):
+        if not self._aus:
+            self._flush()
+            self.body.append(markup)
+
+    def _punkt(self, markup):
+        if not self._aus:
+            self._li.append(markup)
+
+    def _pflicht(self, was):
+        if self._block:
+            raise ValueError(f"{was} steht in jeder Länge und gehört nicht in fuer()")
+
+    @contextmanager
+    def fuer(self, *profile):
+        """Bausteine nur fuer die genannten Laengen, z.B. `with lb.fuer("kurz"):`.
+
+        Alles ausserhalb steht in jeder Laenge. Themen, Kernaussagen und
+        Definitionen sind hier verboten, damit keine Laenge ein freigegebenes Thema
+        verliert oder eine Definition kuerzt.
+        """
+        _profil_pruefen(*profile)
+        vorher = self._block, self._aus
+        self._block, self._aus = True, self._aus or self.profil not in profile
+        try:
+            yield
+        finally:
+            self._block, self._aus = vorher
+
     def h_deck(self, t):
         """Trenner je Vorlesung. Ohne ihn verschwimmen mehrere Foliensaetze in
         einem Blatt zu einem Strom — beim Lernen will man wissen, aus welcher
         Vorlesung ein Abschnitt kommt. Nur der Foliensatz-Name, kein Zusatz."""
-        self._flush()
-        self.body.append(f'<h2 class="deck">{t}</h2>')
+        self._pflicht("h_deck")
+        self._add(f'<h2 class="deck">{t}</h2>')
 
     def h_topic(self, t):
-        self._flush()
-        self.body.append(f"<h3>{t}</h3>")
+        self._pflicht("h_topic")
+        self._add(f"<h3>{t}</h3>")
 
     def kern(self, t):
-        self._flush()
-        self.body.append(f'<p class="kern">{t}</p>')
+        self._pflicht("kern")
+        self._add(f'<p class="kern">{t}</p>')
 
     def sublabel(self, t):
-        self._flush()
-        self.body.append(f'<p class="sublabel">{t}</p>')
+        self._add(f'<p class="sublabel">{t}</p>')
 
     def para(self, t):
-        self._flush()
-        self.body.append(f'<p class="text">{t}</p>')
+        self._add(f'<p class="text">{t}</p>')
 
     def akzent(self, t):
-        self._flush()
-        self.body.append(f'<p class="akzent">{t}</p>')
+        self._add(f'<p class="akzent">{t}</p>')
 
     def formel(self, mathml, aria="Formel"):
         """MathML als gesetzte Formel. Browser rendern es offline ohne JS-Bibliothek."""
-        self._flush()
-        self.body.append(
+        self._add(
             '<div class="formel"><math xmlns="http://www.w3.org/1998/Math/MathML" '
             f'display="block" aria-label="{html.escape(aria)}">{mathml}</math></div>'
         )
@@ -183,7 +225,8 @@ class LernblattHTML:
         die linke Kante eine Spalte aus Begriffen, die man senkrecht abscannen kann,
         statt sie aus Fliesstext herauszusuchen.
         """
-        self._li.append(f'<li><b>{term}</b><span class="def">{definition}</span></li>')
+        self._pflicht("glossar")
+        self._punkt(f'<li><b>{term}</b><span class="def">{definition}</span></li>')
 
     def bullet(self, text, color=None):
         # Labels before a colon are always study anchors, not disposable prose.
@@ -191,7 +234,7 @@ class LernblattHTML:
         if m:
             text = f"<b>{m.group(1)}</b>{m.group(2)}"
         cls = ' class="red"' if color == "red" else ""
-        self._li.append(f"<li{cls}>{text}</li>")
+        self._punkt(f"<li{cls}>{text}</li>")
 
     def img_tag(self, fname, width=None, alt="", anteil=None):
         """<img> mit Platzhalter statt Bilddaten — auch fuer eine Tabellenzelle.
@@ -214,7 +257,8 @@ class LernblattHTML:
         cap = min(width, w) if width else w
         pct = f",{round(anteil * 100)}%" if anteil else ""
         mw = f"min({cap}px{pct})" if pct else f"{cap}px"
-        self.bilder.add(p)
+        if not self._aus:
+            self.bilder.add(p)
         return (
             f'<img class="shot" alt="{html.escape(alt)}" '
             f'style="max-width:{mw}" src="{IMG_MARKE}{p}{IMG_MARKE}">'
@@ -228,9 +272,8 @@ class LernblattHTML:
         so bleibt sichtbar, was Vorlesungsstoff ist und was Zutat. Halt ihn auf
         einen Halbsatz: er erklaert die Herkunft, nicht den Inhalt.
         """
-        self._flush()
         cap = f"<figcaption>{html.escape(hinweis)}</figcaption>" if hinweis else ""
-        self.body.append(f"<figure>{self.img_tag(fname, width, alt, anteil)}{cap}</figure>")
+        self._add(f"<figure>{self.img_tag(fname, width, alt, anteil)}{cap}</figure>")
 
     def tabelle(self, kopf, zeilen):
         """Tabelle aus Kopfzeile und Zeilen. Zellen duerfen HTML enthalten —
@@ -238,16 +281,14 @@ class LernblattHTML:
         -> Beispiel -> Grafik) liest sich als Tabelle deutlich schneller als als
         Fliesstext, und genau danach fragen die Notizen im PDF meistens.
         """
-        self._flush()
         k = "".join(f"<th>{c}</th>" for c in kopf)
         z = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in zeilen)
-        self.body.append(f'<table class="lb"><thead><tr>{k}</tr></thead><tbody>{z}</tbody></table>')
+        self._add(f'<table class="lb"><thead><tr>{k}</tr></thead><tbody>{z}</tbody></table>')
 
     def raw(self, markup):
         """Roh-HTML, z.B. ein inline-SVG. Sparsam nutzen — alles, wofuer es oben
         eine Methode gibt, gehoert dorthin, sonst driftet der Stil auseinander."""
-        self._flush()
-        self.body.append(markup)
+        self._add(markup)
 
     def html(self, basis=None, bundle=False):
         """Fertiges HTML. `basis` = Ordner, relativ zu dem die Bilder verlinkt
@@ -260,7 +301,7 @@ class LernblattHTML:
         doc = (
             f'<!doctype html>\n<html lang="de"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f"<title>{html.escape(self.titel)}</title>\n<style>{CSS}</style>\n"
+            f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n<style>{CSS}</style>\n"
             f"</head>\n"
             f'<body>\n{knopf}\n<div class="page">\n<div id="rail"></div>\n'
             f"<h1>{self.titel}</h1>\n"
@@ -299,6 +340,41 @@ class LernblattHTML:
         art = "eingebettet" if bundle else f"{len(self.bilder)} Bilder verlinkt"
         print(f"{out_path}  {kb:.0f} KB  ({art})")
         return out_path
+
+    def woerter(self):
+        """Sichtbare Woerter ohne Formeln."""
+        self._flush()
+        text = re.sub(r"<math.*?</math>|<[^>]+>", " ", "\n".join(self.body), flags=re.S)
+        return len(re.findall(r"\w+", html.unescape(text)))
+
+
+def baue(fach, inhalt, profile=None):
+    """Baut das Lernblatt eines Fachs in einer oder mehreren Laengen.
+
+    `inhalt(lb)` schreibt alle Bausteine, `lb.fuer(...)` grenzt einzelne auf Laengen
+    ein. Ohne `profile` entstehen standard und jede Laenge, deren Datei es schon gibt,
+    damit nach einer Ergaenzung keine alte Fassung liegen bleibt.
+    """
+    _profil_pruefen(*(profile or PROFILE))
+
+    def ziel(p):
+        return ausgabe(fach, f"Lernblatt_{fach}{'' if p == 'standard' else '_' + p}.html")
+
+    blaetter = {}
+    for p in PROFILE:
+        blaetter[p] = LernblattHTML(fach, img_dir=ausgabe(fach, "bilder"), profil=p)
+        inhalt(blaetter[p])
+    for p, lb in blaetter.items():
+        if p in profile if profile else p == "standard" or os.path.exists(ziel(p)):
+            lb.save(ziel(p))
+
+    worte = {p: lb.woerter() for p, lb in blaetter.items()}
+    print("Länge: " + ", ".join(f"{p} {n} Wörter" for p, n in worte.items()))
+    if list(worte.values()) != sorted(worte.values()):
+        print("WARN Eine kürzere Länge hat mehr Wörter als die nächste.")
+    if fehlt := blaetter["standard"].bilder - blaetter["kurz"].bilder:
+        namen = ", ".join(sorted(os.path.basename(p) for p in fehlt))
+        print(f"Nicht in kurz: {namen}. Steht die Aussage des Bildes dort als Text?")
 
 
 def _selftest():
