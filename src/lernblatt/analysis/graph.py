@@ -89,7 +89,7 @@ def _without_prompt_words(markdown, index_path):
             match = span["markdown"]
             if span["role"] == "prompt" and match["status"] == "exact":
                 start, end = match["start"], match["end"]
-                if markdown[start:end] == span["text"]:
+                if markdown[start:end].casefold() in span["text"].casefold():
                     ranges.append((start, end))
     for start, end in sorted(ranges):
         if start >= cursor:

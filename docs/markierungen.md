@@ -239,7 +239,9 @@ kein Dateiname und keine Kennung.
   genügt. Ist dort nichts markiert, bleibt sie draußen.
 - `role` ist `fact`, `prompt` (Wort einer Notiz) oder `review` (Rolle unklar).
 - `markdown.status` ist nur dann `exact`, wenn die Fundstelle eindeutig ist. `start`
-  und `end` sind dann Zeichenpositionen im ganzen Markdown. Bei `ambiguous`,
+  und `end` sind dann Zeichenpositionen im ganzen Markdown. Sie umfassen das Wort ohne
+  Satzzeichen und Auszeichnung am Rand. Ein mehrfaches Wort ist nur `exact`, wenn seine
+  Nachbarn in derselben Zeile die Stelle eindeutig belegen. Bei `ambiguous`,
   `unmatched` und `ocr_fallback` gibt es keine Position.
 - Koordinaten gelten für die ungedrehte Seite, relativ zu ihrer CropBox.
 - Seiten- und Markierungs-Kennungen gelten nur für diese `revision`. Übernimm sie

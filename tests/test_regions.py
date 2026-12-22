@@ -1,9 +1,11 @@
 import hashlib
 import json
+import random
 
 import pymupdf as fitz
+import pytest
 
-from lernblatt.analysis.regions import build_index
+from lernblatt.analysis.regions import _align, build_index
 
 
 def test_rotated_crop_and_prompt(tmp_path):
@@ -53,8 +55,8 @@ def test_rotated_crop_and_prompt(tmp_path):
     spans = second["spans"]
     rates = [s for s in spans if s["text"] == "RATE"]
     assert len(rates) == 3
-    assert all(s["markdown"]["status"] == "ambiguous" for s in rates)
-    assert all(s["markdown"]["start"] is None for s in rates)
+    assert [s["markdown"]["status"] for s in rates] == ["ambiguous", "ambiguous", "exact"]
+    assert rates[2]["markdown"]["start"] == md.rindex("RATE")
     assert marker["span_ids"] == [rates[1]["id"]]
     assert 69 < rates[1]["rect"][0] < 71 and 107 < rates[1]["rect"][1] < 109
     assert box["figure_ids"] == [second["figures"][0]["id"]]
@@ -65,7 +67,7 @@ def test_rotated_crop_and_prompt(tmp_path):
     assert note["span_ids"] == [s["id"] for s in prompts]
     pos = md.index("Erkläre")
     assert prompts[0]["markdown"] == {"status": "exact", "start": pos, "end": pos + 7}
-    assert "prompt_ambiguous" in second["review"]
+    assert "prompt_ambiguous" not in second["review"]
 
 
 def test_slim_highlight_marks_only_its_own_line(tmp_path):
@@ -120,3 +122,92 @@ def test_single_markdown_occurrence_may_belong_to_slide(tmp_path):
     note_words = [s for s in page["spans"] if s["role"] == "prompt"]
     assert [s["markdown"]["status"] for s in note_words] == ["ambiguous", "unmatched"]
     assert all(s["markdown"]["start"] is None for s in note_words)
+
+
+def _aligned(lines, markdown):
+    """Richtet Zeilen aus Wörtern am Markdown aus und liefert (Status, Fundstelle) je Wort."""
+    spans: list[dict] = [{"text": w, "role": "fact"} for line in lines for w in line.split()]
+    zeilen = [nr for nr, line in enumerate(lines) for _ in line.split()]
+    _align(spans, zeilen, markdown, (0, len(markdown)), False, set())
+    return [
+        (s["markdown"]["status"], markdown[s["markdown"]["start"] : s["markdown"]["end"]])
+        if s["markdown"]["start"] is not None
+        else (s["markdown"]["status"], None)
+        for s in spans
+    ]
+
+
+def test_markup_and_punctuation_do_not_hide_a_word():
+    got = _aligned(
+        ["Quelle: Buch (2023)", "Größe _Maß_"], "**Quelle:** Buch, (2023)\n\n| Größe | Maß |"
+    )
+    assert got == [
+        ("exact", "Quelle"),
+        ("exact", "Buch"),
+        ("exact", "2023"),
+        ("exact", "Größe"),
+        ("exact", "Maß"),
+    ]
+
+
+def test_unique_neighbours_locate_a_repeated_word():
+    markdown = "- die RATE steigt\n- hohe **RATE** fällt\n\nRATE"
+    lines = ["die RATE steigt", "hohe RATE fällt", "RATE"]
+    spans: list[dict] = [{"text": w, "role": "fact"} for line in lines for w in line.split()]
+    _align(spans, [0, 0, 0, 1, 1, 1, 2], markdown, (0, len(markdown)), False, set())
+    rates = [s["markdown"] for s in spans if s["text"] == "RATE"]
+    assert [r["start"] for r in rates] == [6, markdown.index("**RATE") + 2, None]
+    assert rates[2]["status"] == "ambiguous"
+
+
+@pytest.mark.parametrize(
+    ("lines", "markdown"),
+    [
+        (["RATE RATE"], "RATE RATE"),
+        (["RATE", "Folie"], "RATE Folie RATE"),
+        (["hohe RATE", "RATE fällt"], "hohe RATE fällt"),
+        (["hohe RATE", "hohe RATE"], "hohe RATE"),
+        (["hohe RATE", "RATE"], "hohe\n\nRATE"),
+    ],
+    ids=["identical", "across lines", "one place claimed twice", "repeated line", "lost word"],
+)
+def test_unclear_repeats_stay_ambiguous(lines, markdown):
+    words = [w for line in lines for w in line.split()]
+    for word, (status, _) in zip(words, _aligned(lines, markdown), strict=True):
+        if word == "RATE":
+            assert status == "ambiguous"
+
+
+def test_shuffled_lines_never_get_a_wrong_position():
+    rng, exact = random.Random(7), 0
+    for _ in range(300):
+        lines = [
+            [rng.choice("abcdefgh") for _ in range(rng.randint(1, 6))]
+            for _ in range(rng.randint(2, 9))
+        ]
+        # Das Markdown sortiert Zeilen um und verliert manche ganz.
+        order = rng.sample(range(len(lines)), rng.randint(1, len(lines)))
+        markdown, truth = "", {}
+        for nr in order:
+            markdown += rng.choice(["- ", "# ", ""])
+            for i, word in enumerate(lines[nr]):
+                markup = rng.choice(["", "**"])
+                truth[nr, i] = len(markdown) + len(markup)
+                markdown += f"{markup}{word}{markup} "
+            markdown += "\n\n"
+        spans: list[dict] = [{"text": w, "role": "fact"} for line in lines for w in line]
+        keys = [(nr, i) for nr, line in enumerate(lines) for i in range(len(line))]
+        _align(spans, [nr for nr, _ in keys], markdown, (0, len(markdown)), False, set())
+        for key, span in zip(keys, spans, strict=True):
+            if span["markdown"]["status"] == "exact":
+                exact += 1
+                assert span["markdown"]["start"] == truth.get(key)
+    assert exact > 1000
+
+
+def test_table_cells_and_tags_separate_words():
+    markdown = "# <u>Kunden gesamt</u>\n\n|Nr.|Name|Umsatz|\n|---|---|---|\n|1|Alt|2|\n|2|Bauer|5|"
+    lines = ["Kunden gesamt", "Nr. Name Umsatz", "1 Alt 2", "2 Bauer 5"]
+    got = _aligned(lines, markdown)
+    assert [status for status, _ in got] == ["exact"] * 11
+    assert [text for _, text in got] == "Kunden gesamt Nr Name Umsatz 1 Alt 2 2 Bauer 5".split()

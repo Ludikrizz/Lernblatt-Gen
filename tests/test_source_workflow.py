@@ -131,7 +131,7 @@ def test_graph_uses_only_exact_prompt_offsets(course):
     spans = [
         {
             "role": "prompt",
-            "text": "Explain",
+            "text": "„Explain:",
             "markdown": {"status": "exact", "start": start, "end": start + 7},
         },
         {"role": "prompt", "text": "ALPHA", "markdown": {"status": "ambiguous"}},
