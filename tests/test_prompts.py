@@ -222,8 +222,165 @@ def test_order_and_scope_override_the_local_target(note):
 
 
 def test_generic_highlighted_word_is_only_a_candidate():
-    [action] = actions_for(
+    actions = actions_for(
         "Erkläre das mit einem Beispiel", (0, 15, 85, 35), [_marker("m1", "Beispiel", x=400)]
     )
+    assert [a["kind"] for a in actions] == ["explain", "example"]
+    assert all(a["status"] == "review" and a["target_ids"] == [] for a in actions)
+    assert all(a.get("candidate_ids") == ["m1"] for a in actions)
+
+
+@pytest.mark.parametrize(
+    ("note", "kinds"),
+    [
+        ("ALPHA, BETA, Zuordnung zu Klassen und Beispiele und Graphiken", "assign example graphic"),
+        ("Ordne ALPHA den Klassen zu", "assign"),
+        ("Beantworten", "answer"),
+        ("Kurze Zusammenfassung zu jedem Punkt", "summarize"),
+        ("Fasse ALPHA zusammen", "summarize"),
+        ("Unterschied ALPHA vs BETA", "compare"),
+        ("Was ist BETA", "explain"),
+        ("Grafiken für die Bauformen+Was ist BETA", "graphic explain"),
+        ("Erweitertes Beispiel mit Graphik finden", "example graphic"),
+        ("Diagramm nötig", "review"),
+        ("Mit Diagramm", "graphic"),
+        ("Stichpunktliste mit allen Begriffen", "glossary"),
+        ("Als Quicknotes betiteln", "glossary"),
+        ("Frag nach einer Übungsfolie zu ALPHA", "missing_slides"),
+        ("Nachfragen weitere Folien", "missing_slides"),
+        ("ALPHA sollte nach BETA kommen", "reorder"),
+        ("Zu ALPHA vor BETA", "reorder"),
+        ("Worked example", "calculate"),
+        ("Beispielrechnung", "calculate"),
+    ],
+)
+def test_requested_actions_are_recognised(note, kinds):
+    assert [a["kind"] for a in actions_for(note, (0, 0, 90, 12), [])] == kinds.split()
+
+
+@pytest.mark.parametrize(
+    ("note", "kinds"),
+    [
+        ("Erkläre das Beispiel", ["explain"]),
+        ("Erkläre diese Grafik", ["explain"]),
+        ("Beantworte die Frage auf der Folie", ["answer"]),
+        ("Erkläre vor allem ALPHA", ["explain"]),
+    ],
+)
+def test_a_reference_is_not_an_extra_request(note, kinds):
+    assert [a["kind"] for a in actions_for(note, (0, 0, 90, 12), [])] == kinds
+
+
+@pytest.mark.parametrize("term", ["Skip-Gram", "Skip Gram", "Continuous-Skip Diagramm"])
+def test_skip_inside_a_term_is_no_omission(term):
+    [action] = actions_for(f"{term} erklären", (0, 15, 85, 35), [_marker("m1", term)])
+    assert (action["status"], action["target_ids"]) == ("linked", ["m1"])
+
+
+@pytest.mark.parametrize(
+    "note", ["-skip Erklärung ALPHA", "Skip diagram, explain ALPHA", "ALPHA erklären - skip"]
+)
+def test_skip_as_an_instruction_still_requires_review(note):
+    actions = actions_for(note, (0, 15, 85, 35), [_marker("m1", "ALPHA")])
+    assert actions and all(a["status"] == "review" and a["target_ids"] == [] for a in actions)
+
+
+def test_negation_covers_every_action_in_the_sentence():
+    actions = actions_for(
+        "Ohne Beispiel und Grafik zu ALPHA. Erkläre ALPHA",
+        (0, 15, 85, 35),
+        [_marker("m1", "ALPHA")],
+    )
+    assert [(a["kind"], a["status"]) for a in actions] == [
+        ("example", "review"),
+        ("graphic", "review"),
+        ("explain", "linked"),
+    ]
+
+
+@pytest.mark.parametrize("note", ["Erkläre ALPHA vor BETA", "Rechnung zu ALPHA nach hinten"])
+def test_an_order_request_overrides_the_local_target(note):
+    actions = actions_for(note, (0, 15, 85, 35), [_marker("m1", "ALPHA")])
+    assert len(actions) == 2
+    assert all(a["status"] == "review" and a["target_ids"] == [] for a in actions)
+
+
+def test_compare_links_every_named_side():
+    marks = [_marker("m1", "ALPHA"), _marker("m2", "BETA", x=50)]
+    [both] = actions_for("Unterschied ALPHA und BETA", (0, 15, 85, 35), marks)
+    assert (both["status"], both["target_ids"]) == ("linked", ["m1", "m2"])
+    assert "reason" not in both
+
+    [one] = actions_for("Unterschied ALPHA und GAMMA", (0, 15, 85, 35), marks)
+    assert (one["status"], one["target_ids"]) == ("linked", ["m1"])
+    assert "Seite des Vergleichs" in one.get("reason", "")
+
+    same = [_marker("m1", "ALPHA"), _marker("m2", "ALPHA", x=50)]
+    [unclear] = actions_for("Unterschied ALPHA und BETA", (0, 15, 85, 35), same)
+    assert unclear["status"] == "review" and unclear.get("candidate_ids") == ["m1", "m2"]
+
+
+def _bild(id: str, rect: tuple[int, int, int, int]) -> LinkableMark:
+    return {**_kasten(id, rect), "grafik": 2}
+
+
+def test_this_figure_links_only_to_a_single_adjacent_graphic_box():
+    note, rect = "Erkläre, was zeigt dieses Diagramm", (0, 110, 90, 125)
+    nah, daneben, fern = (
+        _bild("m1", (0, 0, 200, 100)),
+        _bild("m2", (210, 0, 400, 100)),
+        _bild("m3", (0, 300, 200, 400)),
+    )
+
+    def ziele(text, marks):
+        [action] = actions_for(text, rect, marks)
+        return action["status"], action["target_ids"]
+
+    assert ziele(note, [nah, _kasten("m4", (0, 130, 90, 200))]) == ("linked", ["m1"])
+    assert ziele(note, [nah, daneben]) == ("review", [])
+    assert ziele(note, [nah, fern]) == ("review", [])
+    assert ziele(note, [fern]) == ("review", [])
+    assert ziele(note, [_kasten("m1", (0, 0, 200, 100))]) == ("review", [])
+    assert ziele("Erkläre dieses Diagramm von Folie 3", [nah]) == ("review", [])
+    assert ziele("Erkläre dieses Diagramm nicht", [nah]) == ("review", [])
+    assert ziele("Erkläre das", [nah]) == ("review", [])
+
+
+def test_the_only_mark_on_the_page_is_a_candidate():
+    leer: LinkableMark = {**_kasten("m2", (300, 0, 320, 20)), "typ": "Ink", "text": ""}
+    fern = _kasten("m1", (0, 300, 400, 500))
+    [action] = actions_for("Beantworten", (0, 0, 60, 12), [fern, leer])
     assert action["status"] == "review" and action["target_ids"] == []
     assert action.get("candidate_ids") == ["m1"]
+    [action] = actions_for("Beantworten", (0, 0, 60, 12), [fern, _marker("m3", "ALPHA", x=500)])
+    assert "candidate_ids" not in action
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        "Zusammenfassung löschen ALPHA",
+        "Erklärung zu ALPHA entfernen",
+        "Beispiel ALPHA raus",
+        "Erkläre BETA statt ALPHA",
+        "Explain BETA instead of ALPHA",
+        "Remove the ALPHA summary",
+        "Erkläre ALPHA nach dem Beispiel",
+    ],
+)
+def test_removal_replacement_and_order_never_link(note):
+    actions = actions_for(note, (0, 15, 85, 35), [_marker("m1", "ALPHA")])
+    assert actions and all(a["status"] == "review" and a["target_ids"] == [] for a in actions)
+
+
+def test_distance_as_a_topic_is_no_removal():
+    [action] = actions_for("Entfernung berechnen", (0, 15, 85, 35), [_marker("m1", "Entfernung")])
+    assert (action["status"], action["target_ids"]) == ("linked", ["m1"])
+
+
+@pytest.mark.parametrize(
+    "note", ["Erkläre dieses Diagramm und das daneben", "Erkläre diese Grafiken"]
+)
+def test_more_than_one_figure_requires_review(note):
+    [action] = actions_for(note, (0, 110, 90, 125), [_bild("m1", (0, 0, 200, 100))])
+    assert action["status"] == "review" and action.get("candidate_ids") == ["m1"]

@@ -108,13 +108,27 @@ gibt dafür keinen Crop aus. Ein großer Kasten, in dem neben Folieninhalt auch 
 Notiz liegt, bleibt ein Inhaltskasten. Die Farbe entscheidet das nicht.
 
 **Zu jedem Auftrag gehört ein Ziel.** `lernblatt annots` schlägt je Auftrag vor, auf
-welche Markierung er sich bezieht. `linked` gibt es nur, wenn die Notiz genau einen
-markierten Begriff wörtlich nennt. Räumliche Nähe liefert nur Kandidaten
-(`candidate_ids`). Diese Fälle gehen immer auf `review`:
+welche Markierung er sich bezieht. `linked` gibt es nur in 3 Fällen:
 
-- Verneinung oder Auslassung („nicht“, „ohne“, „weglassen“, „skip“).
-- Reihenfolge oder Reichweite („erst am Ende“, „after“, „alle Folien“, „ganzes Kapitel“).
+- Die Notiz nennt genau einen markierten Begriff wörtlich.
+- Ein Vergleich nennt mehrere verschiedene markierte Begriffe. Nennt er nur einen,
+  steht als Grund dabei, dass die andere Seite nicht markiert ist.
+- Die Notiz sagt „diese Grafik“ oder „dieses Diagramm“, liegt direkt an einem Kasten
+  mit Grafik, und es ist der einzige solche Kasten der Seite.
+
+Räumliche Nähe allein liefert nur Kandidaten (`candidate_ids`). Dasselbe gilt für die
+einzige Markierung einer Seite. Diese Fälle gehen immer auf `review`:
+
+- Verneinung, Auslassung oder Ersatz („nicht“, „ohne“, „weglassen“, „löschen“, „statt“,
+  „skip“). Das gilt für alle Aufträge im selben Satz.
+- Reihenfolge oder Reichweite („erst am Ende“, „vor“, „nach dem“, „alle Folien“,
+  „ganzes Kapitel“).
+- Glossare und fehlende Folien, weil nur der Nutzer Umfang und Quelle kennt.
 - Ein markiertes Allerweltswort wie „Beispiel“ oder „Formel“ als einziger Treffer.
+
+Erkannt werden diese Aufträge: `explain`, `calculate`, `example`, `graphic`,
+`summarize`, `assign`, `answer`, `compare`, `glossary`, `missing_slides` und `reorder`.
+`review` als Auftragsart heißt, dass kein Stichwort passt.
 
 | Status | Bedeutung | Was du tust |
 |---|---|---|
