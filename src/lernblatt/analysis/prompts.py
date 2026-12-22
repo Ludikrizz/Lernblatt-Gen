@@ -29,7 +29,7 @@ class LinkableMark(TypedDict):
 
 _MUSTER = {
     "explain": (
-        r"\b(?:explain\w*|erkl(?:ä|ae)r\w*|erl(?:ä|ae)uter\w*|vereinfach\w*|simplif\w*|"
+        r"\b(?:explain\w*|(?:text|bild|kurz)?erkl(?:ä|ae)r\w*|erl(?:ä|ae)uter\w*|vereinfach\w*|simplif\w*|"
         r"was\s+(?:ist|sind|zeigt|zeigen|bedeutet|hei(?:ß|ss)t)|what\s+(?:is|are|does))\b"
     ),
     "calculate": (
@@ -44,7 +44,7 @@ _MUSTER = {
     "graphic": (
         r"(?:(?<!\bdie\s)(?<!\bder\s)(?<!\bdiese\s)(?<!\bdieser\s)(?<!\bthe\s)(?<!\bthis\s)"
         r"\b(?:gra(?:f|ph)ik\w*|graphics?|abbildung\w*|schaubild\w*)|"
-        r"\b(?:mit|with|ein|einem|an?|add)\s+diagram\w*)\b"
+        r"\b(?:mit|with|ein|einem|an?|add)\s+diagram\w*|\bgra(?:ph|f|hp)ische\w*)\b"
     ),
     "summarize": (
         r"\b(?:zusammenfass\w*|fass\w*\b[^.!?;]{0,60}\bzusammen|summar\w*|kurzfassung\w*)\b"
@@ -62,6 +62,7 @@ _MUSTER = {
         r"(?:Folien?|Skript\w*|slides?)\b[^.!?;]{0,40}\b(?:fehl\w*|missing)|"
         r"(?:fehlt|fehlen)\b[^.!?;]{0,40}\b(?:Folien?|Skript\w*)|"
         r"(?:Folien?|slides?)\b[^.!?;]{0,40}\b(?:hochladen|nachreichen|hochzuladen)|"
+        r"nachfragen|frag\s+(?:mich\s+|bitte\s+)?nach|"
         r"(?:frage?\s+(?:mich\s+|bitte\s+)?nach|nachfrag\w*|ask\s+(?:me\s+)?for)\b"
         r"[^.!?;]{0,60}\b\w*(?:folien?|skript\w*|material\w*|slides?))\b"
     ),
@@ -70,7 +71,14 @@ _MUSTER = {
         r"nach\s+hinten|erst\b[^.!?;]+\b(?:dann|nach|wenn)|erst\s+am\s+ende|"
         r"soll\w*\b[^.!?;]{0,60}\bnach\b[^.!?;]{0,60}\b(?:komm|steh|folg)\w*|"
         r"vor(?=\s+(?!allem\b)\w)|"
+        r"(?:(?:ü|ue)ber|unter|neben|hinter)\s+(?:de[mnr]|die|das)\b[^.!?;]{0,40}\b"
+        r"(?:setz|stell|platzier|schieb)\w*|"
         r"(?:move|cover)\b[^.!?;]+\b(?:before|after)|(?:only\s+)?after)\b"
+    ),
+    "layout": (
+        r"\b(?:(?:besser|anders|visuell\w*|(?:ü|ue)bersichtlich\w*)\s+darstell\w*|"
+        r"(?:klein|gr(?:o|ö|oe)(?:ß|ss))\w*\s+(?:anzeig\w*|darstell\w*|machen)|"
+        r"(?:in\s+)?(?:bold|fett)\s+(?:machen|schreiben|setzen)|in\s+(?:bold|fett))\b"
     ),
 }
 _SATZENDE = re.compile(
@@ -125,9 +133,20 @@ _DIESE_GRAFIK = re.compile(
     r"(?:diagramm?|gra(?:f|ph)ik|abbildung|bild|schaubild|figure|graph|chart)\b",
     re.IGNORECASE,
 )
+# "das Diagramm" neben einem Kasten ohne Grafik meint etwas außerhalb des Kastens.
+_GRAFIK_VERWEIS = re.compile(
+    r"\b(?:dies\w*|this|obige\w*|das|die|der|dem|the)\s+"
+    r"(?:diagram\w*|gra(?:f|ph)ik\w*|abbildung\w*|bild\w*|schaubild\w*|figures?|graphs?|charts?)\b",
+    re.IGNORECASE,
+)
+_MARKIERTE_WOERTER = re.compile(
+    r"\b(?:highlighted|markierte[nr]?|gelbe[nr]?|hervorgehobene[nr]?)\s+"
+    r"(?:words?|terms?|begriffe?n?|w(?:ö|oe)rtern?|stellen)\b",
+    re.IGNORECASE,
+)
 _ANDERE_STELLE = re.compile(
     r"\b(?:\w*folien?|seiten?|slides?|pages?|vorlesung\w*|lecture\w*|kapitel\w*|chapter\w*|"
-    r"daneben|andere\w*|beide\w*|other|both)\b",
+    r"daneben|diese\s+(?:gra(?:f|ph)iken|diagramme|abbildungen|bilder)|andere\w*|beide\w*|other|both)\b",
     re.IGNORECASE,
 )
 _SCOPE_GRUND = {
@@ -185,10 +204,26 @@ def _diese_grafik(text: str, rect: Rect, marks: Sequence[LinkableMark]) -> list[
     return _nahe(rect, grafiken) if len(grafiken) == 1 else []
 
 
+def _seitenziel(kind: str, text: str, marks: Sequence[LinkableMark]) -> list[str]:
+    """Der einzige Kasten der Seite, dazu ein markierter Titel darüber."""
+    kaesten = [mark for mark in marks if mark["rolle"] == "Kasten" and _hat_inhalt(mark)]
+    if len(kaesten) != 1 or _ANDERE_STELLE.search(text):
+        return []
+    [kasten] = kaesten
+    if _GRAFIK_VERWEIS.search(text) and not kasten["grafik"]:
+        return []
+    begriffe = [mark for mark in marks if mark["rolle"] != "Kasten" and _hat_inhalt(mark)]
+    titel = [mark for mark in begriffe if mark["rect"][3] <= kasten["rect"][1]]
+    if len(titel) == len(begriffe) <= 1:
+        return [*(mark["id"] for mark in titel), kasten["id"]]
+    # Markierte Begriffe im Kasten können selbst gemeint sein, außer bei einer Zusammenfassung.
+    return [kasten["id"]] if kind == "summarize" and not titel else []
+
+
 def _aktion(
     kind: str, text: str, rect: Rect, marks: Sequence[LinkableMark], satz: str | None = None
 ) -> Action:
-    """'linked' braucht einen genannten Textmarker oder einen Verweis wie "diese Grafik".
+    """'linked' braucht ein genanntes Ziel, "diese Grafik" oder den einzigen Kasten der Seite.
 
     Räumliche Nähe allein liefert höchstens Kandidaten für die Nutzerprüfung.
     """
@@ -212,10 +247,8 @@ def _aktion(
         action.update(status="linked", target_ids=genannt)
         if kind == "compare":
             action["reason"] = "Andere Seite des Vergleichs ist nicht markiert."
-    elif (
-        kind == "compare"
-        and len({_woerter(mark["text"]) for mark in treffer}) == len(treffer) > 1
-        and not any(_allgemein(mark) for mark in treffer)
+    elif len({_woerter(mark["text"]) for mark in treffer}) == len(treffer) > 1 and not any(
+        _allgemein(mark) for mark in treffer
     ):
         action.update(status="linked", target_ids=genannt)
     elif len(genannt) > 1:
@@ -224,8 +257,18 @@ def _aktion(
         action.update(
             reason="Allgemeiner Begriff markiert, Ziel bestätigen.", candidate_ids=genannt
         )
+    elif _MARKIERTE_WOERTER.search(text):
+        if alle := [m["id"] for m in marks if m["typ"] == "Highlight" and m["text"]]:
+            action.update(status="linked", target_ids=alle)
+        else:
+            action["reason"] = "Kein Textmarker auf dieser Seite."
     elif grafik := _diese_grafik(text, rect, marks):
         action.update(status="linked", target_ids=grafik)
+    elif im_satz := [mark["id"] for mark in _genannt(satz or text, marks)]:
+        # "Erkläre ALPHA und rechne" meint wohl ALPHA, nicht den ganzen Kasten.
+        action.update(reason="Ziel steht nur im selben Satz.", candidate_ids=im_satz)
+    elif seitenziel := _seitenziel(kind, satz or text, marks):
+        action.update(status="linked", target_ids=seitenziel, reason="Einziger Kasten der Seite.")
     elif nahe := _nahe(rect, marks):
         action.update(reason="Nur räumliche Nähe, Ziel bestätigen.", candidate_ids=nahe)
     elif len(inhalte := [mark["id"] for mark in marks if _hat_inhalt(mark)]) == 1:
@@ -250,7 +293,9 @@ def actions_for(text: str, rect: Rect, marks: Sequence[LinkableMark]) -> list[Ac
             for kind, muster in _MUSTER.items()
             if (match := re.search(muster, teil, re.IGNORECASE))
         )
+        # Eine Notiz wie "Pooling?" fragt nach dem Begriff.
+        sonst = "explain" if teil.rstrip().endswith("?") else "review"
         actions.extend(
-            _aktion(kind, teil, rect, marks, satz) for _, kind in treffer or [(0, "review")]
+            _aktion(kind, teil, rect, marks, satz) for _, kind in treffer or [(0, sonst)]
         )
     return actions or [_aktion("review", text, rect, marks)]

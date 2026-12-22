@@ -111,26 +111,33 @@ gilt derselbe Weg wie beim Textmarker: erst die Folien des Kurses, dann die Webs
 umschreiben. Eine Notiz erlaubt nur genau das, was sie verlangt.
 
 **Zu jedem Auftrag gehört ein Ziel.** `lernblatt annots` schlägt je Auftrag vor, auf
-welche Markierung er sich bezieht. `linked` gibt es nur in 3 Fällen:
+welche Markierung er sich bezieht. `linked` gibt es nur in 4 Fällen:
 
-- Die Notiz nennt genau einen markierten Begriff wörtlich.
-- Ein Vergleich nennt mehrere verschiedene markierte Begriffe. Nennt er nur einen,
-  steht als Grund dabei, dass die andere Seite nicht markiert ist.
+- Die Notiz nennt einen oder mehrere verschiedene markierte Begriffe wörtlich. Nennt ein
+  Vergleich nur einen, steht als Grund dabei, dass die andere Seite nicht markiert ist.
+- Die Notiz sagt „die markierten Begriffe“. Dann gilt sie für alle Textmarker der Seite.
 - Die Notiz sagt „diese Grafik“ oder „dieses Diagramm“, liegt direkt an einem Kasten
   mit Grafik, und es ist der einzige solche Kasten der Seite.
+- Die Seite hat **genau einen Kasten** und die Notiz nennt kein anderes Ziel. Ein markierter
+  Titel über dem Kasten gehört mit zum Ziel. Der Grund lautet `Einziger Kasten der Seite.`
 
-Räumliche Nähe allein liefert nur Kandidaten (`candidate_ids`). Dasselbe gilt für die
-einzige Markierung einer Seite. Diese Fälle gehen immer auf `review`:
+Der letzte Fall sagt nur, **wohin** der Auftrag gehört. Er gilt nicht, wenn die Notiz auf
+andere Folien verweist. Sind Begriffe im Kasten markiert, gilt er nur für Zusammenfassungen,
+weil sonst auch der einzelne Begriff gemeint sein kann.
+
+Räumliche Nähe allein liefert nur Kandidaten (`candidate_ids`), zum Beispiel bei 2 Kästen.
+Diese Fälle gehen immer auf `review`:
 
 - Verneinung, Auslassung oder Ersatz („nicht“, „ohne“, „weglassen“, „löschen“, „statt“,
   „skip“). Das gilt für alle Aufträge im selben Satz.
-- Reihenfolge oder Reichweite („erst am Ende“, „vor“, „nach dem“, „alle Folien“,
-  „ganzes Kapitel“).
-- Glossare und fehlende Folien, weil nur der Nutzer Umfang und Quelle kennt.
+- Reihenfolge oder Reichweite („erst am Ende“, „vor“, „nach dem“, „über dem Beispiel
+  setzen“, „alle Folien“, „ganzes Kapitel“).
+- Glossare und fehlende Folien („frag nach“), weil nur der Nutzer Umfang und Quelle kennt.
 - Ein markiertes Allerweltswort wie „Beispiel“ oder „Formel“ als einziger Treffer.
 
 Erkannt werden diese Aufträge: `explain`, `calculate`, `example`, `graphic`,
-`summarize`, `assign`, `answer`, `compare`, `glossary`, `missing_slides` und `reorder`.
+`summarize`, `assign`, `answer`, `compare`, `glossary`, `missing_slides`, `reorder`
+und `layout` (Größe, Fettdruck, Darstellung). Eine Notiz wie „Pooling?“ zählt als `explain`.
 `review` als Auftragsart heißt, dass kein Stichwort passt.
 
 | Status | Bedeutung | Was du tust |

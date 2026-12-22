@@ -59,7 +59,6 @@ def _marker(id: str, text: str, x: int = 0) -> LinkableMark:
     ("note", "terms"),
     [
         ("Explain ALPHA", ("ALPHA", "ALPHA")),
-        ("Explain ALPHA and BETA", ("ALPHA", "BETA")),
         ("Explain this", ("ALPHA", "BETA")),
     ],
 )
@@ -183,7 +182,7 @@ def _kasten(id: str, rect: tuple[int, int, int, int]) -> LinkableMark:
     ("marks", "candidates"),
     [
         ([_marker("m1", "ALPHA", x=230), _marker("m2", "BETA", x=290)], ["m1"]),
-        ([_kasten("m1", (0, 0, 400, 300))], ["m1"]),
+        ([_kasten("m1", (0, 0, 400, 300)), _kasten("m2", (0, 400, 400, 500))], ["m1"]),
     ],
 )
 def test_proximity_alone_never_links(marks, candidates):
@@ -244,10 +243,17 @@ def test_generic_highlighted_word_is_only_a_candidate():
         ("Erweitertes Beispiel mit Graphik finden", "example graphic"),
         ("Diagramm nötig", "review"),
         ("Mit Diagramm", "graphic"),
+        ("Graphisches Beispiel", "graphic example"),
+        ("Grafische Erklärung", "graphic explain"),
         ("Stichpunktliste mit allen Begriffen", "glossary"),
         ("Frag nach einer Übungsfolie zu ALPHA", "missing_slides"),
         ("Nachfragen weitere Folien", "missing_slides"),
+        ("Beispiel nachfragen", "example missing_slides"),
         ("ALPHA sollte nach BETA kommen", "reorder"),
+        ("Über dem Beispiel setzen", "reorder"),
+        ("Kleinere Anzeige", "layout"),
+        ("Text besser visuell darstellen", "layout"),
+        ("Subsampling + Pooling?", "explain"),
         ("Zu ALPHA vor BETA", "reorder"),
         ("Worked example", "calculate"),
         ("Beispielrechnung", "calculate"),
@@ -264,6 +270,8 @@ def test_requested_actions_are_recognised(note, kinds):
         ("Erkläre diese Grafik", ["explain"]),
         ("Beantworte die Frage auf der Folie", ["answer"]),
         ("Erkläre vor allem ALPHA", ["explain"]),
+        ("Erkläre Angebot und Nachfrage", ["explain"]),
+        ("Erkläre ALPHA?", ["explain"]),
     ],
 )
 def test_a_reference_is_not_an_extra_request(note, kinds):
@@ -338,21 +346,87 @@ def test_this_figure_links_only_to_a_single_adjacent_graphic_box():
     assert ziele(note, [nah, _kasten("m4", (0, 130, 90, 200))]) == ("linked", ["m1"])
     assert ziele(note, [nah, daneben]) == ("review", [])
     assert ziele(note, [nah, fern]) == ("review", [])
-    assert ziele(note, [fern]) == ("review", [])
+    assert ziele(note, [fern]) == ("linked", ["m3"])
     assert ziele(note, [_kasten("m1", (0, 0, 200, 100))]) == ("review", [])
     assert ziele("Erkläre dieses Diagramm von Folie 3", [nah]) == ("review", [])
     assert ziele("Erkläre dieses Diagramm nicht", [nah]) == ("review", [])
-    assert ziele("Erkläre das", [nah]) == ("review", [])
 
 
-def test_the_only_mark_on_the_page_is_a_candidate():
+def _ziele(note, marks, rect=(0, 0, 60, 12)):
+    return [(a["status"], a["target_ids"]) for a in actions_for(note, rect, marks)]
+
+
+def test_the_only_box_on_the_page_is_the_target():
     leer: LinkableMark = {**_kasten("m2", (300, 0, 320, 20)), "typ": "Ink", "text": ""}
+    rot: LinkableMark = {**_marker("m3", "weg", x=600), "typ": "StrikeOut"}
     fern = _kasten("m1", (0, 300, 400, 500))
-    [action] = actions_for("Beantworten", (0, 0, 60, 12), [fern, leer])
-    assert action["status"] == "review" and action["target_ids"] == []
-    assert action.get("candidate_ids") == ["m1"]
-    [action] = actions_for("Beantworten", (0, 0, 60, 12), [fern, _marker("m3", "ALPHA", x=500)])
-    assert "candidate_ids" not in action
+    [action] = actions_for("Beantworten", (0, 0, 60, 12), [fern, leer, rot])
+    assert (action["status"], action["target_ids"]) == ("linked", ["m1"])
+    assert action.get("reason") == "Einziger Kasten der Seite."
+    assert _ziele("Beantworten", [fern, _kasten("m4", (0, 600, 90, 700))]) == [("review", [])]
+    assert _ziele("Beantworten", []) == [("review", [])]
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        "Etwas anderes",
+        "Nicht erklären",
+        "Erkläre das auf der nächsten Folie",
+        "Zusammenfassung, siehe Beispiel auf den nächsten Seiten",
+        "Erkläre das erst am Ende",
+        "Glossar",
+        "Mit Grafik erweitern, frag nach",
+        "Erkläre dieses Diagramm",
+        "Erkläre das Diagramm rechts",
+    ],
+)
+def test_the_only_box_does_not_override_a_reason_to_ask(note):
+    actions = actions_for(note, (0, 0, 60, 12), [_kasten("m1", (0, 300, 400, 500))])
+    assert any(a["status"] == "review" and a["target_ids"] == [] for a in actions)
+
+
+def test_a_second_action_does_not_move_to_the_box():
+    marks = [_marker("m1", "ALPHA"), _kasten("m2", (0, 100, 400, 500))]
+    explain, calculate = actions_for("Erkläre ALPHA und rechne", (0, 0, 60, 12), marks)
+    assert (explain["status"], explain["target_ids"]) == ("linked", ["m1"])
+    assert (calculate["status"], calculate["target_ids"]) == ("review", [])
+    assert calculate.get("candidate_ids") == ["m1"]
+
+
+def test_a_marked_title_above_the_only_box_is_part_of_the_target():
+    kasten = _kasten("m2", (0, 100, 400, 500))
+    assert _ziele("besser erklären", [_marker("m1", "Beam Search"), kasten]) == [
+        ("linked", ["m1", "m2"])
+    ]
+    zwei = [_marker("m1", "Beam Search"), _marker("m3", "Greedy", x=50), kasten]
+    assert _ziele("besser erklären", zwei) == [("review", [])]
+
+
+def test_marked_terms_inside_the_box_leave_the_target_open():
+    innen: LinkableMark = {**_marker("m1", "ALPHA"), "rect": (10, 150, 60, 165)}
+    marks = [innen, _kasten("m2", (0, 100, 400, 500))]
+    assert _ziele("besser erklären", marks) == [("review", [])]
+    # Eine Zusammenfassung gilt dem Kasten, nicht dem einzelnen Begriff darin.
+    assert _ziele("Kurze Zusammenfassung", marks) == [("linked", ["m2"])]
+
+
+@pytest.mark.parametrize(
+    "note",
+    ["Erkläre die markierten Begriffe", "Texterklaerung fuer die highlighted words"],
+)
+def test_the_marked_words_means_every_highlight(note):
+    marks = [_marker("m1", "ALPHA"), _marker("m2", "BETA", x=50), _kasten("m3", (0, 0, 400, 300))]
+    assert _ziele(note, marks) == [("linked", ["m1", "m2"])]
+    assert _ziele("Erkläre die nicht markierten Begriffe", marks) == [("review", [])]
+    assert _ziele("Erkläre die markierten Begriffe", []) == [("review", [])]
+
+
+def test_every_distinct_named_term_is_a_target():
+    marks = [_marker("m1", "ALPHA:"), _marker("m2", "BETA", x=50)]
+    assert _ziele("Erkläre ALPHA und BETA", marks) == [("linked", ["m1", "m2"])]
+    generisch = [marks[0], _marker("m3", "Formel", x=90)]
+    assert _ziele("Erkläre ALPHA und die Formel", generisch) == [("review", [])]
 
 
 @pytest.mark.parametrize(
