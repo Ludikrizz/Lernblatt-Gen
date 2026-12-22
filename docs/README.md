@@ -7,6 +7,8 @@ Projekt: automatische Lernblatt-Generierung pro Studienfach aus Vorlesungsfolien
   3 eigenen Beispiel-Lernblättern).
 - [html-style-guide.md](html-style-guide.md) — **HTML-Layout** der Ausgabe (eine
   scrollbare Datei pro Fach, zentriert, A4-Marker, Druck-CSS) + Code-Snippets.
+- [gestaltung.md](gestaltung.md) — **warum** die Lernblätter so aussehen: Lernprinzip,
+  Beleg und Belegstärke je Gestaltungsregel.
 - [skill-design.md](skill-design.md) — festgelegte Entscheidungen für die drei
   Skills `themen-analyse`, `lernblatt-erweiterung` und `lernblatt-generator`.
 - `../.claude/skills/lernblatt-erweiterung/SKILL.md` — leitet aus besonders

@@ -1,0 +1,97 @@
+# Gestaltung: was wir tun und warum
+
+Diese Datei begründet das Aussehen der Lernblätter. Jede Regel nennt das Lernprinzip
+dahinter und wie gut es belegt ist. Wie man die Regeln anwendet, steht in
+[style-guide.md](style-guide.md) und [html-style-guide.md](html-style-guide.md).
+
+**Belegstärke:** **stark** = Metaanalyse, **mittel** = Übersichtsarbeit oder einzelne
+Studie, **eigene Wahl** = kein brauchbarer Beleg gefunden. *g* und *d* sind Effektstärken:
+0,2 ist klein, 0,5 mittel, 0,8 groß.
+
+## Regeln mit Lernprinzip
+
+| Regel | Warum | Prinzip | Beleg |
+|---|---|---|---|
+| Nur Schlüsselwörter fett | Der Blick findet den Kern eines Satzes sofort. | Signalisierung, typografische Hervorhebung (*typographic cueing*) | stark [1, 2] |
+| Nie ganze Sätze fett | Fett wirkt nur im Kontrast zum normalen Text. | Signalisierung | mittel [3, 4] |
+| Bild direkt neben seinen Text | Niemand muss zwischen zwei Stellen suchen und sich dabei etwas merken. | Räumliche Nähe (*spatial contiguity*) | stark, *g* = 0,63 [5] |
+| Ein Thema = ein Block mit Überschrift und Kernaussage | Kleine, abgeschlossene Einheiten lassen sich leichter verarbeiten. | Segmentierung | stark, klein bis mittel [6] |
+| Keine Dekoration | Interessantes ohne Bezug zum Stoff lenkt ab. | Kohärenz (*seductive details*) | stark [7] |
+| Text aus einem Bild nicht wiederholen | Bild und gleicher Text belasten beide den visuellen Kanal. | Redundanz | mittel, Befunde gemischt [8] |
+| Frage zu jedem Thema | Selbst abrufen festigt mehr als nochmal lesen. | Testeffekt (*retrieval practice*) | stark, *g* = 0,50 [9] |
+| Durchgerechnetes Beispiel zur Formel | Ein vollständiger Lösungsweg entlastet beim ersten Lernen. | Lösungsbeispiele (*worked examples*) | stark für Mathematik, *g* = 0,48 [10] |
+
+## Fett richtig einsetzen
+
+1. Fett sind der Begriff einer Definition, das Label vor einem Doppelpunkt und das
+   Schlüsselwort eines Satzes.
+2. Höchstens eine bis zwei Stellen je Satz. Diese Zahl ist unsere eigene Wahl, die
+   Forschung nennt keine Grenze.
+3. Fett ist das Wort, nach dem in der Klausur gefragt wird, nicht das auffälligste.
+4. Farbe zeigt die Art des Inhalts: Blau für Überschrift und Definition, Grün für
+   Beispiel, Rot für typische Fehler. Beispiel und Fehler tragen zusätzlich ein Wort als
+   Label, damit der Druck in Schwarz-Weiß verständlich bleibt.
+
+Vorsicht: Hervorhebung verbessert vor allem das Behalten der **hervorgehobenen** Stellen.
+Nicht markierter Text profitiert oft nicht [4]. Ein falsch gewähltes Schlüsselwort lenkt
+also vom Richtigen ab.
+
+## Schrift und Seite
+
+| Regel | Warum | Beleg |
+|---|---|---|
+| Druck mit 10 bis 11 pt | 9 bis 12 pt gelten bei normalem Leseabstand als am besten lesbar. | mittel [3] |
+| Bildschirm groß, mindestens 19 px | Auf Webseiten stiegen Lesbarkeit und Verständnis bis 18 pt (rund 24 px). | mittel [11] |
+| Rund 60 bis 70 Zeichen je Zeile | Bei langen Zeilen verliert das Auge den Zeilenanfang. | mittel [3] |
+| Dunkler Text auf weißem Grund | Im Druck deutlich lesbarer als heller Text auf dunklem Grund. | mittel [3] |
+| Keine langen kursiven Texte | Kursiv wird langsamer gelesen. | mittel [3] |
+| Serifenlose Schrift mit griechischen Buchstaben | θ, η und Σ stehen oft im Text und sollen nicht in eine Ersatzschrift springen. | eigene Wahl |
+
+**Zu „Lernschriften“:** Für Lexend fanden wir nur eine kleine Studie der Hersteller mit
+rund 20 Kindern [12]. Schriften für Legasthenie zeigen in einer Metaanalyse keinen
+Vorteil, *g* = −0,04 [13]. Eine Schrift ist deshalb Geschmack und Technik, kein
+Lernvorteil. Größe, Zeilenlänge und Hervorhebung zählen mehr.
+
+## Eigene Wahl ohne Beleg
+
+Für die Randspalte, Kästen um Definitionen, die Zahl der Farben und den Leerraum fanden
+wir keine brauchbare Studie. Die Fragen am Rand folgen der Cornell-Methode. Belegt ist
+dabei der Selbsttest, nicht die Spalte.
+
+## Noch nicht umgesetzt
+
+Diese Regeln sind beschlossen oder vorgeschlagen, der HTML-Bau folgt ihnen noch nicht:
+
+- Die Kernaussage ist noch als ganzer Satz fett.
+- Der Druck nutzt rund 14 pt statt 10 bis 11 pt.
+- Fragen am Rand, grüne Beispiele und eine mitgelieferte Schrift fehlen.
+
+## Quellen
+
+1. Schneider, Beege, Nebel, Rey (2018): Signalisierung, Behalten *g* = 0,53, Transfer
+   *g* = 0,33. [doi.org/10.1016/j.edurev.2017.11.001](https://doi.org/10.1016/j.edurev.2017.11.001) ª
+2. Ponce, Mayer, Méndez (2022): vom Autor gesetzte Hervorhebung, Behalten und Verstehen
+   je *d* = 0,44, 36 Artikel. [doi.org/10.1007/s10648-021-09654-1](https://doi.org/10.1007/s10648-021-09654-1)
+3. Lonsdale (2014): Übersicht zur Lesbarkeit gedruckter Texte.
+   [eprints.whiterose.ac.uk/82895](https://eprints.whiterose.ac.uk/id/eprint/82895/)
+4. Lorch (1989): Übersicht zu Signalen in Texten.
+   [doi.org/10.1007/BF01320135](https://doi.org/10.1007/BF01320135)
+5. Schroeder, Cenkci (2018): 58 Vergleiche.
+   [doi.org/10.1007/s10648-018-9435-9](https://doi.org/10.1007/s10648-018-9435-9)
+6. Rey u. a. (2019): 56 Untersuchungen, meist mit Videos und Animationen.
+   [doi.org/10.1007/s10648-018-9456-4](https://doi.org/10.1007/s10648-018-9456-4)
+7. Sundararajan, Adesope (2020).
+   [doi.org/10.1007/s10648-020-09522-4](https://doi.org/10.1007/s10648-020-09522-4)
+8. Übersicht zu zwei Arten von Redundanz (2023), 63 Studien.
+   [PMC10192876](https://pmc.ncbi.nlm.nih.gov/articles/PMC10192876/)
+9. Rowland (2014). [doi.org/10.1037/a0037559](https://doi.org/10.1037/a0037559) ª
+10. Barbieri u. a. (2023): 55 Studien.
+    [doi.org/10.1007/s10648-023-09745-1](https://doi.org/10.1007/s10648-023-09745-1)
+11. Rello, Pielot, Marcos (2016): 104 Personen.
+    [pielot.org](https://pielot.org/pubs/Rello2016-Fontsize.pdf)
+12. Angaben des Herstellers: [lexend.com](https://www.lexend.com/)
+13. Azzarello u. a. (2026): 15 Studien.
+    [strathprints.strath.ac.uk/97732](https://strathprints.strath.ac.uk/97732/)
+
+ª Werte aus einer zitierenden Arbeit oder der Trefferliste, die Originalseite war nicht
+abrufbar. Bei 2, 5, 6, 7 und 10 wurde die Zusammenfassung gelesen, nicht der volle Text.

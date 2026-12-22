@@ -77,7 +77,9 @@ entsteht `standard`.
   ausgezeichnet. Die Hervorhebung dient der Leseführung: Beim Überfliegen muss das
   zentrale Keyword eines Absatzes oder Stichpunkts sofort sichtbar sein. Markiere
   nicht ganze Sätze und nicht jedes Fachwort, sondern nur den inhaltlichen Anker.
-  Bei Stichpunkten steht das entscheidende Keyword möglichst am Anfang.
+  Bei Stichpunkten steht das entscheidende Keyword möglichst am Anfang. Das gilt auch
+  im Wortlaut von Definitionen: Fettdruck ändert den Text nicht. Höchstens eine bis zwei
+  Stellen je Satz. Begründung und Belege: [gestaltung.md](gestaltung.md).
 - **Tabellen:** Die erste Spalte und alle wichtigen Begriffe werden fett gesetzt.
 - **Beispiel:** konkrete Mini-Szenarien (Krankenhaus, Alice/Bob/Eve). Fehlt ein
   Beispiel in der Quelle, darf eine kurze, klar als Ergänzung erkennbare Tabelle
