@@ -147,6 +147,8 @@ nach `data/<Fach>/work/cache/` — alles dort ist wegwerfbar und in Sekunden neu
 - `text/VL_*.md`, `text/KL_*.md`, `text/UE_*.md` — **Markdown** je Vorlesung,
   Überschriften/Listen/Tabellen erhalten, Seiten getrennt durch
   `<!-- Seite N -->`.
+- `regions/*.json` — privater Seitenindex je PDF (Aufbau: `docs/markierungen.md`).
+  Nicht ganz lesen, nur die gemeldeten Seiten. Nichts daraus kommt ins Lernblatt.
 - `slide_titles.txt` — je Vorlesung eine Zeile pro **Thema**, nicht pro Seite:
   ```
   ### 03_Lineare_Regression (39 Seiten, 36 Themen)
@@ -162,6 +164,8 @@ Der Titel ist die **größte Schrift oben** auf der Folie, nicht die erste Textz
 - `OCR=N` — PyMuPDF4LLM und Tesseract oder RapidOCR haben N Seiten ergänzt.
 - `OCR-Fallback ...` — ein OCR-Motor fiel aus. Der zweite Motor übernimmt.
 - `mixed` — Deck mischt Text- und Bildseiten. Bei Folien normal, kein Fehler.
+- `regions/... prüfen (Seiten [...])` — Text, Rolle oder Auftrag ist dort nicht
+  eindeutig. Sieh dir diese Seiten im PDF an, bevor du ihren Text als Fachinhalt nutzt.
 
 Selbsttest: `uv run lernblatt extract --selftest`
 
@@ -180,10 +184,15 @@ Themenliste folgt.
 |---|---|
 | **Kasten** | Der Inhalt wird ein Thema. Trag das Rechteck in die Folien-Spalte, das `lernblatt annots` empfiehlt: **`mit Beschriftung`**, falls angegeben, sonst `Crop`. Dazu `Grafik: N` — daran entscheidet Stufe 2, ob abgeschrieben oder gerendert wird (`docs/bild-zuschnitt.md`). |
 | **Textmarker** | Eigenes Thema mit Aufgabentyp `Wissen`. Der Nutzer will den Begriff erklärt bekommen, nicht den Satz drumherum. |
-| **Notiz** | Anweisung. Zerleg sie in ihre Einzelaufträge und mach daraus je ein Thema oder eine Zeile in der Empfehlungs-Begründung. |
+| **Notiz** | Anweisung, nie Fachinhalt. Mach aus jedem Einzelauftrag ein Thema oder eine Zeile in der Empfehlungs-Begründung, mit Wortlaut und Ziel. |
 | **nichts markiert** (im markierten Deck) | Kein Thema. Der Nutzer hat die Seite bewusst ausgelassen. |
 
-Drei Dinge, die dabei leicht untergehen:
+**Aufträge mit Status `review` gehören vor die Freigabe.** Liste sie über der Tabelle
+unter `Offene Aufträge`: Wortlaut, Seite, Grund und mögliche Ziele. Frag den Nutzer
+nach dem Ziel. `linked` heißt nur, dass das Ziel eindeutig ist. Auch diese Zuordnung
+gibt der Nutzer erst mit der Themenliste frei.
+
+Was dabei leicht untergeht:
 
 - **Eine Notiz kann ein Thema verlangen, das die Folien nicht hergeben.** In einem
   Testkurs fordert die Notiz auf S. 4 `Regression`, das Wort kommt in Deck 02 kein
@@ -488,7 +497,8 @@ hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
 - **`work/planning/themenliste.md` ist keine Wegwerf-Datei.** Existiert sie schon, arbeite im
   Fortschreib-Modus (Schritt 1). Ein Rang, den der Nutzer gesetzt hat, überlebt
   jeden neuen Lauf, solange kein neuer Beleg dagegen spricht.
-- Markierungen liest nur `lernblatt annots`. `pdf-inspector` sieht sie nicht — sie stehen
-  in der Annotations-Ebene des PDFs, nicht im Text.
+- Der Textpass von `pdf-inspector` gibt echte Markierungen nicht aus, `lernblatt annots`
+  liest sie. Auf OCR-Seiten und bei eingebrannten Markierungen kann Notiztext aber im
+  Extrakt stehen. Er ist eine Anweisung, keine Fachaussage.
 - Selbsttests: `uv run lernblatt selftest` (alle) oder einzeln
   `uv run lernblatt extract|graph|annots --selftest`.

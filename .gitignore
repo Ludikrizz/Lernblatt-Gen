@@ -5,6 +5,9 @@
 data/*
 !data/README.md
 
+# Lokale Recherche und Evaluierungen
+/research/
+
 # --- Eval-Arbeitsordner (skill-creator), generiert --------------------------
 .claude/skills/*-workspace/
 

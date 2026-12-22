@@ -7,8 +7,11 @@ Klausur, Übung und Kopplungs-Graph stehen dahinter.
 
 Gelesen werden sie mit
 `uv run lernblatt annots "<Fach>"` → `data/<Fach>/work/cache/markierungen.md`.
-`pdf-inspector` sieht sie **nicht** — sie liegen in der Annotations-Ebene des PDFs,
-nicht im Text.
+Echte Markierungen liegen in der Annotations-Ebene des PDFs. Der Textpass von
+`pdf-inspector` gibt sie nicht aus. **Verlass dich trotzdem nicht darauf, dass ein
+Extrakt frei von Notizen ist:** Der OCR-Fallback liest die gerenderte Seite, und bei
+eingebrannten oder gescannten Markierungen ist die Notiz ein Teil des Folienbilds.
+Ein Notiztext ist nie eine Fachaussage, auch wenn er im Extrakt steht.
 
 Beide Skills lesen diese Datei: `themen-analyse` macht daraus Themen und Ränge,
 `lernblatt-generator` macht daraus Absätze und Screenshots.
@@ -99,6 +102,25 @@ Das sind vier Aufträge in einem Satz: die drei Verfahren nennen, jedes einem
 Lernparadigma zuordnen, je ein Beispiel geben, je eine Grafik dazu. Zerleg eine
 Notiz genauso und hak sie einzeln ab, sonst fällt die Hälfte unter den Tisch.
 
+**Der Rahmen um eine Notiz ist kein Inhaltskasten.** Umschließt ein Kasten eng eine
+Notiz, gehört er zu ihr. `lernblatt annots` fasst beide zu einer Notiz zusammen und
+gibt dafür keinen Crop aus. Ein großer Kasten, in dem neben Folieninhalt auch eine
+Notiz liegt, bleibt ein Inhaltskasten. Die Farbe entscheidet das nicht.
+
+**Zu jedem Auftrag gehört ein Ziel.** `lernblatt annots` schlägt je Auftrag vor, auf
+welche Markierung er sich bezieht. `linked` gibt es nur, wenn die Notiz genau einen
+markierten Begriff wörtlich nennt. Räumliche Nähe liefert nur Kandidaten
+(`candidate_ids`). Diese Fälle gehen immer auf `review`:
+
+- Verneinung oder Auslassung („nicht“, „ohne“, „weglassen“, „skip“).
+- Reihenfolge oder Reichweite („erst am Ende“, „after“, „alle Folien“, „ganzes Kapitel“).
+- Ein markiertes Allerweltswort wie „Beispiel“ oder „Formel“ als einziger Treffer.
+
+| Status | Bedeutung | Was du tust |
+|---|---|---|
+| `linked` | Das Ziel ist eindeutig zugeordnet. Das ist **keine Freigabe**. | Zuordnung in die Themenliste übernehmen und mit ihr freigeben lassen. |
+| `review` | Ziel fehlt, ist mehrdeutig, nur benachbart oder gilt für das ganze Deck. | Wortlaut, Grund und Kandidaten dem Nutzer zeigen und fragen. Nicht raten. |
+
 **Verlangt eine Notiz eine Grafik, die es auf den Folien nicht gibt, recherchier
 eine.** Das ist ausdrücklich erlaubt und erwartet. Vorgehen:
 1. Erst die restlichen Folien des Fachs durchsuchen — oft steht die Grafik zwei
@@ -170,8 +192,49 @@ Zwei Dinge, die das Skript für dich löst und die du nicht nachprüfen musst:
   Filter hätte jeder Kasten „Grafik" gemeldet.
 - **Der Kastenrahmen zählt sich nicht selbst.** Er ist auch nur ein Vektorpfad.
 
+Je Notiz kommen der eigene Rahmen, die erkannten Aufträge, ihre Ziele und der
+Status dazu (Regel 3). Lies trotzdem immer den Wortlaut: Die Auftragserkennung
+arbeitet mit Stichwörtern und kann einen Auftrag übersehen.
+
 Drei Rechtecke je Kasten, und die Reihenfolge ist die Rangfolge:
 1. **`mit Beschriftung`** — Grafik plus Text auf ihrer Höhe, 3 pt innerhalb des
    Rahmens. Nimm dieses, wenn es da steht.
 2. **`Crop`** — nur die Grafik. Nimm dieses, wenn kein `mit Beschriftung` da ist.
 3. **`Rechteck`** — der ganze Kasten. Nur, wenn du beides begründet verwirfst.
+
+## Der private Seitenindex
+
+`lernblatt extract` schreibt neben jedes Markdown einen Index nach
+`data/<Fach>/work/cache/regions/<Präfix>_<Datei>.json`. Er belegt, woher ein Wort
+stammt. Das Markdown selbst bleibt unverändert. **Der Index ist nur für die Prüfung
+durch den Agenten da. Nichts daraus kommt ins Lernblatt**, auch keine Seitenzahl,
+kein Dateiname und keine Kennung.
+
+| Feld | Inhalt |
+|---|---|
+| `schema_version`, `document_id` | Version des Formats, `<Präfix>_<Datei>` |
+| `revision`, `markdown_sha256` | SHA-256 von PDF und Markdown, aus denen der Index stammt |
+| `pages[].page` | physische Seite, ab 1 |
+| `pages[].review` | Gründe für eine Sichtprüfung, leer = keine |
+| `pages[].spans[]` | je Wort: `id`, `text`, `rect`, `role`, `markdown` |
+| `pages[].figures[]` | Grafik-Kandidaten mit `id` und `rect` |
+| `pages[].marks[]` | Markierungen mit `span_ids` und `figure_ids` |
+
+- `review` steht auch auf jeder Seite ohne native Markierung. Das ist kein Fehler: Das
+  Skript kann eingebrannte Markierungen nicht ausschließen. Ein Blick auf die Seite
+  genügt. Ist dort nichts markiert, bleibt sie draußen.
+- `role` ist `fact`, `prompt` (Wort einer Notiz) oder `review` (Rolle unklar).
+- `markdown.status` ist nur dann `exact`, wenn die Fundstelle eindeutig ist. `start`
+  und `end` sind dann Zeichenpositionen im ganzen Markdown. Bei `ambiguous`,
+  `unmatched` und `ocr_fallback` gibt es keine Position.
+- Koordinaten gelten für die ungedrehte Seite, relativ zu ihrer CropBox.
+- Seiten- und Markierungs-Kennungen gelten nur für diese `revision`. Übernimm sie
+  nicht als dauerhaften Verweis in die Themenliste.
+
+`lernblatt graph` zählt Wörter mit `role: prompt` und `status: exact` nicht als
+Thema. Passt der Index nicht mehr zum Markdown, bricht der Befehl ab. Führe dann
+`lernblatt extract` erneut aus.
+
+**Grenzen:** Eingebrannte und gescannte Markierungen werden nicht sicher erkannt. Auf
+OCR-Seiten kann Notiztext in die Themenzählung geraten. Beides meldet `review`. Sieh
+dir diese Seiten im PDF an, bevor du sie auswertest.

@@ -108,8 +108,12 @@ Vertrag. Kurzfassung mit dem, was du beim Bauen tust:
 | **Kasten**, Text steht für sich | Text abschreiben, Grafik separat als `pic()`. |
 | **Kasten**, Text beschriftet die Grafik | `pic()` vom Rechteck **`mit Beschriftung`**, Text nicht doppeln. |
 | **Textmarker** | `glossar(begriff, "…")` — ein bis zwei Sätze, was es ist. |
-| **Notiz** | Anweisung. In Einzelaufträge zerlegen, jeden einzeln abarbeiten. |
+| **Notiz** | Anweisung. Jeden freigegebenen Einzelauftrag an seinem Ziel abarbeiten. Kein `pic()`, kein Zitat des Wortlauts. |
 | **unmarkierte Seite** | Weglassen. Auch wenn sie gut aussieht. |
+
+Steht ein Auftrag dort auf `review` und die Themenliste klärt ihn nicht, frag den
+Nutzer, bevor du ihn baust. Der Index unter `work/cache/regions/` hilft dir nur bei
+der Prüfung. Seiten, Dateinamen und Kennungen daraus kommen nicht ins Lernblatt.
 
 **Warum das die Screenshot-Regel schlägt:** ein Folien-Screenshot kostet vier- bis
 fünfmal so viel Platz wie derselbe Inhalt als Text und schleppt Titelband, Logo und

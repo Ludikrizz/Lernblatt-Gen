@@ -70,11 +70,14 @@ Freigabe und am passenden Ende eines Foliensatzes.
 ## Themenanalyse
 
 ```bash
-uv run lernblatt extract "<Fach>"          # PDFs -> work/cache/text/, slide_titles.txt
+uv run lernblatt extract "<Fach>"          # PDFs -> work/cache/text/, regions/, slide_titles.txt
 uv run lernblatt annots "<Fach>"           # Markierungen -> work/cache/markierungen.md
 uv run lernblatt graph "<Fach>" --init     # legt work/planning/terms.txt an
 uv run lernblatt graph "<Fach>"            # Themengraph und Budget -> work/cache/graph.md
 ```
+
+`work/cache/regions/` enthält je PDF einen privaten Seitenindex. Er dient nur der
+Prüfung und erscheint nie im Lernblatt. Aufbau und Grenzen: `docs/markierungen.md`.
 
 Automatische Analysedaten stehen unter `work/cache/`. Dauerhafte Berichte stehen
 unter `work/analyses/`, und Nutzerfreigaben stehen unter `work/planning/`. Große

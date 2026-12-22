@@ -14,12 +14,15 @@ verbunden + klausurnah = wichtig.
 """
 
 import glob
+import hashlib
 import io
+import json
 import os
 import re
 import sys
 from collections import defaultdict
 from itertools import combinations
+from pathlib import Path
 
 from lernblatt.paths import cache, fest, kursordner
 
@@ -65,15 +68,46 @@ def split_pages(text):
     return [(int(n), t) for n, t in zip(parts[1::2], parts[2::2])]
 
 
+def _without_prompt_words(markdown, index_path):
+    """Nur exakt belegte Notizwörter aus der Themenzählung nehmen, nie aus dem Extrakt."""
+    if not index_path.is_file():
+        # Altbestand oder abgebrochener extract-Lauf: zählen, aber sichtbar warnen.
+        print(
+            f"WARN kein Index {index_path.name}: Notizwörter nicht ausgefiltert, "
+            "lernblatt extract erneut ausführen",
+            file=sys.stderr,
+        )
+        return markdown
+    index = json.loads(index_path.read_bytes())
+    if index.get("markdown_sha256") != hashlib.sha256(markdown.encode("utf-8")).hexdigest():
+        raise ValueError(f"Veralteter Index {index_path.name}: lernblatt extract erneut ausführen")
+    parts = []
+    cursor = 0
+    ranges = []
+    for page in index["pages"]:
+        for span in page["spans"]:
+            match = span["markdown"]
+            if span["role"] == "prompt" and match["status"] == "exact":
+                start, end = match["start"], match["end"]
+                if markdown[start:end] == span["text"]:
+                    ranges.append((start, end))
+    for start, end in sorted(ranges):
+        if start >= cursor:
+            parts.extend((markdown[cursor:start], " "))
+            cursor = end
+    return "".join(parts) + markdown[cursor:]
+
+
 def pages(fach):
     """(Quelle 'VL'/'UE'/'KL', Datei, Seitennr, Text) ueber alle Extrakte."""
     d = cache(fach, "text")
     for name in sorted(os.listdir(d)):
         if not name.endswith(".md") or name[:2] not in GEWICHT:
             continue
-        with open(f"{d}/{name}", encoding="utf-8") as fh:
-            for nr, txt in split_pages(fh.read()):
-                yield name[:2], name[3:-3], nr, txt
+        markdown = (Path(d) / name).read_text(encoding="utf-8")
+        index_path = Path(cache(fach, "regions", f"{name[:-3]}.json"))
+        for nr, txt in split_pages(_without_prompt_words(markdown, index_path)):
+            yield name[:2], name[3:-3], nr, txt
 
 
 def scan(fach, terms):

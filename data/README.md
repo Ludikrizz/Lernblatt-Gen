@@ -26,6 +26,7 @@ data/<Fach>/
       chapters/            Kapitelquellen des Lernblatts
     cache/                 vollständig wegwerfbar
       text/                PDF-Extrakte (lernblatt extract)
+      regions/             privater Seitenindex je PDF (lernblatt extract)
       slide_titles.txt     Folientitel (lernblatt extract)
       markierungen.md      PDF-Markierungen (lernblatt annots)
       graph.md             Themengraph und Budget (lernblatt graph)
