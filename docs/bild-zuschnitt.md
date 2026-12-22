@@ -149,8 +149,12 @@ durchsuchbar und braucht mehr Platz. Siehe `markierungen.md`, Regel 1.
    wenn er im Bild gut lesbar ist und nichts Neues erklärt. Bildunterschriften,
    Überschriften und Tabellenzellen mit demselben Begriff meldet er nicht.
 
-   `UNGEPRÜFT` heißt: Das Bild hat keinen aktuellen Nachweis oder enthält ein Rasterbild.
-   Text in Rasterbildern liest der Befehl nicht. Sieh dir diese Bilder selbst an.
+   Rasterbilder, eigene und nachbearbeitete Bilder liest Tesseract. Solche Treffer
+   tragen den Zusatz „per OCR gelesen“. OCR übersieht kleine Labels, zum Beispiel weiße
+   Schrift auf Farbe. Ohne Treffer ist ein solches Bild also nicht sicher frei von
+   Wiederholungen.
+
+   `UNGEPRÜFT` nennt Bilder ohne lesbaren Text und den Grund. Sieh sie dir selbst an.
 
    Den Nachweis schreibt `lernblatt crop` nach `work/cache/crops/`. Er ist privat und
    kommt nie ins Lernblatt.

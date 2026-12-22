@@ -101,7 +101,7 @@ def _visual_pages(pdf, pages):
     return out
 
 
-def _tessdata():
+def tessdata():
     """Findet deutsche/englische Tesseract-Daten ohne globale PATH-Annahme."""
     candidates = [
         os.environ.get("TESSDATA_PREFIX"),
@@ -147,13 +147,13 @@ def _ocr_markdown(pdf, page_numbers):
             if text:
                 recovered[page] = text
 
-    tessdata = _tessdata()
-    if tessdata:
+    daten = tessdata()
+    if daten:
         try:
             from pymupdf4llm.ocr import tesseract_api
 
             language = (
-                "deu+eng" if os.path.exists(os.path.join(tessdata, "deu.traineddata")) else "eng"
+                "deu+eng" if os.path.exists(os.path.join(daten, "deu.traineddata")) else "eng"
             )
             run(tesseract_api.exec_ocr, page_numbers, language)
         except Exception as exc:

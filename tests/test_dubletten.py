@@ -8,6 +8,7 @@ import pytest
 
 from lernblatt.cli import main
 from lernblatt.paths import ausgabe, cache
+from lernblatt.sheet import dubletten
 from lernblatt.sheet.html import LernblattHTML
 
 SATZ = "Der Encoder verdichtet jede Eingabe zu einem Vektor"
@@ -87,29 +88,105 @@ def test_omitted_image_and_clipped_label_are_no_duplicate(kurs, capsys):
     assert "DOPPELT" not in out
 
 
-def test_unknown_or_changed_images_are_named(kurs, capsys):
-    bilder = _crop(kurs)
+@pytest.fixture
+def ohne_ocr(monkeypatch):
+    monkeypatch.setattr(dubletten, "tessdata", lambda: None)
+
+
+def _ocr(monkeypatch, zeilen):
+    """Ersetzt Tesseract und zählt die Aufrufe."""
+    aufrufe = []
+    monkeypatch.setattr(dubletten, "tessdata", lambda: "tessdata")
+    monkeypatch.setattr(dubletten, "_tesseract", lambda *a: aufrufe.append(a) or zeilen)
+    return aufrufe
+
+
+def _raster(kurs, tmp_path):
+    pdf = tmp_path / "Raster.pdf"
+    with fitz.open(kurs) as doc:
+        bild = doc[0].get_pixmap(clip=(50, 90, 450, 200), annots=False, dpi=200)
+        page = doc.new_page(width=600, height=400)
+        page.insert_text((60, 80), "Eine Zeile aus dem PDF selbst")
+        page.insert_image((50, 90, 450, 200), pixmap=bild)
+        doc.delete_page(0)
+        doc.save(pdf)
+    return _crop(pdf, "50,60,450,200", "VL04")
+
+
+def test_unreadable_images_are_named_with_a_reason(kurs, tmp_path, capsys, ohne_ocr):
+    bilder = _raster(kurs, tmp_path)
+    _crop(kurs)
     pix = fitz.Pixmap(fitz.csRGB, (0, 0, 300, 200), False)
     pix.clear_with(200)
     pix.save(f"{bilder}/eigen.png")
     pix.save(f"{bilder}/VL01-1.png")
-    out = _pruefe(bilder, capsys, lambda lb: (lb.pic("eigen.png"), lb.pic("VL01-1.png")))
-    assert "0 von 2 Bildern" in out and "eigen.png" in out and "VL01-1.png" in out
+
+    def bauen(lb):
+        for name in ("eigen.png", "VL01-1.png", "VL04-1.png"):
+            lb.pic(name)
+        lb.para("Eine Zeile aus dem PDF selbst")
+
+    out = _pruefe(bilder, capsys, bauen)
+    assert "0 von 3 Bildern" in out and out.count("Tesseract fehlt") == 3
+    assert out.count("DOPPELT") == 1 and "OCR gelesen" not in out
 
 
-def test_text_inside_a_raster_image_is_reported_as_unread(kurs, tmp_path, capsys):
-    pdf = tmp_path / "Raster.pdf"
-    with fitz.open(kurs) as doc:
-        bild = doc[0].get_pixmap(clip=(50, 90, 450, 200), annots=False)
-        page = doc.new_page(width=600, height=400)
-        page.insert_text((60, 80), SATZ)
-        page.insert_image((50, 90, 450, 200), pixmap=bild)
-        doc.delete_page(0)
-        doc.save(pdf)
-    bilder = _crop(pdf, "50,60,450,200", "VL04")
-    out = _pruefe(bilder, capsys, lambda lb: (lb.pic("VL04-1.png"), lb.para(SATZ)))
-    assert out.count("DOPPELT") == 1
-    assert "0 von 1 Bildern" in out and "UNGEPRÜFT VL04-1.png: Text im Rasterbild" in out
+def test_ocr_reads_raster_and_foreign_images_once(kurs, tmp_path, capsys, monkeypatch):
+    aufrufe = _ocr(monkeypatch, [SATZ])
+    bilder = _raster(kurs, tmp_path)
+    fitz.Pixmap(f"{bilder}/VL04-1.png").save(f"{bilder}/eigen.png")
+    for _ in range(2):
+        out = _pruefe(
+            bilder, capsys, lambda lb: (lb.pic("VL04-1.png"), lb.pic("eigen.png"), lb.para(SATZ))
+        )
+        assert "2 von 2 Bildern" in out and "davon 2 per OCR" in out
+        assert out.count("DOPPELT") == out.count("OCR gelesen") == 2
+    # Beide Dateien haben denselben Inhalt, der zweite Lauf liest den Zwischenstand.
+    assert len(aufrufe) == 1
+
+
+def test_readable_crops_need_no_ocr(kurs, capsys, monkeypatch):
+    aufrufe = _ocr(monkeypatch, [])
+    _pruefe(_crop(kurs), capsys, lambda lb: lb.pic("VL01-1.png"))
+    assert aufrufe == []
+
+
+def test_image_without_recognised_text_stays_open(kurs, tmp_path, capsys, monkeypatch):
+    _ocr(monkeypatch, [])
+    out = _pruefe(_raster(kurs, tmp_path), capsys, lambda lb: lb.pic("VL04-1.png"))
+    assert "0 von 1 Bildern" in out and "OCR findet keinen Text" in out
+
+
+def test_missing_and_embedded_images_are_named(kurs, capsys):
+    bilder = _crop(kurs)
+    lb = LernblattHTML("Probe", img_dir=bilder)
+    lb.pic("VL01-1.png")
+    ziel = lb.save(ausgabe("Probe", "Lernblatt_Probe.html"), bundle=True)
+    assert main(["check", ziel]) == 0
+    assert "eingebettetes Bild" in capsys.readouterr().out
+    lb.save(ziel)
+    os.remove(f"{bilder}/VL01-1.png")
+    assert main(["check", ziel]) == 0
+    assert "Datei fehlt" in capsys.readouterr().out
+
+
+def test_unreadable_file_does_not_stop_the_check(kurs, capsys, monkeypatch):
+    monkeypatch.setattr(dubletten, "tessdata", lambda: "tessdata")
+    bilder = _crop(kurs)
+    ziel = ausgabe("Probe", "Lernblatt_Probe.html")
+    with open(f"{bilder}/plan.svg", "w", encoding="utf-8") as fh:
+        fh.write('<svg xmlns="http://www.w3.org/2000/svg"/>')
+    with open(ziel, "w", encoding="utf-8") as fh:
+        fh.write(f'<h3>T</h3><img src="bilder/plan.svg"><img src="bilder/VL01-1.png"><p>{SATZ}</p>')
+    assert main(["check", ziel]) == 0
+    out = capsys.readouterr().out
+    assert "UNGEPRÜFT plan.svg: Bildformat nicht lesbar" in out and "DOPPELT   VL01-1.png" in out
+
+
+@pytest.mark.skipif(not dubletten.tessdata(), reason="keine Tesseract-Sprachdaten")
+def test_tesseract_reads_a_rendered_sentence(kurs, tmp_path, capsys):
+    out = _pruefe(_raster(kurs, tmp_path), capsys, lambda lb: (lb.pic("VL04-1.png"), lb.para(SATZ)))
+    assert "DOPPELT" in out and "OCR gelesen" in out
 
 
 def test_the_record_stays_out_of_the_learner_output(kurs, capsys):

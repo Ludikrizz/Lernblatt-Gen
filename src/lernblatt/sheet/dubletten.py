@@ -15,10 +15,12 @@ from difflib import SequenceMatcher
 from html.parser import HTMLParser
 from itertools import groupby
 from pathlib import Path
+from typing import TypedDict
 from urllib.parse import unquote
 
 import pymupdf
 
+from lernblatt.analysis.extract import tessdata
 from lernblatt.paths import cache, fach_von
 
 MIN_FOLGE = 5  # so viele gleiche Wörter in Folge sind kein Zufall mehr
@@ -132,49 +134,95 @@ def _wiederholung(art, text, zeilen):
     return " ".join(w for _, w in folge[treffer.b : treffer.b + treffer.size])
 
 
-def _nachweis(ordner, src):
-    """Nachweis eines verlinkten Bilds, None ohne aktuellen Stand."""
+def _tesseract(pfad, daten):
+    """Zeilen, die Tesseract im Bild liest."""
+    pix = pymupdf.Pixmap(pfad)
+    if pix.alpha or pix.n != 3:
+        pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.Pixmap(pix, 0) if pix.alpha else pix)
+    sprache = "deu+eng" if os.path.exists(os.path.join(daten, "deu.traineddata")) else "eng"
+    with pymupdf.open("pdf", pix.pdfocr_tobytes(language=sprache, tessdata=daten)) as doc:
+        return [zeile for zeile in str(doc[0].get_text()).splitlines() if zeile.strip()]
+
+
+def _ocr_zeilen(fach, pfad, pruefsumme):
+    """OCR-Zeilen je Bildinhalt, einmal gelesen. None ohne Tesseract."""
+    datei = Path(cache(fach, "crops", "ocr", f"{pruefsumme}.json"))
+    if datei.is_file():
+        return json.loads(datei.read_text(encoding="utf-8"))
+    daten = tessdata()
+    if not daten:
+        return None
+    zeilen = _tesseract(pfad, daten)
+    datei.write_text(json.dumps(zeilen, ensure_ascii=False), encoding="utf-8")
+    return zeilen
+
+
+def _bildtext(ordner, src):
+    """Liefert (Zeilen aus dem PDF, Zeilen per OCR, Grund für eine Sichtprüfung)."""
+    if src.startswith("data:"):
+        return [], [], "nur verlinkte Bilder lassen sich prüfen"
     pfad = os.path.normpath(os.path.join(ordner, unquote(src)))
     fach = fach_von(pfad)
-    if src.startswith("data:") or fach is None or not os.path.isfile(pfad):
-        return None
+    if not os.path.isfile(pfad):
+        return [], [], "Datei fehlt"
+    if fach is None:
+        return [], [], "liegt nicht in einem Kursordner"
+    pruefsumme, zeilen = _hash(pfad), []
     datei = Path(cache(fach, "crops", f"{os.path.basename(pfad)}.json"))
-    if not datei.is_file():
-        return None
-    nachweis = json.loads(datei.read_text(encoding="utf-8"))
-    return nachweis if nachweis["sha256"] == _hash(pfad) else None
+    if datei.is_file():
+        nachweis = json.loads(datei.read_text(encoding="utf-8"))
+        if nachweis["sha256"] == pruefsumme:
+            zeilen = nachweis["lines"]
+            if not nachweis["raster"]:
+                return zeilen, [], None
+    # Rasterbilder, eigene und nachbearbeitete Bilder haben keine vollständige Textebene.
+    try:
+        gelesen = _ocr_zeilen(fach, pfad, pruefsumme)
+    except Exception:  # MuPDF meldet z.B. SVG und defekte Dateien ohne gemeinsamen Typ
+        return zeilen, [], "Bildformat nicht lesbar, selbst ansehen"
+    if gelesen is None:
+        return zeilen, [], "Tesseract fehlt, selbst ansehen"
+    return zeilen, gelesen, None if gelesen else "OCR findet keinen Text, selbst ansehen"
 
 
-def pruefe(html_pfad):
-    """Liefert ([(Bild, Thema, Wortlaut)], [(Bild, Grund, warum ungeprüft)], Anzahl Bilder)."""
+class Bericht(TypedDict):
+    bilder: int
+    per_ocr: int
+    doppelt: list[tuple[str, str, str, bool]]  # Bild, Thema, Wortlaut, per OCR gelesen
+    offen: list[tuple[str, str]]  # Bild, Grund
+
+
+def pruefe(html_pfad) -> Bericht:
     parser = _Themen()
     parser.feed(Path(html_pfad).read_text(encoding="utf-8"))
     parser.close()
     ordner = os.path.dirname(os.path.abspath(html_pfad))
-    doppelt, offen, anzahl = [], [], 0
+    bericht: Bericht = {"bilder": 0, "per_ocr": 0, "doppelt": [], "offen": []}
     for thema in parser.themen:
         for src in thema["bilder"]:
-            anzahl += 1
             eingebettet = src.startswith("data:")
             name = "eingebettetes Bild" if eingebettet else unquote(os.path.basename(src))
-            nachweis = _nachweis(ordner, src)
-            if nachweis is None:
-                offen.append((name, "kein aktueller Nachweis von lernblatt crop"))
-                continue
-            if nachweis["raster"]:
-                offen.append((name, "Text im Rasterbild ist nicht lesbar, selbst ansehen"))
+            zeilen, gelesen, grund = _bildtext(ordner, src)
+            bericht["bilder"] += 1
+            bericht["per_ocr"] += bool(gelesen)
+            if grund:
+                bericht["offen"].append((name, grund))
             for art, text in thema["texte"]:
-                if fund := _wiederholung(art, text, nachweis["lines"]):
-                    doppelt.append((name, thema["titel"], fund))
-    return doppelt, offen, anzahl
+                fund = _wiederholung(art, text, zeilen)
+                per_ocr = not fund
+                if fund := fund or _wiederholung(art, text, gelesen):
+                    bericht["doppelt"].append((name, thema["titel"], fund, per_ocr))
+    return bericht
 
 
 def main(html_pfad):
-    doppelt, offen, anzahl = pruefe(html_pfad)
-    print(f"Text mit {anzahl - len(offen)} von {anzahl} Bildern vollständig verglichen.")
-    for bild, thema, wortlaut in doppelt:
-        print(f"  DOPPELT   {bild} · {thema}: „{wortlaut}“")
-    for bild, grund in offen:
+    b = pruefe(html_pfad)
+    verglichen = f"{b['bilder'] - len(b['offen'])} von {b['bilder']} Bildern"
+    print(f"Text mit {verglichen} verglichen, davon {b['per_ocr']} per OCR.")
+    for bild, thema, wortlaut, per_ocr in b["doppelt"]:
+        zusatz = " (per OCR gelesen)" if per_ocr else ""
+        print(f"  DOPPELT   {bild} · {thema}: „{wortlaut}“{zusatz}")
+    for bild, grund in b["offen"]:
         print(f"  UNGEPRÜFT {bild}: {grund}")
-    if doppelt:
+    if b["doppelt"]:
         print("Nur streichen, wenn der Text im Bild gut lesbar ist und nichts Neues erklärt.")
