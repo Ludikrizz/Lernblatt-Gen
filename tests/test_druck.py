@@ -114,3 +114,28 @@ def test_each_length_prints_with_its_font_and_columns(drucke, profil, schrift, s
     assert len(kanten) == spalten
     assert treffer == 1  # das Inhaltsverzeichnis druckt nicht mit
     assert fuss == "1"
+
+
+def test_lists_tables_and_lead_lines_do_not_leave_single_lines(drucke, tmp_path):
+    bild = tmp_path / "b.png"
+    Image.new("RGB", (400, 200), "gray").save(bild)
+    lb = LernblattHTML("T", img_dir=str(tmp_path))
+    n = 40
+    for i in range(n):
+        lb.para("Wort " * (5 + 11 * (i % 7)))
+        for k in range(3):
+            lb.bullet(f"Punkt{i}.{k}.")
+        lb.para(f"Vorspann{i}.")
+        lb.pic("b.png")
+        lb.para(f"Nachher{i}.")
+        lb.tabelle(["Kopf", "Wert"], [[f"Zeile{i}.{k}.", "x"] for k in range(4)])
+    with drucke(lb) as doc:
+        text = [p.get_text() for p in doc.pages()]
+        bilder = [len(p.get_image_info()) for p in doc.pages()]
+    ort = {w: nr for nr, t in enumerate(text) for w in t.split()}
+    for i in range(n):
+        assert ort[f"Punkt{i}.0."] == ort[f"Punkt{i}.1."] == ort[f"Punkt{i}.2."], i
+        assert ort[f"Zeile{i}.0."] == ort[f"Zeile{i}.1."], i
+        assert ort[f"Zeile{i}.2."] == ort[f"Zeile{i}.3."], i
+    # Jeder Vorspann steht auf der Seite seines Bildes.
+    assert [t.count("Vorspann") for t in text] == bilder

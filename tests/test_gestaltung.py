@@ -88,3 +88,30 @@ def test_build_names_summaries_without_a_bold_keyword(
     baue("Probe", inhalt)
     assert (kern in capsys.readouterr().out) is gemeldet
     assert Path(ausgabe("Probe", "schriften.css")).is_file()
+
+
+def test_label_ends_only_at_a_colon_before_a_space():
+    lb = LernblattHTML("T")
+    lb.bullet("Die Wahl der Nutzer:innen zählt")
+    lb.bullet("Rolle der Nutzer:innen: wählen")
+    lb.bullet("Um 10:30 Uhr")
+    seite = "".join(lb._li)
+    assert "<li>Die Wahl der Nutzer:innen zählt</li>" in seite
+    assert "<b>Rolle der Nutzer:innen:</b> wählen" in seite
+    assert "<li>Um 10:30 Uhr</li>" in seite
+
+
+def test_numbered_steps_have_no_second_marker():
+    lb = LernblattHTML("T")
+    lb.bullet("1. Zuordnen")
+    lb.bullet("2. <b>Rechnen</b>")
+    lb.bullet("3,5 Punkte")
+    assert "".join(lb._li).count('<li class="nr">') == 2
+
+
+def test_accent_makes_only_its_label_bold():
+    lb = LernblattHTML("T")
+    lb.akzent("Klausur 1a: Bedingung nennen")
+    lb.akzent("Kurzer Merksatz")
+    assert '<p class="akzent"><b>Klausur 1a:</b> Bedingung nennen</p>' in lb.body[0]
+    assert '<p class="akzent"><b>Kurzer Merksatz</b></p>' in lb.body[1]

@@ -91,8 +91,9 @@ ul.text{ padding-left:1.3em; }
 ul.text li{ margin:.1em 0; }
 ul.text li::marker{ color:var(--blau); }
 .def{ display:block; }
+li.nr{ list-style:none; }
 li.red{ color:var(--rot); font-weight:600; }
-.akzent{ color:var(--rot); font-weight:600; margin:.7em 0 .2em; }
+.akzent{ color:var(--rot); margin:.7em 0 .2em; }
 /* Farbe zeigt die Art des Inhalts, das Etikett sagt sie auch ohne Farbe. */
 /* Den Rand zeichnet ::before. So liegt das Etikett im Kasten statt darueber und
    wird beim Seitenumbruch nicht abgetrennt. */
@@ -187,6 +188,10 @@ h2,h3{ scroll-margin-top:.6rem; }
   .formel{ overflow:visible; }
   figure,img.shot,table.lb tr,ul.text li,.kasten{ break-inside:avoid; }
   h1,h2,h3,.akzent,.kern,.sublabel{ break-after:avoid; }
+  /* Kein einzelner Listenpunkt, keine einzelne Zeile, kein Bild ohne seinen Vorspann. */
+  ul.text li:first-child:not(:last-child),ul.text li:nth-last-child(2),
+  table.lb tr:first-child:not(:last-child),table.lb tr:nth-last-child(2),
+  .text:has(+ figure),.text:has(+ .formel){ break-after:avoid; }
   h2.deck{ break-before:page; }
   h2.deck:first-child,.kurz h2.deck{ break-before:auto; }
 }
@@ -240,6 +245,16 @@ RAIL_JS = """
   window.addEventListener('resize',draw);
 })();
 """
+
+
+# Ein Label endet am Doppelpunkt vor einem Leerzeichen. "Nutzer:innen" und "10:30" sind keins.
+LABEL = re.compile(r"^(?!<)((?:[^:<>]|:(?=\w)){1,80}:)(?=\s|<|$)")
+NUMMER = re.compile(r"(?:<b>)?\d+\.\s")
+
+
+def _mit_label(text):
+    """Setzt das Label vor dem Doppelpunkt fett. Labels sind Anker beim Lernen."""
+    return LABEL.sub(r"<b>\1</b>", text)
 
 
 def _klartext(markup):
@@ -380,7 +395,8 @@ class LernblattHTML:
         self._add(f'<p class="text">{t}</p>')
 
     def akzent(self, t):
-        self._add(f'<p class="akzent">{t}</p>')
+        m = _mit_label(t)
+        self._add(f'<p class="akzent">{m if m != t else f"<b>{t}</b>"}</p>')
 
     def formel(self, mathml, aria="Formel"):
         """MathML als gesetzte Formel. Browser rendern es offline ohne JS-Bibliothek."""
@@ -399,11 +415,10 @@ class LernblattHTML:
         self._punkt(f'<li><b>{term}</b><span class="def">{definition}</span></li>', True)
 
     def bullet(self, text, color=None):
-        # Labels before a colon are always study anchors, not disposable prose.
-        m = re.match(r"^(?!<)([^:<>]{1,80}:)(.*)$", text, re.S)
-        if m:
-            text = f"<b>{m.group(1)}</b>{m.group(2)}"
-        cls = ' class="red"' if color == "red" else ""
+        text = _mit_label(text)
+        # Ein Schritt "1. ..." traegt seine Nummer selbst und braucht keinen Punkt davor.
+        arten = [a for a, ja in (("red", color == "red"), ("nr", NUMMER.match(text))) if ja]
+        cls = f' class="{" ".join(arten)}"' if arten else ""
         self._punkt(f"<li{cls}>{text}</li>")
 
     def img_tag(self, fname, width=None, alt="", anteil=None):
