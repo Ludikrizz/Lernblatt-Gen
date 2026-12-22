@@ -11,7 +11,7 @@ Alle Kursdaten liegen unter data/<Fach>/ (nicht im Git):
     analyses/      dauerhafte Befunde und Aufgabeninventare.
     build/         reproduzierbare Generator- und Kapitelquellen.
     cache/         maschinell erzeugt. Löschen ist folgenlos.
-  output/          fertige Lernblätter, Quicknotes, Probeklausuren
+  output/          fertige Lernblätter, Probeklausuren
     bilder/        gerenderte Folien-Crops, relativ verlinkt
 
 Die Projektwurzel ist der erste Elternordner mit pyproject.toml und AGENTS.md.

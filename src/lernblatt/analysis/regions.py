@@ -17,7 +17,7 @@ _PAGE = re.compile(r"^<!-- Seite (\d+) -->\r?\n", re.M)
 # Tabellenstriche und Tags wie <u> trennen Wörter auch ohne Leerzeichen.
 _MD_WORT = re.compile(r"</?\w+>|((?:(?!</?\w+>)[^\s|])+)")
 _POSSIBLE_PROMPT = re.compile(
-    r"\b(?:prompt\s*:|quicknotes\b|lern(?:blatt|zettel)\b|bitte\b|"
+    r"\b(?:prompt\s*:|lern(?:blatt|zettel)\b|bitte\b|"
     r"(?:hier|kurz|genauer|nochmal)\s+(?:erkl[äa]e?r|berechn|erg[äa]e?nz))",
     re.I,
 )

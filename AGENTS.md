@@ -97,10 +97,8 @@ Ersetze `<Fach>` durch den Ordnernamen unter `data/`:
 
 ```bash
 uv run python "data/<Fach>/work/build/build_lernblatt.py"
-uv run python "data/<Fach>/work/build/build_quicknotes.py"
 ```
 
-`build_quicknotes.py` ist optional und wird nur ausgeführt, wenn die Datei existiert.
 Ein Build-Skript importiert den HTML-Builder aus dem Paket und schreibt nach `output/`:
 
 ```python
@@ -197,7 +195,6 @@ Server nach der Prüfung.
 - Eigene Grafiken oder SVGs nicht erstellen. Nutzerbilder und externe Grafiken mit
   einer nachvollziehbaren Quellenangabe kennzeichnen.
 - Das Lernblatt bietet nur den A4-Druckdialog, keine Endlos-PDF-Seite.
-- Quicknotes bleiben ein separates, knappes HTML und ersetzen kein normales Lernblatt.
 
 ## Zusammenarbeit
 

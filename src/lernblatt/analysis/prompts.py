@@ -55,7 +55,7 @@ _MUSTER = {
         r"\b(?:unterschied\w*|vergleich\w*|abgrenz\w*|gegen(?:ü|ue)berstell\w*|"
         r"compar\w*|differences?|vs|versus)\b"
     ),
-    "glossary": r"\b(?:glossar\w*|quicknotes?|(?:stichpunkt|begriffs)liste\w*)\b",
+    "glossary": r"\b(?:glossar\w*|(?:stichpunkt|begriffs)liste\w*)\b",
     "missing_slides": (
         r"\b(?:missing\s+(?:slides?|(?:course\s+)?material)|"
         r"fehlend\w*\s+(?:Folie[n]?|Skript\w*|(?:Kurs)?Material)|"

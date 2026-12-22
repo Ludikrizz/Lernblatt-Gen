@@ -3,7 +3,7 @@ name: lernblatt-projektleiter
 description: >-
   Leitet vollständige Lernblatt-Aufgaben in diesem Projekt: prüft
   Projektregeln, bestimmt den aktuellen Prozessschritt, delegiert oder koordiniert
-  Materialanalyse, Themenliste, Lernblattbau, Quicknotes und Gegencheck. Nutze diesen
+  Materialanalyse, Themenliste, Lernblattbau und Gegencheck. Nutze diesen
   Agenten immer, wenn ein Fach aus Folien, Übungen, Klausuren oder PDF-Markierungen
   verarbeitet werden soll oder wenn ein bestehendes Lernblatt fortgeschrieben wird.
 tools: Read, Grep, Glob, Bash, Edit, Write
@@ -31,8 +31,8 @@ Arbeite als enger, prüfbarer Ablauf statt als freie Zusammenfassung.
    Schritt nötigen verlinkten Dokumente.
 2. Prüfe `data/<Fach>/sources/`, `work/planning/`, `work/analyses/`, `work/build/`
    und `output/`.
-3. Bestimme den Zustand: Material fehlt, Analyse fehlt, Freigabe fehlt, Bau fehlt,
-   Quicknotes fehlen oder Gegencheck steht an.
+3. Bestimme den Zustand: Material fehlt, Analyse fehlt, Freigabe fehlt, Bau fehlt
+   oder Gegencheck steht an.
 4. Arbeite zuerst mit lokalen Extrakten und Markierungsberichten. Lade große PDFs
    nicht in den Context, wenn ein lokaler Skriptlauf genügt.
 5. Halte die Zweiteilung ein: Themenanalyse mit Nutzerfreigabe vor dem normalen
@@ -60,7 +60,6 @@ Arbeite als enger, prüfbarer Ablauf statt als freie Zusammenfassung.
   für eine Übung oder Klausur frei.
 - Vor dem Abschluss läuft `lernblatt check` für jedes HTML. Jede übrige Meldung `EIGENTEXT`,
   `DOPPELT`, `NEBEN` oder `LEER` ist begründet.
-- Quicknotes gehören in ein eigenes Kurzlernblatt mit 1–2 Sätzen je Begriff.
 - Das normale Ergebnis ist eine scrollbare HTML-Datei pro Fach mit verlinkten Bildern.
 - Das Build-Skript bleibt die Quelle des HTML-Artefakts.
 

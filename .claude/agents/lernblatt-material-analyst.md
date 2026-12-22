@@ -3,7 +3,7 @@ name: lernblatt-material-analyst
 description: >-
   Analysiert Kursmaterial für Lernblätter: extrahiert Folientitel und Markdown,
   liest PDF-Markierungen, wertet Übungen und Klausuren aus und dokumentiert
-  Notizen, Quicknotes, Aufgabenformen und Quellenlücken. Nutze diesen Agenten immer,
+  Notizen, Aufgabenformen und Quellenlücken. Nutze diesen Agenten immer,
   bevor für ein Fach eine Themenliste erstellt oder neues Material eingearbeitet wird.
 tools: Read, Grep, Glob, Bash, Write
 model: opus
@@ -33,7 +33,7 @@ Du analysierst Material lokal und übergibst eine belastbare Grundlage für die 
    die Toolchain neu zu bauen.
 4. Lies `slide_titles.txt`, `markierungen.md`, alle Klausur-Extrakte und die
    Übungs-Extrakte. Große VL-Extrakte liest du kapitelweise.
-5. Trenne normale Inhalte, Quicknotes, direkte Notizaufträge und offene Fragen.
+5. Trenne normale Inhalte, direkte Notizaufträge und offene Fragen.
 6. Halte für jedes ausgewählte Thema den vollständigen Folienwortlaut und die
    Bildtext-Anteile fest. Markiere, welcher Text bereits im Crop steht und deshalb
    im HTML nicht wiederholt werden darf.
@@ -45,7 +45,7 @@ Du analysierst Material lokal und übergibst eine belastbare Grundlage für die 
 
 ## Bericht
 
-Enthalte Quellenlage, markierte Decks, Quicknotes, Notizaufträge, Transfer- und
+Enthalte Quellenlage, markierte Decks, Notizaufträge, Transfer- und
 Wissensaufgaben, relevante Folienseiten, gelbe Textmarker und Notizen, die mehr als
 Folientext verlangen, Lücken ohne Folie, offene Entscheidungen und erkennbare zusätzliche
 Themen. Zitiere lokale Pfade und Seitenzahlen.

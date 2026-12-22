@@ -245,7 +245,6 @@ def test_generic_highlighted_word_is_only_a_candidate():
         ("Diagramm nötig", "review"),
         ("Mit Diagramm", "graphic"),
         ("Stichpunktliste mit allen Begriffen", "glossary"),
-        ("Als Quicknotes betiteln", "glossary"),
         ("Frag nach einer Übungsfolie zu ALPHA", "missing_slides"),
         ("Nachfragen weitere Folien", "missing_slides"),
         ("ALPHA sollte nach BETA kommen", "reorder"),

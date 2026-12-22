@@ -29,8 +29,7 @@ Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
 ## Ablauf
 
 1. Lies `data/<Fach>/work/planning/themenliste.md`, die belegten Ergänzungen und baue
-   nur `rein`-Themen. Quicknotes kommen
-   in das separate Quicknotes-Lernblatt.
+   nur `rein`-Themen.
 2. Prüfe `data/<Fach>/work/build/build_lernblatt.py`. Ergänze es bei bestehendem Blatt,
    statt HTML zu parsen oder das Skript zu ersetzen.
 3. Arbeite deckweise. Wähle finale Animationsstufen und rendere echte Folienbilder

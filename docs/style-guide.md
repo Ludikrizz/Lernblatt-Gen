@@ -59,8 +59,6 @@ entsteht `standard`.
   ist `ausfuehrlich` bei diesem Thema gleich `standard`.
 - **Passt der Pflichtinhalt nicht in die gewünschte Länge,** nenn dem Nutzer die
   Überschreitung und frag, was wegfallen darf. Kürze nicht still.
-- **Quicknotes sind keine Länge.** Sie enthalten nur ausdrücklich verlangte Begriffe,
-  `kurz` enthält jedes freigegebene Thema.
 
 ## 3. Überschriften
 - **Foliensatz-Trenner:** der Name des Foliensatzes, sonst nichts. Kein Dozent,

@@ -2,7 +2,7 @@
 name: lernblatt-reviewer
 description: >-
   Prüft Lernblatt-Prozess und Artefakte gegen CLAUDE.md, docs, Themenliste und
-  PDF-Markierungen. Kontrolliert Inhaltsabdeckung, Quellenbindung, Quicknotes-Trennung,
+  PDF-Markierungen. Kontrolliert Inhaltsabdeckung, Quellenbindung,
   Crop-Bildpfade, HTML-Drucklayout und offene Nutzeraufträge. Nutze diesen Agenten
   nach jedem Lernblattbau oder wenn der Nutzer einen Gegencheck verlangt.
 tools: Read, Grep, Glob, Bash
@@ -38,15 +38,14 @@ Themenliste, das Build-Skript, Markierungsberichte und die erzeugten Artefakte.
 5. Prüfe die Abdeckungsliste: Jedes Übungs- und Klausurthema hat eine Folie im Lernblatt oder
    steht unter `Offene Punkte`. Prüfe `*sollte mit rein*`-Einträge auf einen dokumentierten
    Grund.
-6. Prüfe Quicknotes separat: nur 1–2 Sätze je Begriff und keine normale Kapitelmasse.
-7. Prüfe Bilddateien, relative HTML-Pfade, finale Bauzustände und Markierungs-Crops.
+6. Prüfe Bilddateien, relative HTML-Pfade, finale Bauzustände und Markierungs-Crops.
    Prüfe jeden Topic-Block auf vollständigen, wörtlichen Folientext, fette Labels, hervorgehobene Schlüsselwörter, aber keine ganz
    fetten Sätze, und fette Tabellenbegriffe. Prüfe, dass geschriebene Formeln MathML über `formel()` statt
    Plaintext nutzen und Bildtext nicht doppelt
    als HTML erscheint.
    In der Länge `kurz` dürfen ganze Stichpunkte fehlen, aber keine Definitionen und Themen.
    Umformulierter Text ist auch dort ein Fund.
-8. Führe gezielte Selbsttests und einen reproduzierbaren Build aus, ohne Inhalte
+7. Führe gezielte Selbsttests und einen reproduzierbaren Build aus, ohne Inhalte
    eigenmächtig zu reparieren.
 
 ## Ausgabe

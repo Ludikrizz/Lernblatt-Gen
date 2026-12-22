@@ -59,8 +59,7 @@ Es gibt `kurz`, `standard` und `ausfuehrlich`. Verlangt der Nutzer nichts andere
 neue Länge braucht deshalb keine neue Themenanalyse und keine neue Freigabe.
 
 Pflichtinhalt und Grenzen je Länge stehen in `docs/style-guide.md`, Abschnitt 2, der
-Aufruf in `docs/html-style-guide.md`. Will der Nutzer nur einzelne Begriffe zum
-Wiederholen, ist das `quicknotes-lernblatt`, nicht `kurz`.
+Aufruf in `docs/html-style-guide.md`.
 
 Verlangt der Nutzer eine weitere Länge zu einem fertigen Blatt, ergänze im Build-Skript
 `fuer()`-Blöcke und lass den vorhandenen Text stehen.

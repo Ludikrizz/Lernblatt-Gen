@@ -32,7 +32,7 @@ und folge den dort verankerten Regeln. Lies zusätzlich `docs/markierungen.md` u
    eine Nutzerentscheidung und wird fortgeschrieben, nicht still überschrieben.
 2. Extrahiere Material und Markierungen lokal.
 3. Verdichte Folientitel zu echten Themen. Entferne Organisations- und Wiederholungstitel,
-   außer eine Markierung verlangt deren Quicknotes.
+   außer sie sind markiert.
 4. Werte Klausur und Übungen als Pflichtquellen aus. Erfasse jede Aufgabe und
    jedes Wissensthema einzeln, auch wenn es nicht als Folientitel vorkommt. Eine
    Probeklausur ist eine Stichprobe für die Aufgabenform, aber kein Grund, Themen
@@ -44,9 +44,7 @@ und folge den dort verankerten Regeln. Lies zusätzlich `docs/markierungen.md` u
 7. Nimm markierte Themen verbindlich auf. Such zu jeder Übungs- und Klausuraufgabe die Folien
    mit dem nötigen Stoff, auch unmarkierte, und nenn die Aufgabe dazu. Gibt es keine Folie,
    kommt das Thema unter `Offene Punkte` mit einer Frage an den Nutzer.
-8. Trenne Quicknotes in einem eigenen Abschnitt. Vermische sie nicht mit der
-   normalen Auswahl.
-9. Schreibe `data/<Fach>/work/planning/themenliste.md` und nenne Budget, Quellenlage und offene
+8. Schreibe `data/<Fach>/work/planning/themenliste.md` und nenne Budget, Quellenlage und offene
    Nutzerentscheidungen.
 
 ## Abschlusskriterium

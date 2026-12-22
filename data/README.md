@@ -13,7 +13,7 @@ data/<Fach>/
   work/                    Arbeitsdaten der Pipeline
     planning/              manuell gepflegt und freigegeben
       terms.txt            Suchbegriffe für den Themengraphen
-      themenliste.md       freigegebene Themen und Quicknotes-Zuordnung
+      themenliste.md       freigegebene Themen
     analyses/              dauerhafte Auswertungen
       material.md          Quellenlage und Materialprüfung, optional
       themen.md            verdichtete Themenstruktur, optional
@@ -22,7 +22,6 @@ data/<Fach>/
       erweiterungen_quellen.md
     build/                 reproduzierbare Generatorquellen
       build_lernblatt.py
-      build_quicknotes.py  optional
       chapters/            Kapitelquellen des Lernblatts
     cache/                 vollständig wegwerfbar
       text/                PDF-Extrakte (lernblatt extract)
@@ -44,7 +43,7 @@ data/<Fach>/
 4. Speichere ausführbare Generatorquellen unter `work/build/`.
 5. Speichere nur reproduzierbare Zwischenstände unter `work/cache/`.
 
-Fertige Lernblätter, Quicknotes und Probeklausuren liegen unter `output/`, nie
+Fertige Lernblätter und Probeklausuren liegen unter `output/`, nie
 unter `work/`. Neue Produkte nutzen dasselbe Muster, zum Beispiel
 `work/build/build_quiz.py` und `work/build/build_probeklausur.py`.
 
