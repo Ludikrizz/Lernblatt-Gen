@@ -8,6 +8,9 @@ data/*
 # Lokale Recherche und Evaluierungen
 /research/
 
+# Persönliche Aufgabenliste
+/todo.md
+
 # --- Eval-Arbeitsordner (skill-creator), generiert --------------------------
 .claude/skills/*-workspace/
 
