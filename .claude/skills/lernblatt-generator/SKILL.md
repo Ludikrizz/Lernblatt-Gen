@@ -111,6 +111,12 @@ dieselbe Seite plus die neuen Kapitel.
 6. Sag dem Nutzer, was dazugekommen ist: welche Kapitel, wie viele Screenshots,
    wie lang die Seite jetzt ist.
 
+#### Notizen einarbeiten
+
+Gibt dir der Nutzer eine Datei `Notizen_<Fach>_….json`, folge `docs/rueckmeldungen.md`:
+`lernblatt feedback` ausführen, Bericht lesen, jede Änderung mit Folienbeleg vorschlagen,
+Freigabe abwarten, Build-Quelle ändern, Status setzen, neu bauen.
+
 ### 1b. Ist das Deck markiert? Dann führt die Markierung, nicht der Screenshot
 
 Prüf `data/<Fach>/work/cache/markierungen.md` (erzeugt in Stufe 1 von `lernblatt annots`). Hat das

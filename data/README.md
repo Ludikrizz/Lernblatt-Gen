@@ -14,6 +14,7 @@ data/<Fach>/
     planning/              manuell gepflegt und freigegeben
       terms.txt            Suchbegriffe für den Themengraphen
       themenliste.md       freigegebene Themen und Quicknotes-Zuordnung
+      rueckmeldungen.json  Notizen aus dem Lernblatt mit Status (lernblatt feedback)
     analyses/              dauerhafte Auswertungen
       material.md          Quellenlage und Materialprüfung, optional
       themen.md            verdichtete Themenstruktur, optional
@@ -24,12 +25,14 @@ data/<Fach>/
       build_lernblatt.py
       build_quicknotes.py  optional
       chapters/            Kapitelquellen des Lernblatts
+      archiv/              Stand der Quellen vor eingearbeiteten Notizen
     cache/                 vollständig wegwerfbar
       text/                PDF-Extrakte (lernblatt extract)
       regions/             privater Seitenindex je PDF (lernblatt extract)
       crops/               private Nachweise je Folien-Crop (lernblatt crop)
       slide_titles.txt     Folientitel (lernblatt extract)
       markierungen.md      PDF-Markierungen (lernblatt annots)
+      rueckmeldungen.md    offene Notizen mit Fundstelle (lernblatt feedback)
       graph.md             Themengraph und Budget (lernblatt graph)
       review/              temporäre Render- und Sichtprüfungen
   output/                  fertige Lernmaterialien
