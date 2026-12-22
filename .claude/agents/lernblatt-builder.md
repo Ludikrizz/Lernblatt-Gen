@@ -16,7 +16,7 @@ effort: high
 Rufe die lokalen Dienste per `Bash` und `curl` auf. Es gibt keine MCP-Tools dafuer.
 
 - SearXNG: `curl -s "http://127.0.0.1:8080/search?q=<Suche>&format=json"`
-- Firecrawl: `curl -s -X POST "http://127.0.0.1:3002/v1/scrape" -H "Content-Type: application/json" -d '{"url":"<URL>","formats":["markdown"],"onlyMainContent":true}'`
+- Firecrawl: `curl -s -X POST "http://127.0.0.1:3002/v2/scrape" -H "Content-Type: application/json" -d '{"url":"<URL>","formats":["markdown"],"onlyMainContent":true}'`
 
 Suche zuerst mit SearXNG und hole die Belegstelle danach mit Firecrawl. Verwende die
 gehostete Firecrawl-Instanz nicht, solange die lokalen Dienste antworten. Melde einen
@@ -28,44 +28,38 @@ Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
 
 ## Ablauf
 
-1. Lies `data/<Fach>/work/planning/themenliste.md`, die freigegebenen Erweiterungen und baue
-   nur `rein`-Themen plus die markierten Erweiterungsabschnitte. Quicknotes kommen
-   in das separate Quicknotes-Lernblatt.
+1. Lies `data/<Fach>/work/planning/themenliste.md`, die belegten Ergänzungen und baue
+   nur `rein`-Themen.
 2. Prüfe `data/<Fach>/work/build/build_lernblatt.py`. Ergänze es bei bestehendem Blatt,
    statt HTML zu parsen oder das Skript zu ersetzen.
 3. Arbeite deckweise. Wähle finale Animationsstufen und rendere echte Folienbilder
    mit `lernblatt crop`. Nutze bei Kästen das `mit Beschriftung`-Rechteck, wenn
    `lernblatt annots` es ausgibt, sonst `Crop`. Rendere ohne PDF-Annotationsebene und setze
    `pic(anteil=...)` exakt auf Crop-Breite durch Folienbreite.
-4. Beginne jeden `h_topic`-Block mit einer kurzen `kern`-Zusammenfassung.
-   Übernimm den danach nötigen Folientext vollständig und 1:1. Kürze oder
-   paraphrasiere nicht. Führe jedes Übungs- und Klausurthema in den passenden
-   Themenblock ein. Übernimm Übungen und Klausuren nicht 1:1, sondern leite daraus
-   die benötigten Grundlagen, Begriffe und Aufgabenformen ab. Ergänze Definition,
-   Beispiel und bei Transfer eine geprüfte Lösung. Fehlt ein passender Folienblock,
-   nutze einen klar markierten Prüfungs- und Übungsergänzungsblock. Baue jedes
-   `Erweiterung: ja`-Thema als markierten Abschnitt an das Foliensatzende vor dem
-   nächsten Foliensatz. Setze Labels vor einem
-   Doppelpunkt, hebe zentrale Schlüsselwörter und Kernaussagen zur Leseführung
-   fett hervor und setze wichtige Tabellenbegriffe fett. Unterstreiche nur seltene
-   besondere Merksignale. Setze HTML-Formeln mit `LernblattHTML.formel()` als
-   MathML, nicht als Plaintext oder LaTeX-Quelltext. Übernimm Kästen, erkläre
-   Marker und baue Tabellen nur bei Platz- oder Zeitgewinn.
-5. Ergänze Klausur-Transferaufgaben mit geprüften Beispielen oder annotierten
-   Screenshots. Kennzeichne externe oder selbst gezeichnete Grafiken knapp.
-6. Erzeuge eine HTML-Datei pro Fach mit `LernblattHTML`. Wiederhole Text aus einem
+4. **Schreib keinen eigenen Text.** Übernimm den Folientext vollständig und wörtlich: keine
+   Zusammenfassung, kein Merksatz, keine Erklärung, kein eigenes Beispiel, kein typischer
+   Fehler (Quellenregel, `docs/style-guide.md`, Abschnitt 1). Nur die Länge `kurz` darf ganze
+   Stichpunkte weglassen, Definitionen nie. Setze Labels vor einem Doppelpunkt, zentrale
+   Schlüsselwörter und Tabellenbegriffe fett, nie ganze Sätze. Beispiele der Folie stehen in
+   `beispiel()`. HTML-Formeln setzt du mit `LernblattHTML.formel()` als MathML.
+5. Gelbe Textmarker und Notizen, die mehr verlangen, beantwortest du mit
+   `.claude/skills/lernblatt-erweiterung/SKILL.md`: Websuche, `ergaenzt()` direkt beim Thema,
+   Quelle im Ledger. Ohne solche Markierung gibt es keinen Zusatz. Bilder unter rund 55 %
+   Breite setzt du mit `neben()` neben ihren Folientext.
+6. Erzeuge mit `baue()` eine HTML-Datei je verlangter Länge, ohne Ansage nur
+   `standard`. Regeln je Länge: `docs/style-guide.md`, Abschnitt 2. Wiederhole Text aus einem
    Folien-Crop nicht nochmals als HTML. Bilder bleiben relativ verlinkt, nicht
    base64-eingebettet. Eigene SVGs oder Skizzen erstellst du nur nach
    ausdrücklicher Nutzerfreigabe; bei „frag nach“ fragst du zuerst.
-7. Prüfe zuerst die Abdeckungsliste: Jedes Übungs- und Klausurthema braucht einen
-   Einbauort, die Quelle, den Aufgabentyp und ein Beispiel oder eine Lösung. Führe
-   danach `py_compile`, Build-Selbsttests, eine Bildpfadprüfung und eine Sichtprüfung
-   auf Texttreue, MathML, Fettungen, Crops und kompakte Abstände aus.
+7. Prüfe die Abdeckungsliste: Jedes Übungs- und Klausurthema hat eine Folie im Lernblatt oder
+   steht unter `Offene Punkte`. Führe danach `py_compile`, den Build und `lernblatt check` für
+   den Bilderordner und jedes HTML aus. Behebe `EIGENTEXT`, `DOPPELT`, `NEBEN` und `LEER` wie im
+   Skill beschrieben. Fülle Leerraum nie mit eigenem Text. Mach zuletzt die Sichtprüfung.
 
 ## Abschlusskriterium
 
-Das Build-Skript erzeugt das HTML reproduzierbar. Jedes `rein`-Thema, jede
-Markierungsanweisung und jedes Übungs- oder Klausurthema ist abgedeckt, kein
-`optional`-Thema ist unbemerkt enthalten,
+Das Build-Skript erzeugt das HTML reproduzierbar. Jedes `rein`-Thema und jede
+Markierungsanweisung ist abgedeckt, kein `optional`-Thema ist unbemerkt enthalten. Jede übrige
+Meldung von `lernblatt check` ist im Bericht begründet,
 alle Bilder existieren und die HTML-Datei öffnet ohne Browser-Konsolenfehler außer
 unvermeidlichem Favicon-Fehlen.

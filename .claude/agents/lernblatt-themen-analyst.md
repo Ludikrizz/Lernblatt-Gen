@@ -16,7 +16,7 @@ effort: high
 Rufe die lokalen Dienste per `Bash` und `curl` auf. Es gibt keine MCP-Tools dafuer.
 
 - SearXNG: `curl -s "http://127.0.0.1:8080/search?q=<Suche>&format=json"`
-- Firecrawl: `curl -s -X POST "http://127.0.0.1:3002/v1/scrape" -H "Content-Type: application/json" -d '{"url":"<URL>","formats":["markdown"],"onlyMainContent":true}'`
+- Firecrawl: `curl -s -X POST "http://127.0.0.1:3002/v2/scrape" -H "Content-Type: application/json" -d '{"url":"<URL>","formats":["markdown"],"onlyMainContent":true}'`
 
 Suche zuerst mit SearXNG und hole die Belegstelle danach mit Firecrawl. Verwende die
 gehostete Firecrawl-Instanz nicht, solange die lokalen Dienste antworten. Melde einen
@@ -32,29 +32,26 @@ und folge den dort verankerten Regeln. Lies zusätzlich `docs/markierungen.md` u
    eine Nutzerentscheidung und wird fortgeschrieben, nicht still überschrieben.
 2. Extrahiere Material und Markierungen lokal.
 3. Verdichte Folientitel zu echten Themen. Entferne Organisations- und Wiederholungstitel,
-   außer eine Markierung verlangt deren Quicknotes.
+   außer sie sind markiert. Ist kein Deck markiert, gib die Frage nach der Auswahlregel
+   zurück (`docs/markierungen.md`, Regel 5), bevor du die Tabelle schreibst.
 4. Werte Klausur und Übungen als Pflichtquellen aus. Erfasse jede Aufgabe und
    jedes Wissensthema einzeln, auch wenn es nicht als Folientitel vorkommt. Eine
    Probeklausur ist eine Stichprobe für die Aufgabenform, aber kein Grund, Themen
    aus Übungen oder Klausuren wegzulassen.
 5. Baue oder aktualisiere `terms.txt`, ergänze Suchwörter und führe `graph.py` aus.
-6. Weise jedem Thema Rolle, Aufgabentyp, Rang, Seiten und Empfehlung zu. Ergänze
-   einen Einbauort: passender Foliensatz oder Prüfungs- und Übungsergänzungsblock.
-   Markiere besonders wichtige Themen mit `Erweiterung: ja` und notiere die
-   benötigten Grundlagen sowie mögliche Web- oder Grafikquellen.
-7. Nimm markierte Themen und alle Übungs- und Klausurthemen verbindlich auf.
-   Unmarkierte Folienseiten bleiben draußen, aber das zugehörige Prüfungs- oder
-   Übungsthema kommt als Text oder annotierte Aufgabe ins Lernblatt.
-8. Trenne Quicknotes in einem eigenen Abschnitt. Vermische sie nicht mit der
-   normalen Auswahl.
-9. Schreibe `data/<Fach>/work/planning/themenliste.md` und nenne Budget, Quellenlage und offene
+6. Weise jedem Thema Rolle, Aufgabentyp, Rang, Seiten und Empfehlung zu. Trag jeden gelben
+   Textmarker und jede Notiz, die mehr als Folientext verlangt, als Ergänzung mit Wortlaut ein.
+   Klausurnähe allein ist kein Grund für eine Ergänzung.
+7. Nimm markierte Themen verbindlich auf. Such zu jeder Übungs- und Klausuraufgabe die Folien
+   mit dem nötigen Stoff, auch unmarkierte, und nenn die Aufgabe dazu. Gibt es keine Folie,
+   kommt das Thema unter `Offene Punkte` mit einer Frage an den Nutzer.
+8. Schreibe `data/<Fach>/work/planning/themenliste.md` und nenne Budget, Quellenlage und offene
    Nutzerentscheidungen.
 
 ## Abschlusskriterium
 
 Jeder Foliensatz hat eine begründete Abdeckung oder eine dokumentierte Ausnahme.
 Jede belegte Transfer- und Wissensaufgabe aus Klausur oder Übung ist durch ein
-`rein`-Thema und einen Einbauort abgedeckt. Jedes `Erweiterung: ja`-Thema hat einen
-markierten Endabschnitt im Foliensatz. Keine Markierung, Notiz, Aufgabe oder
-Begriffsliste fehlt. Die Datei ist zur Nutzerfreigabe bereit und enthält keine
-unmarkierte Folienseite als stillschweigende Ergänzung.
+`rein`-Thema mit Folie abgedeckt oder steht unter `Offene Punkte`. Keine Markierung, Notiz, Aufgabe oder
+Begriffsliste fehlt. Die Datei ist zur Nutzerfreigabe bereit und nennt bei
+jeder unmarkierten Folienseite die Aufgabe, die sie braucht.

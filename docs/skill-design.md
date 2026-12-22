@@ -6,7 +6,7 @@ getrennte Skills. Vorlesungsquiz und Probeklausurgenerator laufen unabhängig da
 ## Warum getrennte Skills
 Themenanalyse, Lernblatterweiterung und Lernblatt-Erstellung sind getrennte
 Schritte mit einer Freigabe dazwischen. Die Trennung hält jeden Skill fokussiert
-und token-sparsam. Sie erlaubt, Themenliste und Erweiterungen unabhängig zu prüfen.
+und token-sparsam. Sie erlaubt, Themenliste und Ergänzungen unabhängig zu prüfen.
 
 ---
 
@@ -20,42 +20,35 @@ Ablauf:
 2. Animations-Bau-Stufen zusammenfassen (aufeinanderfolgende gleiche Titel = 1
    Thema, finale Stufe merken) — macht das Skript automatisch.
 3. Abgleich mit Übungen + Klausuren: jedes Aufgaben- und Wissensthema einzeln
-   erfassen, einer Vorlesung oder einem neuen Ergänzungsblock zuordnen und mit
-   Quelle sowie Aufgabentyp dokumentieren.
-4. Relevanz-Rang: `Übung/Klausur` > `nur Folien`. Prüfungs- und Übungsthemen sind
-   trotzdem Pflichtinhalt, nicht nur ein Rangsignal.
-5. Ausgabe: **Tabelle** (Thema | Vorlesung oder Ergänzungsblock | in Übung? |
+   erfassen und den Folien zuordnen, die man zum Lösen braucht.
+4. Relevanz-Rang: `Übung/Klausur` > `nur Folien`. Gibt es keine passende Folie, kommt das
+   Thema unter `Offene Punkte`.
+5. Ausgabe: **Tabelle** (Thema | Folien | in Übung? |
    in Klausur? | Rang | Aufgabentyp | Einbauort | Empfehlung), z.B. als
    Markdown/CSV. Der Nutzer checkt, streicht, ergänzt.
-6. Abdeckungsprüfung: Vor der Übergabe an Stufe 2 muss jedes Übungs- und
-   Klausurthema einen Einbauort besitzen. Fehlende Zuordnungen sind ein Fehler,
-   keine optionale Warteliste.
+6. Abdeckungsprüfung: Vor der Übergabe an Stufe 2 hat jedes Übungs- und Klausurthema eine
+   Folie oder einen Eintrag unter `Offene Punkte`.
 
 Wichtig: Themen kommen aus den **Folien + Übungen/Klausuren**, NICHT aus den alten
 Lernblättern. Die freigegebene Liste ist der Input für Skill 2.
 
 ## Skill 2 — `lernblatt-erweiterung` (Stufe 2)
-Zweck: besonders wichtige Prüfungs- und Übungsthemen aus den benötigten Grundlagen
-ableiten und als markierte Erweiterungen vorbereiten. Übungen und Klausuren werden
-nicht 1:1 übernommen. Der Skill schreibt eigene Erklärungen, Definitionen,
-Beispiele und geprüfte Transferlösungen. Die Erweiterung steht am Ende des
-zugehörigen Foliensatzes vor dem nächsten Foliensatz. Web-Recherche und externe,
-belegte Grafiken sind erlaubt.
+Zweck: Textmarker und Notizen beantworten, die mehr verlangen als den Folientext. Der Skill
+sucht zuerst auf den Folien des Kurses, dann im Web, und trägt jede Quelle in den Ledger ein.
+Ohne Textmarker oder Notiz schreibt er nichts. Der Text steht in `ergaenzt()` direkt bei dem
+Thema, zu dem die Markierung gehört.
 
 ## Skill 3 — `lernblatt-generator` (Stufe 3)
-Zweck: aus der **freigegebenen Themenliste und den freigegebenen Erweiterungen** die
+Zweck: aus der **freigegebenen Themenliste und den belegten Ergänzungen** die
 Lernblätter erzeugen.
 
 Ablauf:
 1. Folien der freigegebenen Themen mit `lernblatt crop` rendern (finale Bau-Stufe)
    — Crop auf die echte Inhalts-Box, Titelband und Seitenzahl fallen weg.
-2. Pro Thema: zuerst eine kurze Zusammenfassung, danach vollständiger Folientext
-   im Stil ([style-guide.md](style-guide.md)) + 1–2 Screenshots. Text aus einem
-   verwendeten Crop nicht nochmals schreiben. Füge die markierten Erweiterungen am
-   Ende des passenden Foliensatzes ein. Labels, zentrale Schlüsselwörter und
-   Kernaussagen zur Leseführung fett setzen, seltene Merksignale unterstreichen,
-   wichtige Tabellenbegriffe fett setzen und Formeln als MathML setzen, wenn sie
-   als HTML erscheinen.
+2. Pro Thema: vollständiger Folientext im Wortlaut ([style-guide.md](style-guide.md)) + 1–2
+   Screenshots. Text aus einem verwendeten Crop nicht nochmals schreiben. Verlangte Zusätze
+   in `ergaenzt()` setzen. Schmale Bilder mit `neben()` neben den Text setzen. Labels,
+   Schlüsselwörter und Tabellenbegriffe fett setzen, Formeln als MathML.
 3. Kapitelweise in **eine `.html` pro Fach** bauen (`lernblatt.sheet.html`),
    durchgehend scrollbar. Token-sicher: nur eine Vorlesung je Schritt im Context.
 
@@ -85,27 +78,45 @@ lokale Firecrawl-Instanz. Sie bleiben auf Themen aus Folien und Übungen begrenz
 ## Gemeinsame Festlegungen der Lernblattpipeline
 - **Balance:** screenshot-lastig.
 - **Format:** `.html` (eine scrollbare Datei pro Fach, Bilder relativ verlinkt aus
-  `bilder/` daneben, druckbar auf A4); 3-Farben-Überschriften, fette Kernaussagen,
-  Bullets/farbige Sub-Bullets. Layout: `docs/html-style-guide.md`.
-- **Granularität:** eine `.html` pro Fach.
-- **Länge:** ~1/8 der bereinigten Folien. Prüfungs- und Übungsthemen werden
-  zusätzlich vollständig abgedeckt; das Budget darf dafür überschritten werden.
-- **Texttreue:** ausgewählter Folientext bleibt vollständig und 1:1. Erweiterungen
-  sind nur Definitionen, Erklärungen und konkrete Beispiele.
-- **Lernanker:** jeder Topic beginnt mit `kern`; Begriffe vor `:`, zentrale
-  Schlüsselwörter und Kernaussagen erscheinen zur Leseführung fett. Seltene,
-  besonders merkbare Anker dürfen unterstrichen werden. Wichtige Tabellenbegriffe
-  erscheinen fett; Formeln erscheinen als MathML.
+  `bilder/` daneben, druckbar auf A4); farbige Kästen für Definition,
+  Beispiel und Ergänzung, `kurz` in zwei Spalten. Layout: `docs/html-style-guide.md`.
+- **Granularität:** eine `.html` pro Fach und Länge (`kurz`, `standard`, `ausfuehrlich`),
+  alle aus einer Themenliste und einem Build-Skript.
+- **Länge:** ~1/8 der bereinigten Folien. Für Folien, die eine Übung oder Klausur braucht,
+  darf das Budget überschritten werden.
+- **Quellenregel:** Die Folien sind die einzige Textquelle. Mehr gibt es nur für einen gelben
+  Textmarker oder eine Notiz, per Websuche und in `ergaenzt()`. Verbindlich ist
+  [style-guide.md](style-guide.md), Abschnitt 1. `lernblatt check` prüft sie.
+- **Leseführung:** Begriffe vor `:`, zentrale Schlüsselwörter und Tabellenbegriffe erscheinen
+  fett, nie ganze Sätze. Formeln erscheinen als MathML.
+- **Fläche:** volle A4-Breite und wenig Leerraum. `lernblatt check` meldet leere Stellen.
 - **Lesbarkeit:** kompakte Zeilen- und Absatzabstände, korrekte Umlaute und
   fachübliche Anglizismen.
-- **Prüfungsbezug:** Jedes Thema aus Übungen und Klausuren muss im Lernblatt
-  erscheinen, aber nicht als wörtliche Übungsübernahme. Leite die nötigen
-  Voraussetzungen ab und erkläre sie in eigener Prosa. Besonders wichtige Themen
-  erhalten einen markierten Erweiterungsabschnitt am Ende des Foliensatzes. Eine
-  unmarkierte Folienseite eines markierten Decks wird dadurch nicht als Screenshot
-  zurückgeholt.
+- **Prüfungsbezug:** Übungen und Klausuren entscheiden, welche Folien ins Lernblatt kommen.
+  Sie liefern keinen Text, keine Lösungswege und keine eigenen Beispiele.
 - **Rolle der Beispiel-Lernblätter:** reine Stil-Referenz, inhaltlich NICHT
   maßgeblich (können Fehler enthalten). Ground Truth = Vorlesungsfolien.
+
+## Auslöser, Ergebnis und Freigabe
+
+| Skill | Auslöser | Ergebnis | Freigabe durch den Nutzer |
+|---|---|---|---|
+| `themen-analyse` | neues Fach oder neues Material | `work/planning/themenliste.md` | Themenliste, offene Aufträge, bei einem Kurs ohne Markierungen die Auswahlregel |
+| `lernblatt-erweiterung` | gelber Textmarker oder Notiz, die mehr verlangt | `ergaenzt()`-Texte und Quellenledger | mit der Themenliste |
+| `lernblatt-generator` | freigegebene Liste und Auftrag zum Bau | HTML und Bilder unter `output/` | Themen, die nicht in die gewünschte Länge passen |
+
+## Annahmen, die aus Testkursen stammen
+
+Die Regeln gelten für jeden Kurs. Diese Werte sind aber an wenigen Kursen gemessen. Passt
+ein neuer Kurs nicht, ändere den Wert, nicht die Regel:
+
+- **Umfang:** 2,5 Themen je Blattseite und 1/8 der Folien.
+- **Sprache:** Die Notizerkennung kennt Stichwörter auf Deutsch und Englisch.
+- **Folienaufbau:** Titel im oberen Drittel, Fußzeile in den untersten 5 %, Folgezeilen
+  eines Satzes eingerückt.
+- **Markierfarben:** Gelb und Rot, wenn Markierungen ins Bild eingebrannt sind.
+- **Download:** `moodle-kurs-material` kennt nur das Moodle der Goethe-Uni. Dateien von
+  Hand abzulegen geht immer.
 
 ## Kalibrierungen
 - Screenshots auf relevanten Ausschnitt **zuschneiden**, nicht ganze Folienseite.

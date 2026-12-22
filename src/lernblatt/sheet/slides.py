@@ -36,6 +36,54 @@ def _lines(page):
     return out
 
 
+def _zeilenrect(zeile):
+    """Rechteck einer Textzeile nach Schriftgröße statt nach Schriftmetrik.
+
+    Formelschriften wie Cambria Math melden Zeilen, die rund fünfmal so hoch sind wie
+    die Schrift. Solche Rechtecke überlappen Grafiken und Zeilen, die sie nie berühren.
+    """
+    if tuple(round(v) for v in zeile["dir"]) != (1, 0):
+        return pymupdf.Rect(zeile["bbox"])
+    r = pymupdf.Rect()
+    for s in zeile["spans"]:
+        if s["text"].strip():
+            y, h = s["origin"][1], s["size"]
+            r |= pymupdf.Rect(
+                s["bbox"][0],
+                y - h * min(s["ascender"], 0.95),
+                s["bbox"][2],
+                y - h * max(s["descender"], -0.25),
+            )
+    return r
+
+
+def textbloecke(textpage):
+    """Je Textblock die Zeilen als [(Rechteck, Text)], ohne leere Zeilen."""
+    out = []
+    for b in textpage.extractDICT()["blocks"]:
+        zeilen = [
+            (_zeilenrect(z), " ".join("".join(s["text"] for s in z["spans"]).split()))
+            for z in b.get("lines", [])
+        ]
+        if zeilen := [z for z in zeilen if z[1]]:
+            out.append(zeilen)
+    return out
+
+
+def huelle(rects):
+    """Kleinstes Rechteck um alle Rechtecke."""
+    r = pymupdf.Rect()
+    for x in rects:
+        r |= x
+    return r
+
+
+def anteil_drin(bb, r):
+    """Flächenanteil von bb, der in r liegt."""
+    flaeche = bb.get_area()
+    return (bb & r).get_area() / flaeche if flaeche and bb.intersects(r) else 0.0
+
+
 def title_band(page):
     """(Zeilen des Titelbands, Titeltext). Leer, wenn die Seite keinen Text hat."""
     ls = _lines(page)

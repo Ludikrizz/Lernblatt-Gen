@@ -29,12 +29,10 @@ Stufe 2. Details der Entscheidung: `docs/skill-design.md`.
 
 ## Kern-Prinzip
 Bei markierten Decks bleibt unmarkierter Folieninhalt als Folienseite draußen.
-Übungs- und Klausurthemen sind jedoch eine dauerhafte Nutzerfreigabe zur Ergänzung.
-Jedes solche Thema muss in die freigegebene Themenliste und später in das Lernblatt.
-Ordne es einem passenden Foliensatz und Thema zu oder weise ihm einen klar
-beschrifteten Prüfungs- und Übungsergänzungsblock zu. Markiere besonders wichtige
-Themen mit `Erweiterung: ja` und notiere die dafür benötigten Grundlagen,
-Begriffe, Beispiele und möglichen Web- oder Grafikquellen. Themen kommen aus **Folien +
+Übungen und Klausuren entscheiden jedoch mit, welche Folien ins Lernblatt kommen: Such zu
+jedem solchen Thema die Folien, die man zum Lösen braucht, auch unmarkierte, und trag sie ein.
+Das Lernblatt enthält nur Folientext (`docs/style-guide.md`, Abschnitt 1). Gibt es keine
+passende Folie, kommt das Thema unter `Offene Punkte`. Themen kommen aus **Folien +
 Übungen + Klausuren**, NICHT aus alten Lernblättern (die sind Stil-Referenz, können
 inhaltlich falsch sein). Ground Truth des Folieninhalts = Vorlesungsfolien.
 Prüfungsnähe entscheidet den Rang, aber nicht mehr, ob ein belegtes Übungs- oder
@@ -58,7 +56,7 @@ Klausurthema aufgenommen wird.
 
 **Zwei Aufgabenarten**, die eine Klausur mischt:
 - **Transfer** — rechnen, schreiben, modellieren, anwenden. Quelle: Klausur- und
-  Übungsaufgaben. Braucht in Stufe 2 ein annotiertes Rechenbeispiel.
+  Übungsaufgaben. Braucht im Lernblatt das Verfahren und das Beispiel der Folie.
 - **Wissensabfrage** — Definition nennen, Prinzip erklären, Multiple Choice,
   Auflistung („nenne die 5 X"), Begriffe in eine leere Grafik eintragen. Braucht
   in Stufe 2 die vollständige Liste bzw. die beschriftete Folien-Grafik.
@@ -147,6 +145,8 @@ nach `data/<Fach>/work/cache/` — alles dort ist wegwerfbar und in Sekunden neu
 - `text/VL_*.md`, `text/KL_*.md`, `text/UE_*.md` — **Markdown** je Vorlesung,
   Überschriften/Listen/Tabellen erhalten, Seiten getrennt durch
   `<!-- Seite N -->`.
+- `regions/*.json` — privater Seitenindex je PDF (Aufbau: `docs/markierungen.md`).
+  Nicht ganz lesen, nur die gemeldeten Seiten. Nichts daraus kommt ins Lernblatt.
 - `slide_titles.txt` — je Vorlesung eine Zeile pro **Thema**, nicht pro Seite:
   ```
   ### 03_Lineare_Regression (39 Seiten, 36 Themen)
@@ -162,6 +162,8 @@ Der Titel ist die **größte Schrift oben** auf der Folie, nicht die erste Textz
 - `OCR=N` — PyMuPDF4LLM und Tesseract oder RapidOCR haben N Seiten ergänzt.
 - `OCR-Fallback ...` — ein OCR-Motor fiel aus. Der zweite Motor übernimmt.
 - `mixed` — Deck mischt Text- und Bildseiten. Bei Folien normal, kein Fehler.
+- `regions/... prüfen (Seiten [...])` — Text, Rolle oder Auftrag ist dort nicht
+  eindeutig. Sieh dir diese Seiten im PDF an, bevor du ihren Text als Fachinhalt nutzt.
 
 Selbsttest: `uv run lernblatt extract --selftest`
 
@@ -180,10 +182,15 @@ Themenliste folgt.
 |---|---|
 | **Kasten** | Der Inhalt wird ein Thema. Trag das Rechteck in die Folien-Spalte, das `lernblatt annots` empfiehlt: **`mit Beschriftung`**, falls angegeben, sonst `Crop`. Dazu `Grafik: N` — daran entscheidet Stufe 2, ob abgeschrieben oder gerendert wird (`docs/bild-zuschnitt.md`). |
 | **Textmarker** | Eigenes Thema mit Aufgabentyp `Wissen`. Der Nutzer will den Begriff erklärt bekommen, nicht den Satz drumherum. |
-| **Notiz** | Anweisung. Zerleg sie in ihre Einzelaufträge und mach daraus je ein Thema oder eine Zeile in der Empfehlungs-Begründung. |
+| **Notiz** | Anweisung, nie Fachinhalt. Mach aus jedem Einzelauftrag ein Thema oder eine Zeile in der Empfehlungs-Begründung, mit Wortlaut und Ziel. |
 | **nichts markiert** (im markierten Deck) | Kein Thema. Der Nutzer hat die Seite bewusst ausgelassen. |
 
-Drei Dinge, die dabei leicht untergehen:
+**Aufträge mit Status `review` gehören vor die Freigabe.** Liste sie über der Tabelle
+unter `Offene Aufträge`: Wortlaut, Seite, Grund und mögliche Ziele. Frag den Nutzer
+nach dem Ziel. `linked` heißt nur, dass das Ziel eindeutig ist. Auch diese Zuordnung
+gibt der Nutzer erst mit der Themenliste frei.
+
+Was dabei leicht untergeht:
 
 - **Eine Notiz kann ein Thema verlangen, das die Folien nicht hergeben.** In einem
   Testkurs fordert die Notiz auf S. 4 `Regression`, das Wort kommt in Deck 02 kein
@@ -191,11 +198,14 @@ Drei Dinge, die dabei leicht untergehen:
   den Nutzer, ob es aus einem späteren Deck nachkommt. Weder erfinden noch
   weglassen.
 - **Markierte Themen sind budgetfest** (Schritt 8) und kommen nie auf `optional`.
-- Übungs- und Klausurthemen werden immer als `rein` vorgeschlagen und erhalten einen
-  Einbauort. Sie werden nicht als unmarkierte Folienrückholung behandelt.
+- Folien, die eine Übung oder Klausur braucht, werden immer als `rein` vorgeschlagen, auch
+  wenn sie unmarkiert sind. Schreib dazu, welche Aufgabe sie braucht.
 - **Ein Deck ohne Markierungen ist nicht unwichtig** — der Nutzer ist dort nur noch
   nicht durch. Es fällt zurück auf Klausur, Übung und Graph. Schreib in die
   Quellenlage, **welche** Decks markiert sind, damit der Unterschied sichtbar ist.
+- **Ist kein einziges Deck markiert, frag zuerst nach der Auswahlregel** (Prüfung zuerst,
+  ganzer Kurs oder erst markieren) und trag sie als `Auswahlregel:` in die Quellenlage ein.
+  Die 3 Wege stehen in `docs/markierungen.md`, Regel 5.
 
 ### 3. Klausur-Material ganz lesen (Signal 1)
 Lies **alle** `data/<Fach>/work/cache/text/KL_*.md` (meist klein). Die
@@ -335,7 +345,7 @@ in Schritt 8 gebraucht werden:
 ### 7. Rolle und Aufgabentyp je Thema festlegen (Signal 4)
 Jetzt kombinieren. Trag je Thema ein:
 - **Rolle:** `Kern` (direkt abgefragt) / `Voraussetzung` (zum Lösen einer Klausur-
-  oder Übungsaufgabe nötig, hoher Grad) / `Erweiterung` (schafft Verständnis, nicht
+  oder Übungsaufgabe nötig, hoher Grad) / `Hintergrund` (schafft Verständnis, nicht
   direkt abgefragt) / `Ausreißer` (kaum gekoppelt).
 - **Aufgabentyp:** `Transfer` / `Wissen` / `beide` / `–`.
 
@@ -387,9 +397,9 @@ Breite und sagt nichts:
 - **Rang:** `Sehr hoch` (Klausur-Aufgabentyp oder Voraussetzung dafür) > `Hoch`
   (in Klausur/Übung genannt, in der Begriffsliste des Dozenten, oder hoher Grad) >
   `Mittel` (nur Folien, aber Wissensabfrage-Kandidat) > `Niedrig`.
-- **Erweiterung:** `ja`, wenn das Thema besonders wichtig ist, mehrere Aufgaben
-  trägt oder zentrale Voraussetzungen bündelt; sonst `nein`. `ja` verlangt den
-  markierten Erweiterungsabschnitt am Ende des zugehörigen Foliensatzes.
+- **Ergänzung:** nur bei einem gelben Textmarker oder einer Notiz, die mehr verlangt. Trag
+  den Wortlaut des Auftrags ein. `lernblatt-erweiterung` beantwortet ihn per Websuche. Wichtig
+  für die Klausur zu sein ist kein Grund für eine Ergänzung.
 - Nenne über der Tabelle die **Quellenlage**: wie viele Klausuren, welchen Jahrgangs,
   ob Probeklausur oder echte Altklausur, ob Übungen vorliegen. Eine Gewichtung aus
   einer einzigen Klausur als Tendenz kennzeichnen, nicht als Prozentzahl behaupten.
@@ -397,8 +407,8 @@ Breite und sagt nichts:
   Klausurthemen sind standardmäßig immer `rein`; der Nutzer kann sie nur durch eine
   ausdrückliche Streichung entfernen.
 - Über die Tabelle kommt die **Aufgaben-Liste aus Schritt 3 und 4**, getrennt nach
-  Transfer und Wissensabfrage. Das ist der wichtigste Teil der Ausgabe — Stufe 2
-  baut daraus die annotierten Beispiele und die vollständigen Aufzählungen.
+  Transfer und Wissensabfrage. Das ist der wichtigste Teil der Ausgabe: Sie zeigt,
+  welche Folien das Lernblatt vollständig braucht. Schreib je Aufgabe die Folien dazu.
 
 #### Das Budget ist eine Ansage über die Länge, kein Urteil über ein Thema
 
@@ -413,13 +423,12 @@ verpasstes Klausurthema ist teurer als zwei Seiten mehr zu lesen.
 Klausurbezug hat:**
 - Rang `Niedrig`.
 - Rang `Mittel`, bei dem Schritt 7 **kein** Wissensabfrage-Potenzial gefunden hat.
-- `Erweiterung` oder `Ausreißer` ohne Wissensabfrage-Potenzial.
+- `Hintergrund` oder `Ausreißer` ohne Wissensabfrage-Potenzial.
 
 **Nie auf `optional`, egal wie die Zahl steht:**
 - Rang `Sehr hoch` und `Hoch` — ohne Ausnahme.
 - Themen mit Aufgabentyp `Transfer`, die eine belegte Klausur- oder Übungsaufgabe
-  tragen. Ohne sie fehlt das gerechnete Beispiel, und das improvisiert man in der
-  Klausur nicht.
+  tragen. Ohne sie fehlt das Verfahren, und das improvisiert man in der Klausur nicht.
 - Begriffe aus der Begriffsliste des Dozenten (Schritt 3).
 - Alles, was der Nutzer selbst im PDF markiert hat (Schritt 2b).
 - Übungs- und Klausurthemen dürfen nicht auf `optional` oder in die Warteliste.
@@ -454,12 +463,11 @@ Prüf zum Schluss zwei Dinge:
   Testkurs-Lernblatt passiert: Deck 11 (AI Security) fehlt vollständig und kostet 10 Klausurpunkte.
   Ausnahmen sind Orga- und Gastvortrags-Decks — die schreib dazu.
 - **Ist jede Transfer- und Wissensabfrage aus Schritt 3 und 4 durch ein Thema mit
-  `rein` und einem Einbauort abgedeckt?** Sonst ist die Liste fehlerhaft.
-- **Steht jedes Übungs- und Klausurthema im Build-Plan?** Eine Lücke stoppt die
-  Übergabe an `lernblatt-generator`.
+  `rein` und einer Folie abgedeckt?** Gibt es keine Folie, steht das Thema unter `Offene
+  Punkte`, mit der Frage an den Nutzer, ob er eine Ergänzung will.
 
-Schreib die Rechnung über die Tabelle: „Budget 75 · 82 Folienthemen plus 17
-Prüfungs- und Übungsergänzungen · 7 reine Folienthemen optional." Das Budget darf
+Schreib die Rechnung über die Tabelle: „Budget 75 · 82 Folienthemen, davon 17
+für Übung oder Klausur · 7 optional · 3 offene Punkte." Das Budget darf
 für die vollständige Prüfungsabdeckung überschritten werden.
 
 Bitte den Nutzer explizit um Freigabe: streichen, ergänzen, Rang ändern, `optional`
@@ -488,7 +496,8 @@ hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
 - **`work/planning/themenliste.md` ist keine Wegwerf-Datei.** Existiert sie schon, arbeite im
   Fortschreib-Modus (Schritt 1). Ein Rang, den der Nutzer gesetzt hat, überlebt
   jeden neuen Lauf, solange kein neuer Beleg dagegen spricht.
-- Markierungen liest nur `lernblatt annots`. `pdf-inspector` sieht sie nicht — sie stehen
-  in der Annotations-Ebene des PDFs, nicht im Text.
+- Der Textpass von `pdf-inspector` gibt echte Markierungen nicht aus, `lernblatt annots`
+  liest sie. Auf OCR-Seiten und bei eingebrannten Markierungen kann Notiztext aber im
+  Extrakt stehen. Er ist eine Anweisung, keine Fachaussage.
 - Selbsttests: `uv run lernblatt selftest` (alle) oder einzeln
   `uv run lernblatt extract|graph|annots --selftest`.

@@ -43,6 +43,20 @@ Bildstufe, die Achsenbeschriftung neben der Kurve, die Legende neben dem Diagram
 Ein Absatz **über oder unter** der Grafik überlappt nicht, bleibt draußen und wird
 abgeschrieben. Der Folientitel fällt aus demselben Grund heraus.
 
+Dazu kommen 4 Regeln, damit kein Crop Text durchtrennt:
+
+- **Kurze Labels direkt über oder unter der Grafik** kommen mit, zum Beispiel
+  Spaltenköpfe. Ein Label mit Doppelpunkt darunter leitet den nächsten Absatz ein und
+  bleibt draußen.
+- **Berührt der Ausschnitt einen Satz im Kasten,** kommt der ganze Satz mit, samt
+  eingerückter Folgezeilen.
+- **Text, der überwiegend außerhalb des Kastens liegt,** und die Fußzeile bleiben draußen.
+  Nur wenn sonst ein Bild angeschnitten würde, kommt die Zeile ganz mit.
+- **Ein Bild, das der Kasten nur knapp anschneidet** (mindestens 90 % drin), bleibt ganz.
+
+Klammern, Bruch- und Betragsstriche von Formeln zählen nicht als Grafik. Eine Folie aus
+Text und Formeln meldet deshalb `Grafik: 0`: Text abschreiben, Formeln mit `formel()` setzen.
+
 **Beleg aus einem Testkurs (k-means-Folie):**
 
 | Element | y-Bereich | Überlappt die Bildspalte? |
@@ -71,9 +85,8 @@ Aufgabe zum Bild, nicht Beiwerk.
 
 Weil der Kasten oft mehr umschließt, als ins Bild soll: den Folientitel (steht
 schon als Überschrift darüber), einen einleitenden Absatz (gehört als Text ins
-Blatt), den Rahmenstrich selbst. `mit Beschriftung` nimmt genau die Beschriftung
-mit und hält 3 pt Abstand zum Rahmen — sonst läuft der rote Markierungsstrich ins
-Bild, wie in der ersten Fassung von `VL02-14.png` und `VL02-13.png` geschehen.
+Blatt). `mit Beschriftung` nimmt genau die Beschriftung mit. Der rote Rahmen selbst
+kommt nie ins Bild, weil `lernblatt crop` ohne die Markierungen rendert.
 
 ## Sechs Zuschnitte, die nicht gehen
 
@@ -82,8 +95,7 @@ Alle sechs sind echte Fälle aus dem Bilderordner eines Testkurses.
 ### 1. Nur der Rahmen der Markierung
 `VL05-05_encoder-decoder.png`, 485 × 24 px: ein roter Strich auf Weiß. Der Crop lag
 auf der Kante der Bounding Box statt auf ihrem Inhalt.
-→ `lernblatt check` meldet das als `LEER`. `lernblatt annots` hält seit dem Fund 3 pt
-Abstand zur Kastenkante, damit der Rahmenstrich gar nicht erst mitkommt.
+→ `lernblatt check` meldet das als `LEER`.
 
 ### 2. Grafik ohne ihre Beschriftung
 `VL02-14.png` in der ersten Fassung: 251 × 780 px, nur die vier k-means-Bildstufen.
@@ -114,8 +126,7 @@ durchsuchbar und braucht mehr Platz. Siehe `markierungen.md`, Regel 1.
 ## Wie du es richtig machst
 
 1. **Nimm `mit Beschriftung`, wenn `lernblatt annots` es ausgibt** — das ist die
-   Grafik plus den Text auf ihrer Höhe, 3 pt innerhalb des Rahmens. Fehlt die
-   Angabe, steht die Grafik für sich: dann `Crop`.
+   Grafik plus den Text, der zu ihr gehört. Fehlt die Angabe, steht die Grafik für sich: dann `Crop`.
 2. **Rande auf Blockgrenzen aus.** `page.get_text("blocks")` liefert die
    Textblöcke einer Folie mit ihren Rechtecken. Ein Crop soll Blöcke ganz
    enthalten oder ganz auslassen.
@@ -132,7 +143,8 @@ durchsuchbar und braucht mehr Platz. Siehe `markierungen.md`, Regel 1.
    WARN Textblock nur zu 22% drin: 'zur Überführung eines k-dimensionalen Vekt…'
    ```
    Das ist keine Heuristik, sondern Geometrie. Kommt eine solche Zeile, ist der
-   Ausschnitt falsch — zieh das Rechteck bis um den Block herum und rendere neu.
+   Ausschnitt meist falsch: zieh das Rechteck bis um den Block herum und rendere neu.
+   Ausnahme: Der Nutzer hat bewusst nur einen Teil des Bildes oder Absatzes umrahmt.
 4. **Am Ende den Ordner prüfen:**
    ```bash
    uv run lernblatt check "<Ausgabeordner>/bilder"
@@ -140,6 +152,24 @@ durchsuchbar und braucht mehr Platz. Siehe `markierungen.md`, Regel 1.
    Findet `LEER`, `WINZIG` und `SCHLITZ` in einer Sekunde, ohne dass ein Modell
    die Bilder ansehen muss. Auf den 84 Bildern eines Testkurs-Blatts meldet es 9 — und
    das sind genau die Fehlerarten oben.
+5. **Nach dem Build das HTML prüfen:**
+   ```bash
+   uv run lernblatt check "<Ausgabeordner>/Lernblatt_<Fach>.html"
+   ```
+   `DOPPELT` heißt: Ein Satzteil ab 5 Wörtern oder ein ganzes Label steht im Bild und
+   noch einmal als Text im selben Thema. Der Befehl ändert nichts. Streich den Text nur,
+   wenn er im Bild gut lesbar ist und nichts Neues erklärt. Bildunterschriften,
+   Überschriften und Tabellenzellen mit demselben Begriff meldet er nicht.
+
+   Rasterbilder, eigene und nachbearbeitete Bilder liest Tesseract. Solche Treffer
+   tragen den Zusatz „per OCR gelesen“. OCR übersieht kleine Labels, zum Beispiel weiße
+   Schrift auf Farbe. Ohne Treffer ist ein solches Bild also nicht sicher frei von
+   Wiederholungen.
+
+   `UNGEPRÜFT` nennt Bilder ohne lesbaren Text und den Grund. Sieh sie dir selbst an.
+
+   Den Nachweis schreibt `lernblatt crop` nach `work/cache/crops/`. Er ist privat und
+   kommt nie ins Lernblatt.
 
 ## Grenzwerte und warum sie so stehen
 

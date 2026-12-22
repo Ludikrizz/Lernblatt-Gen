@@ -3,16 +3,18 @@ name: lernblatt-generator
 description: >-
   Erzeugt aus einer freigegebenen Themenliste die Lernblätter eines Studienfachs als
   .html (eine scrollbare Datei pro Fach mit verlinkten Bildern daneben, druckbar auf
-  A4), screenshot-lastig im Stil der eigenen Beispiel-Lernblätter. Rendert echte
-  Folien-Screenshots, croppt Folien-Chrome (Titel/Logo/Seitenzahl), annotiert
-  Klausur-Rechenbeispiele und baut die Seite mit dem wiederverwendbaren HTML-Helfer.
+  A4). Übernimmt den Folientext wörtlich und schreibt keinen eigenen Text. Rendert echte
+  Folien-Screenshots, croppt Folien-Chrome (Titel/Logo/Seitenzahl) und baut die Seite
+  mit dem wiederverwendbaren HTML-Helfer.
   Wertet die eigenen Markierungen im PDF aus: ein Kasten
   bestimmt, was reinkommt, ein Textmarker verlangt eine Begriffserklärung, eine
   handschriftliche Notiz ist eine Anweisung. Schreibt ein bestehendes Lernblatt fort,
   wenn während des Semesters neue Foliensätze dazukommen, statt es neu zu bauen.
+  Baut drei Längen aus derselben Themenliste: kurz, standard und ausführlich.
   Nutze diesen Skill immer,
   wenn der Nutzer aus Folien/Themen ein Lernblatt, eine Zusammenfassung, ein
-  Klausur-Lernblatt oder Übungsmaterial generieren will, oder wenn er ein
+  Klausur-Lernblatt oder Übungsmaterial generieren will, ein kurzes oder
+  ausführliches Lernblatt verlangt, oder wenn er ein
   vorhandenes Lernblatt um neue Vorlesungen erweitern, aktualisieren oder ergänzen
   will — auch wenn nur ein Fachname
   oder eine freigegebene Themenliste genannt wird. Dies ist Stufe 3 nach
@@ -22,44 +24,60 @@ description: >-
 # Lernblatt-Generator (Stufe 3)
 
 Zweck: aus der **freigegebenen** Themenliste (`data/<Fach>/work/planning/themenliste.md`,
-Output von `themen-analyse`) und den markierten Erweiterungen aus
+Output von `themen-analyse`) und den belegten Ergänzungen aus
 `lernblatt-erweiterung` die Lernblätter als **eine `.html` pro Fach** bauen.
-Läuft immer erst, nachdem Themenliste und Erweiterungen freigegeben sind.
+Läuft immer erst, nachdem die Themenliste freigegeben ist.
 
 Layout-Spez: `docs/html-style-guide.md`. Inhaltliche Stil-Spez: `docs/style-guide.md`.
 **Bildausschnitte: `docs/bild-zuschnitt.md` — lies das, bevor du den ersten Crop
 renderst.**
 Ground Truth = Vorlesungsfolien; die alten Lernblätter sind nur Stil-Referenz.
 
+## Quellenregel: nur Folientext
+**Schreib keinen eigenen Text.** Keine Zusammenfassung, kein Merksatz, keine Erklärung, kein
+eigenes Beispiel, keine eigene Rechnung, kein „typischer Fehler“. Das gilt auch, wenn der Satz
+stimmt und hilfreich wäre. Der Nutzer lernt den Wortlaut der Vorlesung.
+
+Mehr als Folientext gibt es nur für einen **gelben Textmarker** oder eine **Notiz**, die es
+verlangt. Den Text liefert `lernblatt-erweiterung` aus einer Websuche, und er steht in
+`ergaenzt()`. Fehlt dir etwas, such es auf den Folien oder nenn die Lücke im Chat. Füll sie
+nicht. Volle Regel: `docs/style-guide.md`, Abschnitt 1.
+
 ## Stil in einem Satz
-Eine zentrierte, durchgehend scrollbare HTML-Seite: BLAUE fette Themen-Überschrift
-+ fett-schwarze Kernaussage/Unter-Labels, Glossar-Bullets und **echte Folien-
-Screenshots** (ohne Folien-Chrome, volle Spaltenbreite), A4-Marker links zur
-Orientierung. ~1/8 der bereinigten Folien. Klausur-Rechenbeispiele als
-**annotierte** Screenshots.
+Eine durchgehend scrollbare HTML-Seite in voller A4-Breite: blaue Themen-Überschrift,
+Folientext im Wortlaut, farbige Kästen (Definition, Beispiel, Ergänzt) und **echte Folien-
+Screenshots** ohne Folien-Chrome, schmale Bilder neben ihrem Text. ~1/8 der bereinigten
+Folien.
 
 **Ausnahme: markierte Decks.** Hat der Nutzer im PDF Kästen gezogen, dreht sich das
 Verhältnis um — dann trägt der Text, und Screenshots kommen nur dort, wo die Aussage
 wirklich im Bild steckt. Warum, steht in Schritt 1b.
 
+## Länge wählen
+Es gibt `kurz`, `standard` und `ausfuehrlich`. Verlangt der Nutzer nichts anderes, bau
+`standard`. Alle Längen nutzen **dieselbe Themenliste und dasselbe Build-Skript**. Eine
+neue Länge braucht deshalb keine neue Themenanalyse und keine neue Freigabe.
+
+Pflichtinhalt und Grenzen je Länge stehen in `docs/style-guide.md`, Abschnitt 2, der
+Aufruf in `docs/html-style-guide.md`.
+
+Verlangt der Nutzer eine weitere Länge zu einem fertigen Blatt, ergänze im Build-Skript
+`fuer()`-Blöcke und lass den vorhandenen Text stehen.
+
 ## Ablauf pro Fach
 
 ### 1. Freigegebene Themenliste laden und Modus wählen
-Lies `data/<Fach>/work/planning/themenliste.md` und die vorbereiteten Erweiterungen aus
+Lies `data/<Fach>/work/planning/themenliste.md` und die belegten Ergänzungen aus
 `lernblatt-erweiterung`. Arbeite **kapitelweise** (eine Vorlesung je Schritt im
 Context) — das hält den Token-Verbrauch niedrig und die Struktur folgt
 der Vorlesung.
 
-Bau nur Themen mit Empfehlung **`rein`**. Zusätzlich müssen alle Übungs- und
-Klausurthemen aus der Aufgabenliste abgedeckt werden. Ordne jedes davon einem
-Foliensatz und einem Lernblatt-Thema zu. Fehlt ein passendes Folienthema, baue einen
-klar beschrifteten Prüfungs- und Übungsergänzungsblock. Der Abschnitt `## Optional`
-und der Abschnitt `wartet auf Nutzerfreigabe` bleiben für reine Folienthemen draußen,
-bis der Nutzer eine Zeile hochstuft. Themen mit `★` (eigene Markierung im PDF,
-Signal 0) kommen immer rein, und zwar mit dem markierten Ausschnitt als Screenshot:
-steht in der Folien-Spalte ein Rechteck (`03 p12 (Kasten 72,200–300,320)`), rendere
-genau das statt der ganzen Folie. Übungs- und Klausurmaterial wird als Text,
-Beispiel oder annotierte Aufgabe ergänzt, nicht durch eine unmarkierte Folie.
+Bau nur Themen mit Empfehlung **`rein`**. Übungs- und Klausurthemen sind dort über ihre Folien
+vertreten. Bau den Text dieser Folien ein, keine Aufgaben und keine Lösungswege. Der Abschnitt
+`## Optional`, die `Offenen Punkte` und der Abschnitt `wartet auf Nutzerfreigabe` bleiben
+draußen, bis der Nutzer eine Zeile hochstuft. Themen mit `★` (eigene Markierung im PDF, Signal
+0) kommen immer rein, und zwar mit dem markierten Ausschnitt: Steht in der Folien-Spalte ein
+Rechteck (`03 p12 (Kasten 72,200–300,320)`), nimm genau das statt der ganzen Folie.
 
 **Prüf, ob `data/<Fach>/work/build/build_lernblatt.py` schon existiert.**
 
@@ -89,11 +107,19 @@ dieselbe Seite plus die neuen Kapitel.
    die Reihenfolge folgt der Vorlesung, ein Deck aus Woche 9 kommt hinter Woche 8,
    nicht ans Ende.
 4. Ist ein Rang gestiegen, kann ein Thema mehr Platz brauchen (aus einem Bullet
-   wird ein Screenshot mit Rechenbeispiel). Ersetz den alten Block, statt einen
+   wird der volle Folientext mit Bild). Ersetz den alten Block, statt einen
    zweiten daneben zu setzen.
-5. Skript laufen lassen. Die `.html` wird komplett neu geschrieben.
+5. Skript laufen lassen. Die `.html` wird komplett neu geschrieben. Meldet der Lauf
+   `Abschnitt entfallen`, obwohl das Thema nur umbenannt ist, setze die genannte `id`
+   beim neuen Titel: `lb.h_topic("Neuer Titel", id="…")`.
 6. Sag dem Nutzer, was dazugekommen ist: welche Kapitel, wie viele Screenshots,
    wie lang die Seite jetzt ist.
+
+#### Korrekturen einarbeiten
+
+Der Nutzer schreibt Wünsche als `<mark>…</mark>` direkt in die fertige `.html`. Solange
+dort ein offenes `<mark>` steht, bricht der Bau ab. Ablauf: `docs/html-style-guide.md`,
+Abschnitt „Eigene Korrekturen mit `<mark>`“.
 
 ### 1b. Ist das Deck markiert? Dann führt die Markierung, nicht der Screenshot
 
@@ -103,13 +129,17 @@ Vertrag. Kurzfassung mit dem, was du beim Bauen tust:
 
 | Markierung | Was du baust |
 |---|---|
-| **Kasten**, `Grafik: 0` | Text abschreiben. `kern`/`para`/`bullet`. **Kein Screenshot.** |
+| **Kasten**, `Grafik: 0` | Text abschreiben. `para`/`bullet`/`glossar`. **Kein Screenshot.** |
 | **Kasten**, kein Text | `pic()` vom `Crop`-Rechteck, nicht von der Folie. |
 | **Kasten**, Text steht für sich | Text abschreiben, Grafik separat als `pic()`. |
 | **Kasten**, Text beschriftet die Grafik | `pic()` vom Rechteck **`mit Beschriftung`**, Text nicht doppeln. |
-| **Textmarker** | `glossar(begriff, "…")` — ein bis zwei Sätze, was es ist. |
-| **Notiz** | Anweisung. In Einzelaufträge zerlegen, jeden einzeln abarbeiten. |
-| **unmarkierte Seite** | Weglassen. Auch wenn sie gut aussieht. |
+| **Textmarker** | `ergaenzt(begriff)` mit der belegten Definition aus der Websuche, ein bis zwei Sätze. Steht sie auf einer anderen Folie, `glossar(begriff, "…")` mit deren Wortlaut. |
+| **Notiz** | Anweisung. Jeden freigegebenen Einzelauftrag an seinem Ziel abarbeiten, Zusätze in `ergaenzt()`. Kein `pic()`, kein Zitat des Wortlauts. |
+| **unmarkierte Seite** | Weglassen, außer die Themenliste gibt sie für eine Übung oder Klausur frei. |
+
+Steht ein Auftrag dort auf `review` und die Themenliste klärt ihn nicht, frag den
+Nutzer, bevor du ihn baust. Der Index unter `work/cache/regions/` hilft dir nur bei
+der Prüfung. Seiten, Dateinamen und Kennungen daraus kommen nicht ins Lernblatt.
 
 **Warum das die Screenshot-Regel schlägt:** ein Folien-Screenshot kostet vier- bis
 fünfmal so viel Platz wie derselbe Inhalt als Text und schleppt Titelband, Logo und
@@ -118,18 +148,14 @@ Nutzer ihn gezogen. Ein Bild ist nur dann die richtige Form, wenn die Aussage **
 Bild** steckt: Diagramm, Baum, Verlauf, strukturierte Tabelle. Eine Aufzählung ist
 als Text besser: schärfer im Druck, durchsuchbar, halb so hoch.
 
-Beim Abschreiben gilt der Wortlaut der Folie vollständig und 1:1. Kürze, paraphrasiere
-oder glätte ihn nicht still. Erweitere nur mit einer Definition, einer Erklärung oder
-einem konkreten Beispiel. Markiere Ergänzungen knapp mit einer eigenen Zeile oder
-einem eigenen Label.
+Beim Abschreiben gilt der Wortlaut der Folie vollständig und 1:1. Kürze, paraphrasiere und
+glätte ihn nicht. Nur `kurz` darf ganze Stichpunkte weglassen, nie eine Definition. Direkt
+nach `h_topic` beginnt der Folientext, ohne eigenen Einleitungssatz.
 
-Direkt nach jedem `h_topic` steht zuerst genau eine kurze `kern`-Zusammenfassung.
-Sie ersetzt keinen Folientext. Begriffe vor einem Doppelpunkt werden fett gesetzt,
-und wichtige Schlüsselwörter sowie Kernaussagen werden im Satz zur Leseführung fett
-markiert. Eine Unterstreichung bleibt seltenen, besonders merkbaren Ankern
-vorbehalten. Markiere nicht ganze Sätze und nicht jedes Fachwort. Auch in Tabellen
-sind wichtige Begriffe fett. Korrekte deutsche Umlaute und Grammatik sind Pflicht;
-fachübliche englische Begriffe bleiben erhalten.
+Fettdruck ist deine einzige Zutat: Begriffe vor einem Doppelpunkt, das Schlüsselwort eines
+Satzes und wichtige Tabellenbegriffe, auch im Wortlaut einer Definition. Nicht ganze Sätze und
+nicht jedes Fachwort. Eine Unterstreichung bleibt seltenen Ankern vorbehalten. Korrekte
+deutsche Umlaute sind Pflicht, englische Fachbegriffe bleiben erhalten.
 
 Verlangt eine Notiz eine Grafik, die es nicht gibt: frage zuerst den Nutzer, wenn die
 Notiz nach einem Beispiel oder einer Grafik fragt. Sagt sie ausdrücklich „finde“,
@@ -158,8 +184,7 @@ und Textmarker nicht als Lerninhalt erscheinen.
 
 **Text, der im verwendeten Grafik-Crop steht, bleibt im Bild und wird nicht zusätzlich
 als HTML abgeschrieben.** Beschriftungen, Legenden, Aufgabenzeilen und Formeln im
-Crop gehören zur Darstellung. Setze davor nur die kurze `kern`-Zusammenfassung.
-Text außerhalb des Crops wird vollständig als HTML übernommen. Nimm im Zweifel den
+Crop gehören zur Darstellung. Text außerhalb des Crops wird vollständig als HTML übernommen. Nimm im Zweifel den
 ganzen markierten Kasten statt einer engen Grafik-Hülle. Nur Folien-Chrome fällt weg.
 
 **Jeder Ausschnitt muss allein verständlich sein.** Frag dich: versteht das jemand,
@@ -186,6 +211,9 @@ HTML.
 Auf volle Spaltenbreite aufgeblasen wirkt eine Randgrafik wichtiger als sie ist und
 frisst eine halbe Seite.
 
+**Ist `anteil` kleiner als rund 0.55, setz das Bild mit `neben()` neben seinen Folientext:**
+`with lb.neben("VL03-8.png", 0.35):`. Sonst bleibt die Fläche daneben leer.
+
 Flags:
 - `--rect x0,y0,x1,y1` — **feste Box statt Auto-Crop.** Genau hierhin gehört das
   `Crop`-Rechteck aus `markierungen.md`. Der Auto-Crop würde die Ansage des Nutzers
@@ -207,11 +235,9 @@ nicht. Abdeckung gemessen: 52 %, 68 % und 62 % der Folien in drei Testkursen.
 Steht Inhalt **neben** dem Titel, lässt der sich nicht rechteckig wegschneiden —
 das Skript meldet `ACHTUNG Titel bleibt im Bild` und behält ihn ganz.
 
-### 3. Rechenbeispiele annotieren (Klausur-Aufgabentypen)
-Für jeden Klausur-Aufgabentyp aus der Themenliste ein Beispiel mit **eingetragener
-Lösung** — wie im Beispiel-Lernblatt. Lösungswerte aus der Klausur-Zusammenfassung
-nehmen und **selbst mathematisch prüfen** (Ground Truth). Dann in den Screenshot
-schreiben:
+### 3. Screenshots annotieren (nur auf Verlangen)
+Nur wenn eine Notiz oder der Nutzer eine eingetragene Lösung oder eine Markierung im Bild
+verlangt. Rechne die Werte mit einem Skript nach. Dann in den Screenshot schreiben:
 ```bash
 uv run lernblatt annotate \
   --img "<Ausgabeordner>/bilder/VLxx-17.png" \
@@ -235,67 +261,81 @@ ohne Suchen zu finden ist.
 ```python
 import sys
 
-from lernblatt.sheet.html import LernblattHTML
+from lernblatt.sheet.html import baue
 
-lb = LernblattHTML("Lernblatt <Fach>", img_dir="<Ausgabeordner>/bilder")
-lb.h_deck("03 Lineare Regression")  # Foliensatz-Trenner
-lb.h_topic("Kleinste Quadrate")  # Folientitel 1:1
-lb.kern("Die Regressionsgerade minimiert die Summe der quadrierten Residuen.")
-lb.formel("<mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow>", "x gleich 1")
-lb.sublabel("Modellannahmen:")
-lb.glossar("Residuum", "Abstand zwischen Messwert und Vorhersage.")
-lb.bullet("offenes Format (CSV statt Excel).", color="red")
-lb.pic("VL03-11.png", anteil=0.62)  # so breit wie auf der Folie
-lb.tabelle(["Verfahren", "Paradigma"], [["Klassifikation", "überwacht"]])
-lb.akzent("Klausur-Aufgabe: ...")
-lb.save("data/<Fach>/output/Lernblatt_<Fach>.html")
+
+def inhalt(lb):
+    lb.h_deck("03 Lineare Regression")  # Foliensatz-Trenner
+    lb.h_topic("Kleinste Quadrate")  # Folientitel 1:1
+    lb.para("Gesucht ist die Gerade mit der kleinsten <b>Summe der quadrierten Residuen</b>.")
+    lb.formel("<mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow>", "x gleich 1")
+    lb.glossar("Residuum", "Abstand zwischen Messwert und Vorhersage.")
+    with lb.fuer("standard", "ausfuehrlich"):  # fehlt in kurz
+        lb.sublabel("Modellannahmen:")
+        lb.bullet("offenes Format (CSV statt Excel).", color="red")
+        with lb.beispiel("Gerade durch drei Punkte"):  # Beispiel der Folie, grüner Kasten
+            lb.pic("VL03-11.png", anteil=0.62)  # so breit wie auf der Folie
+        with lb.neben("VL03-12.png", 0.35):  # schmales Bild rechts, sein Text links
+            lb.bullet("…Folientext zum Bild…")
+    lb.tabelle(["Verfahren", "Paradigma"], [["Klassifikation", "überwacht"]])
+    with lb.ergaenzt("Residuum"):  # 03 p11, gelber Textmarker, Quelle im Ledger
+        lb.para("…belegte Definition…")
+
+
+baue("<Fach>", inhalt, sys.argv[1:])  # z.B. `... build_lernblatt.py kurz standard`
 ```
-Bau das Skript mit **relativen Pfaden ab Projektwurzel** wie oben, sonst bricht der
-Lauf nächste Woche an einem anderen Arbeitsverzeichnis.
+`baue()` kennt die Ausgabe- und Bilderordner des Fachs, feste Pfade sind nicht nötig.
 
-Methoden: `h_deck`, `h_topic`, `kern`, `sublabel`, `para`, `formel(mathml,aria)`,
+Methoden: `h_deck`, `h_topic`, `sublabel`, `para`, `formel(mathml,aria)`,
 `glossar(term,def)`, `bullet(text,color="red")`, `akzent`, `tabelle(kopf,zeilen)`, `img_tag` (Bild in
 einer Tabellenzelle), `raw` (inline-SVG), `pic(fname,anteil=,width=,hinweis=)`,
-`save`. Aufeinanderfolgende `glossar`/`bullet` werden zu einem `<ul>`.
+`with neben(fname,anteil):`, `with beispiel(titel):`, `with ergaenzt(titel):`, `fuer(*längen)`.
+Aufeinanderfolgende `glossar` teilen sich einen blauen Kasten. Jedes Beispiel der Folie kommt
+in `beispiel()`, jeder verlangte Zusatz in `ergaenzt()`. Schreib an jeden `ergaenzt()`-Aufruf
+einen Kommentar mit Deck, Seite und Auslöser.
 
 **Drei Regeln, die das Blatt kurz halten:**
 - **Überschrift = Folientitel 1:1.** Der Nutzer sucht damit die Folie wieder.
 - **Keine Quellenangaben.** Zitat, Auflage, Seitenzahl aus den Folien fallen weg.
   Nur eine Grafik, die nicht von den Folien stammt, bekommt via `hinweis=` einen
   Halbsatz zur Herkunft — einen Halbsatz, keine Erklärung.
-- **Formeln als MathML mit eingesetztem Beispiel.** Nutze für HTML-Formeln
-  `formel()` statt Plaintext oder sichtbarem LaTeX-Quelltext. Direkt darunter steht
-  die Formel mit echten Zahlen aus der Vorlesung. Abstrakte Notation prüft niemand nach.
-- **Gesamtstil:** kleine Zeilen- und Absatzabstände, fett gesetzte Lernanker und
-  Schlüsselwörter als Leseführung, seltene Unterstreichungen sowie korrekte
-  Umlaute. Jedes Klausur- und Übungsthema erscheint im Lernblatt. Ergänze es im
-  passenden Foliensatz mit Definition, Aufgabenform, Beispiel und geprüfter Lösung.
-  Fehlt ein passendes Folienthema, nutze einen klar markierten Prüfungs- und
-  Übungsergänzungsblock. Hole dafür keine unmarkierte Folienseite zurück.
+- **Formeln als MathML.** Nutze für HTML-Formeln `formel()` statt Plaintext oder sichtbarem
+  LaTeX-Quelltext. Ein Zahlenbeispiel steht nur darunter, wenn die Vorlesung eins hat.
 
-**Du darfst eigene Struktur-Elemente bauen** — eine Vergleichstabelle, eine
-Gegenüberstellung, eine Zuordnung —, wenn die Folien eine Struktur tragen, die sie
-selbst nicht zeigen. Drei Verfahren, die über vier Folien verstreut zu Paradigmen
-gehören, gehören in eine Tabelle: dann sieht man die Zuordnung in zwei Sekunden.
-Bedingung: kein neuer Inhalt, es muss Platz oder Zeit sparen, und Ergänztes wird in
-einem Halbsatz markiert. Details in `docs/style-guide.md`.
+**Folientext in eine Tabelle ordnen** ist erlaubt, wenn sie kürzer ist als der Text. Jede Zelle
+hat den Wortlaut der Folie, eine fehlende Zelle bleibt leer. Details in `docs/style-guide.md`.
 
 ### 5. Abdeckungs- und Sichtprüfung
-Vor dem Bildcheck muss jedes Klausur- und Übungsthema einen Einbauort im
-Build-Skript haben. Prüfe dafür die Abdeckungsliste mit Quelle, Thema, Foliensatz
-oder Ergänzungsblock, Aufgabentyp und Beispiel oder Lösung. Erst danach
-`lernblatt check` über den Bilder-Ordner laufen lassen und das HTML im Browser öffnen
-oder als headless-Screenshot prüfen. Prüfen:
-- beginnt jeder Topic-Block mit einer Zusammenfassung?
+1. Prüf die Abdeckungsliste: Jedes Übungs- und Klausurthema hat eine Folie im Build-Skript oder
+   steht unter `Offene Punkte`. Jeder Textmarker und jede Notiz hat einen Einbauort.
+2. Lass beide Prüfungen laufen:
+   ```bash
+   uv run lernblatt check "<Ausgabeordner>/bilder"
+   uv run lernblatt check "<Ausgabeordner>/Lernblatt_<Fach>.html"
+   ```
+3. Arbeite jede Meldung zum HTML ab:
+
+| Meldung | Was du tust |
+|---|---|
+| `EIGENTEXT` | Wortlaut der Folie einsetzen oder streichen. Nie in `ergaenzt()` verschieben, wenn keine Markierung es verlangt. Stehen lassen nur, wenn der Satz auf der Folie in einem Bild oder als Formel steht. |
+| `DOPPELT` | Text streichen, der schon im Bild steht. Bilder mit `UNGEPRÜFT` selbst ansehen. |
+| `NEBEN` | Bild mit `neben()` neben seinen Folientext setzen. Gibt es keinen, bleibt es so. |
+| `LEER` | Folientext vor das Bild ziehen oder das Bild kleiner setzen. Nie mit eigenem Text füllen. |
+
+4. Nenn dem Nutzer die Zahl der übrigen Meldungen und den Grund. Verschweig keine.
+
+Sieh das HTML danach im Browser oder als Headless-Screenshot an:
 - ist der Folientext vollständig, sind Labels und Tabellenbegriffe fett und sind
   die zentralen Schlüsselwörter beim Überfliegen sichtbar hervorgehoben?
-- wiederholt kein HTML-Text den Inhalt eines Bildes?
 - sind Formeln MathML und sind Zeilenabstände kompakt?
-- ist jedes Klausur- und Übungsthema im Lernblatt sichtbar vertreten?
 - sitzen die Crops, ist ein Bild zu groß geraten, schneidet ein Crop Beschriftung ab?
 
-Eine `.html` pro Fach, Reihenfolge folgt der Vorlesung, alles in dasselbe
-`LernblattHTML`-Objekt → ein durchgehender Scroll. Oben rechts öffnet **A4** den
+Mach die Sichtprüfung und `lernblatt check` für jede gebaute Länge.
+
+Neben jeder `.html` liegt `schriften.css`. Verschicke beide zusammen mit `bilder/`.
+
+Eine `.html` pro Fach und Länge, Reihenfolge folgt der Vorlesung, alles in dieselbe
+Funktion `inhalt(lb)` → ein durchgehender Scroll. Oben rechts öffnet **A4** den
 Druckdialog. Dort ist „Als PDF speichern" das Ziel. Eine zusammenhängende Endlosseite
 wird nicht angeboten.
 

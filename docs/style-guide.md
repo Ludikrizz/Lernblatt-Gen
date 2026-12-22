@@ -5,11 +5,28 @@ Beispiel-Lernblätter (42 S., 30 S. und 35 S.). Der
 Generator lädt diese Datei statt der Beispiel-PDFs. Layout: `html-style-guide.md`.
 Markierte Folien: `markierungen.md`. Bildausschnitte: `bild-zuschnitt.md`.
 
-## 1. Grundprinzip
-Lernblatt = strukturierte, lesbare Aufbereitung der Vorlesungsfolien, Ground Truth
-sind die Folien. Folientext bleibt inhaltlich und sprachlich vollständig erhalten,
-aber steht als klar gegliederter Text, Liste, Tabelle oder Folien-Crop statt als
-ungeordneter Fließtext.
+## 1. Quellenregel
+**Die Vorlesungsfolien sind die einzige Textquelle.** Diese Regel gilt für jede Länge, jeden
+Skill und jeden Agenten. Sie geht jeder anderen Regel vor.
+
+1. **Folientext wörtlich übernehmen.** Erlaubt sind auswählen, gliedern, fett setzen und in
+   eine Tabelle ordnen. Verboten sind eigene Zusammenfassungen, Merksätze, Erklärungen,
+   Beispiele, Rechnungen und „typische Fehler“, auch wenn sie fachlich stimmen.
+2. **Mehr als Folientext gibt es nur auf Verlangen des Nutzers.** Es gibt 2 Auslöser: ein
+   gelber Textmarker auf einem Begriff oder eine Notiz (auch ein `<mark>` im HTML), die eine
+   Erklärung, ein Beispiel oder eine Grafik verlangt.
+3. **Dieser Zusatz kommt aus einer Websuche**, nie aus dem Gedächtnis des Modells. Er steht
+   in `ergaenzt()`. Die Quelle kommt nach `work/analyses/erweiterungen_quellen.md`. Steht die
+   Antwort auf einer anderen Folie des Kurses, geht diese Folie vor.
+4. **Übungen und Klausuren wählen Folien aus, sie liefern keinen Text.** Fehlt zu einer
+   Aufgabe die Folie, steht das in der Themenliste unter `Offene Punkte`. Der Nutzer
+   entscheidet, ob dazu etwas ergänzt wird.
+5. **Fehler auf der Folie nicht still korrigieren.** Der Wortlaut bleibt. Die belegte
+   Korrektur steht kurz in `ergaenzt()` und im Chat.
+
+`lernblatt check` meldet jeden Satz außerhalb von `ergaenzt()`, der nicht auf den Folien
+steht, als `EIGENTEXT`. Ersetz ihn durch den Wortlaut der Folie oder streich ihn. Übrig
+bleiben dürfen nur Sätze, die auf der Folie in einem Bild oder als Formel stehen.
 
 **Zwei Betriebsarten, je nachdem ob der Nutzer das Deck markiert hat:**
 
@@ -24,6 +41,25 @@ Bei markierten Decks gilt `markierungen.md`, nicht Abschnitt 5 hier.
 Gemessen: 1/8, 1/14 und 1/16 der bereinigten Folien in drei Testkursen. Richtwert 1/8.
 Spätere Kapitel dürfen textdichter sein als frühe.
 
+### Drei Längen
+Alle Längen folgen derselben freigegebenen Themenliste. Ohne Ansage des Nutzers
+entsteht `standard`.
+
+| | `kurz` | `standard` | `ausfuehrlich` |
+|---|---|---|---|
+| Themen und Definitionen | alle, im vollen Wortlaut | alle | alle |
+| Übriger ausgewählter Folientext | höchstens 3 Stichpunkte je Thema | vollständig | vollständig |
+| Bilder | nur wenn das Thema ohne Bild unverständlich ist | nach den Bildregeln | wie `standard` |
+| Verlangte Zusätze (`ergaenzt`) | nur die Definition | Definition oder Antwort auf die Notiz | dazu das Beispiel oder die Grafik aus der Quelle |
+
+- **Kürzen heißt weglassen, nie umformulieren.** `kurz` lässt ganze Stichpunkte weg. Was
+  stehen bleibt, hat den Wortlaut der Folie. Definitionen kürzt keine Länge.
+- **Fehlt in `kurz` ein Bild,** muss seine Aussage im Folientext stehen. Sonst bleibt das Bild.
+- **Nicht auffüllen.** Geben die Folien nicht mehr her und verlangt keine Markierung mehr,
+  ist `ausfuehrlich` bei diesem Thema gleich `standard`.
+- **Passt der Pflichtinhalt nicht in die gewünschte Länge,** nenn dem Nutzer die
+  Überschreitung und frag, was wegfallen darf. Kürze nicht still.
+
 ## 3. Überschriften
 - **Foliensatz-Trenner:** der Name des Foliensatzes, sonst nichts. Kein Dozent,
   keine Quelle, kein „Ground Truth"-Zusatz.
@@ -31,16 +67,12 @@ Spätere Kapitel dürfen textdichter sein als frühe.
   nicht zusammenfassen. Der Nutzer sucht damit die Folie wieder, und eine eigene
   Überschrift zerstört genau das. Erfinde nur dort einen Titel, wo die Folie keinen
   hat.
-- Direkt darunter steht als erster Inhalt eine **fett-schwarze Kernaussage**:
-  eine kurze Zusammenfassung des Folienthemas. Sie ersetzt keinen Folientext.
-- **Rot** ist der Akzent — Klausur-Hinweis, Ergebniszeile, Merksatz. Sparsam.
-- Jeder `h_topic`-Block beginnt mit genau dieser Zusammenfassung, bevor weitere
-  Textbausteine, Tabellen oder Bilder folgen.
+- Direkt darunter beginnt der Folientext. Es gibt keinen eigenen Einleitungs- oder Merksatz.
+- **Rot** ist der Akzent für Hinweise, die der Dozent auf der Folie selbst hervorhebt.
 
 ## 4. Text-Bausteine
-- **Begriff/Definition:** Bullet mit **fettem Begriff**, die Erklärung umgebrochen
-  in die Zeile darunter, noch eine Stufe eingerückt. Das Arbeitspferd des Blatts.
-  Der Punkt bleibt am Begriff — so bildet die linke Kante eine Spalte aus Begriffen,
+- **Begriff/Definition:** blauer Kasten mit **fettem Begriff**, die Definition der Folie direkt
+  dahinter. Das Arbeitspferd des Blatts. So bildet die linke Kante eine Spalte aus Begriffen,
   die man senkrecht abscannen kann, statt sie aus Fließtext herauszusuchen.
 - **Listen rücken als Ganzes ein**, Punkt und Text rechts vom Label darüber. Auf
   gleicher Höhe verschwimmt die Gliederung: man sieht nicht mehr, welche Punkte zu
@@ -48,18 +80,19 @@ Spätere Kapitel dürfen textdichter sein als frühe.
 - **Bullets:** Hauptpunkte. Aufzählungen aus den Folien bleiben Aufzählungen.
 - **Labels:** Der Begriff vor einem Doppelpunkt wird fett gesetzt, etwa
   **Aufgabe:**, **Performanz-Maß:** oder **Training:**.
-- **Schlüsselwörter:** Wichtige Begriffe und Kernaussagen werden im Satz mit
+- **Schlüsselwörter:** Wichtige Begriffe werden im Satz mit
   **Fettdruck** oder, sparsam bei besonderer Merkwürdigkeit, mit <u>Unterstreichung</u>
   ausgezeichnet. Die Hervorhebung dient der Leseführung: Beim Überfliegen muss das
   zentrale Keyword eines Absatzes oder Stichpunkts sofort sichtbar sein. Markiere
   nicht ganze Sätze und nicht jedes Fachwort, sondern nur den inhaltlichen Anker.
-  Bei Stichpunkten steht das entscheidende Keyword möglichst am Anfang.
+  Bei Stichpunkten steht das entscheidende Keyword möglichst am Anfang. Das gilt auch
+  im Wortlaut von Definitionen: Fettdruck ändert den Text nicht. Höchstens eine bis zwei
+  Stellen je Satz. Begründung und Belege: [gestaltung.md](gestaltung.md).
 - **Tabellen:** Die erste Spalte und alle wichtigen Begriffe werden fett gesetzt.
-- **Beispiel:** konkrete Mini-Szenarien (Krankenhaus, Alice/Bob/Eve). Fehlt ein
-  Beispiel in der Quelle, darf eine kurze, klar als Ergänzung erkennbare Tabelle
-  oder Beispielzeile hinzukommen.
-- **Texttreue:** Nicht kürzen, paraphrasieren oder still korrigieren. Erweitere nur
-  mit einer Definition, einer Erklärung oder einem Beispiel.
+- **Beispiel:** grüner Kasten, nur für ein Beispiel von der Folie. Ein recherchiertes
+  Beispiel steht in `ergaenzt()`.
+- **Ergänzt:** ockerfarbener Kasten für verlangte Zusätze, siehe Abschnitt 1. Ein bis zwei
+  Sätze je Begriff, außer die Notiz verlangt mehr.
 - **Nummerierte Sequenz** für Abläufe und Phasen.
 - **Vier-Felder-Schema** für Mechanismen und Angriffe: Erklärung / Ziel / Schwächen
   / Attacke.
@@ -71,45 +104,35 @@ Folien stammt — die braucht einen Halbsatz zur Herkunft.
 
 ### Folientext und Bildtext
 Text, der im verwendeten Folien-Crop lesbar enthalten ist, wird nicht nochmals als
-HTML abgeschrieben. Der Crop trägt diesen Inhalt. Ein kurzer `kern`-Satz davor ist
-weiterhin Pflicht. Text außerhalb des Crops bleibt vollständig als HTML erhalten.
+HTML abgeschrieben. Der Crop trägt diesen Inhalt. Text außerhalb des Crops bleibt vollständig als HTML erhalten.
 
-### Formeln als MathML setzen und konkret erklären
+### Formeln als MathML setzen
 Eine Formel im HTML wird mit `LernblattHTML.formel()` als natives MathML gesetzt.
 Schreibe sie nicht als Plaintext oder sichtbaren LaTeX-Quelltext. MathML bleibt
 offline, druckt scharf und braucht weder MathJax noch KaTeX. Gehört eine Formel
 untrennbar zu einer markierten Grafik, bleibt sie stattdessen im Folien-Crop.
 
-Direkt unter der Formel steht ein ausgerechnetes Beispiel mit echten Zahlen aus der
-Vorlesung. Abstrakte Notation prüft niemand nach, ein eingesetztes Beispiel sitzt
-sofort.
+Hat die Vorlesung ein Zahlenbeispiel zur Formel, steht es direkt darunter. Hat sie keins,
+bleibt die Formel allein. Ein eigenes Zahlenbeispiel gibt es nur auf Verlangen (Abschnitt 1).
 
-> D = { (x₁, y₁), …, (xₙ, yₙ) }
-> x = (Umsatz 2, Bezahlverzug 2) → y = *hoch*
-> x = (Umsatz 5, Bezahlverzug 0) → y = *sehr hoch*
+### Folientext in eine Tabelle ordnen
+Trägt der Folientext eine Struktur, die die Folien nicht zeigen, darfst du ihn umordnen.
+Beispiel: Vier Folien beschreiben je ein Verfahren und sein Paradigma. Dann zeigt eine
+Tabelle die Zuordnung sofort.
 
-Nimm die Zahlen aus dem Beispiel, das die Vorlesung ohnehin benutzt. Ein zweiter,
-eigener Datensatz zwingt den Nutzer, zwei Beispiele im Kopf zu halten.
+- **Jede Zelle hat den Wortlaut der Folie.** Fehlt eine Zelle, bleibt sie leer.
+- **Die Tabelle muss kürzer sein als der Text**, sonst ist er nur anders formatiert.
 
-### Eigene Struktur-Elemente sind erwünscht
-Du darfst und sollst etwas hinzufügen, das die Folien nicht haben, wenn es das Blatt
-messbar besser macht — eine Vergleichstabelle, eine Gegenüberstellung, eine
-Zuordnung, eine nummerierte Kurzfassung.
+### Volle Breite, wenig Leerraum
+Das Blatt nutzt im Druck die ganze A4-Breite. Leerraum entsteht dann noch an 2 Stellen:
 
-Der Auslöser ist immer derselbe: **die Folien tragen eine Struktur, die sie selbst
-nicht zeigt.** Drei Verfahren, die über vier Folien verstreut zu Paradigmen gehören,
-gehören in eine Tabelle mit vier Spalten — dann sieht man die Zuordnung in zwei
-Sekunden statt sie sich zusammenzusuchen. Zwei Konzepte, die sich in genau einem
-Punkt unterscheiden, gehören nebeneinander.
+- **Neben schmalen Bildern:** Ein Bild unter rund 55 % Breite steht mit `neben()` rechts
+  neben dem Folientext, zu dem es gehört.
+- **Am Seitenende**, wenn ein hohes Bild nicht mehr passt: Zieh den Folientext des Themas vor
+  das Bild oder setz das Bild kleiner, solange es lesbar bleibt.
 
-Drei Bedingungen:
-- **Kein neuer Inhalt.** Ordne um, was in den Folien steht. Fehlt eine Zelle, lass
-  sie leer oder sag es dem Nutzer — füll sie nicht mit Vermutung.
-- **Es muss Platz sparen oder Zeit sparen.** Eine Tabelle, die genauso lang ist wie
-  der Fließtext, ist nur anders formatiert.
-- **Ergänztes markieren, in einem Halbsatz.** „Regression: in Deck 02 nicht
-  behandelt, ergänzt." Mehr nicht — eine Begründung, die drei Zeilen braucht,
-  gehört in den Chat, nicht aufs Blatt.
+`lernblatt check` druckt das Blatt und meldet beide Stellen als `NEBEN` und `LEER`. Füll
+eine Lücke nie mit eigenem Text.
 
 ## 5. Screenshots (unmarkierte Decks)
 - Pro Thema die Folie(n), die es am besten zeigen: Diagramme, Tabellen, Abläufe,
@@ -127,42 +150,27 @@ Drei Bedingungen:
 - **Jeder Ausschnitt ist eine abgeschlossene Aussage.** Keine Formel ohne ihren
   Satz, kein angefangener Satz, keine halbe Legende, kein reiner Text als Bild.
   Regeln, Belege und die zwei Prüfskripte: `bild-zuschnitt.md`.
-- **Annotieren:** Rechenbeispiele mit eingetragener Lösung, wichtige Stellen mit
-  Kasten oder Unterstreichung.
+- **Annotieren** (Lösung eintragen, Stelle einrahmen) nur, wenn eine Notiz es verlangt.
 
 ## 6. Ton
-Deutsch, präzise, verdichtet. Englische Fachbegriffe bleiben englisch. Knappe volle
-Sätze. Kein Füllwort, keine Meta-Kommentare.
+Der Ton ist der Ton der Folie. Englische Fachbegriffe bleiben englisch. Kein Füllwort, keine
+Meta-Kommentare. Ergänzungen sind knapp und in ganzen Sätzen.
 
 ## 7. Dichte und Sprache
 Zeilen- und Absatzabstände bleiben eng, damit das Blatt scanbar bleibt. Schreibe
 korrektes Deutsch mit Umlauten. Nutze englische Fachbegriffe, wenn sie auf der
 Folie stehen oder fachlich üblich sind.
 
-Übungs- und Klausurthemen sind Pflichtquellen, aber keine Textvorlage. Übernimm
-Übungen und Klausuren nicht 1:1. Leite daraus die benötigten Grundlagen,
-Voraussetzungen, Begriffe und Aufgabenformen ab und erkläre sie in eigener Prosa.
-Ordne jedes Thema dem passenden Foliensatz und Lernblatt-Thema zu und ergänze dort
-Definitionen, Beispiele und bei Transfer eine geprüfte Lösung. Fehlt ein passendes
-Folienthema, erstelle einen klar markierten Prüfungs- und Übungsergänzungsblock.
-Eine unmarkierte Folienseite eines markierten Decks wird dadurch nicht als
-Screenshot zurückgeholt.
-
-## 8. Erweiterungen für besonders wichtige Themen
-Markiert die Themenanalyse ein Thema als besonders wichtig, folgt am Ende des
-zugehörigen Foliensatzes ein sichtbarer Abschnitt **„Erweiterung: …“**, direkt vor
-dem nächsten Foliensatz. Dieser Abschnitt ist kein neuer Folieninhalt. Er darf die
-wichtigsten Folienthemen nochmals zusammenfassen, Voraussetzungen erklären,
-Definitionen ergänzen und mit Beispielen oder Transferaufgaben vertiefen.
-Kennzeichne den Abschnitt und jede eigene Ergänzung deutlich. Nutze bei Bedarf
-Web-Recherche zur fachlichen Prüfung und nenne die Quelle bei externen Grafiken.
+## 8. Übungen und Klausuren
+Jedes Thema aus Übungen und Klausuren holt die Folien ins Lernblatt, die man zum Lösen
+braucht, und hebt ihren Rang. Bei einem markierten Deck kommt auch eine unmarkierte Folie als
+Text herein, wenn eine Aufgabe sie braucht und die Themenliste das freigibt. Aufgaben,
+Lösungswege und eigene Erklärungen gehören nicht ins Lernblatt.
 
 ## 9. Abdeckungsprüfung
-Vor dem Build muss eine Abdeckungsliste vorliegen. Sie enthält für jedes Übungs-
-und Klausurthema den Foliensatz, den Einbauort, die abgeleiteten Voraussetzungen,
-die Quelle und den Aufgabentyp. Kein Thema darf nur in `analysis_pruefung.md`
-stehen und im HTML fehlen. Der Build ist erst abgeschlossen, wenn diese Liste und
-alle markierten Erweiterungsabschnitte ohne Lücken vorhanden sind.
+Vor dem Build liegt eine Abdeckungsliste vor. Sie nennt für jedes Übungs- und Klausurthema
+die Folien mit dem nötigen Stoff, oder den Eintrag unter `Offene Punkte`. Sie nennt außerdem
+jeden gelben Textmarker und jede Notiz mit dem Einbauort und der Quelle des Zusatzes.
 
 ## 10. Nicht-Ziele
 Keine erfundenen Fakten und keine stille Umdeutung von Folientext. Die

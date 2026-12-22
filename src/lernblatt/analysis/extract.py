@@ -14,13 +14,18 @@ Folgeseiten mit gleichem Titel werden zu einem Thema zusammengefasst; die letzte
 Seite ist die finale Animations-Bau-Stufe.
 """
 
+import hashlib
 import io
+import json
 import os
 import re
 import sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import pdf_inspector as pi
 
+from lernblatt.analysis import annotations, regions
 from lernblatt.paths import cache, kursordner, prefix_fuer_datei, quellen
 
 SIZE_TOL = 0.6  # pt Toleranz, damit mehrzeilige Titel zusammenbleiben
@@ -96,7 +101,7 @@ def _visual_pages(pdf, pages):
     return out
 
 
-def _tessdata():
+def tessdata():
     """Findet deutsche/englische Tesseract-Daten ohne globale PATH-Annahme."""
     candidates = [
         os.environ.get("TESSDATA_PREFIX"),
@@ -134,19 +139,21 @@ def _ocr_markdown(pdf, page_numbers):
             )
         finally:
             doc.close()
+        if not isinstance(chunks, list):
+            raise ValueError("OCR hat keine einzelnen Seiten geliefert")
         for chunk in chunks:
             page = chunk["metadata"]["page_number"] - 1
             text = (chunk.get("text") or "").strip()
             if text:
                 recovered[page] = text
 
-    tessdata = _tessdata()
-    if tessdata:
+    daten = tessdata()
+    if daten:
         try:
             from pymupdf4llm.ocr import tesseract_api
 
             language = (
-                "deu+eng" if os.path.exists(os.path.join(tessdata, "deu.traineddata")) else "eng"
+                "deu+eng" if os.path.exists(os.path.join(daten, "deu.traineddata")) else "eng"
             )
             run(tesseract_api.exec_ocr, page_numbers, language)
         except Exception as exc:
@@ -182,6 +189,37 @@ def write_markdown(pdf, dest):
     return len(res.pages), recovered, errors
 
 
+def extract_document(fach, path, document_id):
+    """Erzeugt Markdown und den privaten Seitenindex aus derselben PDF-Version."""
+    dest = cache(fach, "text", f"{document_id}.md")
+    index_path = Path(cache(fach, "regions", f"{document_id}.json"))
+    # Bei einem abgebrochenen Lauf darf kein alter Index neben neuem Markdown stehen.
+    index_path.unlink(missing_ok=True)
+    with open(path, "rb") as source:
+        revision = hashlib.file_digest(source, "sha256").hexdigest()
+    count, recovered, errors = write_markdown(path, dest)
+    markdown = Path(dest).read_text(encoding="utf-8")
+    marks, seiten = annotations.lies(path)
+    index = regions.build_index(path, document_id, markdown, recovered, marks)
+    if index["revision"] != revision or len(index["pages"]) != count:
+        raise ValueError(f"{document_id}: PDF und Seitenindex stimmen nicht überein")
+    for page, seite in zip(index["pages"], seiten, strict=True):
+        if hinweis := seite.get("review"):
+            page["review"].append(hinweis)
+    index["markdown_sha256"] = hashlib.sha256(markdown.encode("utf-8")).hexdigest()
+    with NamedTemporaryFile(dir=index_path.parent, delete=False) as tmp:
+        temp_path = Path(tmp.name)
+    try:
+        temp_path.write_text(
+            json.dumps(index, ensure_ascii=False, sort_keys=True), encoding="utf-8"
+        )
+        temp_path.replace(index_path)
+    finally:
+        temp_path.unlink(missing_ok=True)
+    review = [p["page"] for p in index["pages"] if p["review"]]
+    return count, recovered, errors, len(markdown.split()), review
+
+
 def main(fach):
     if not quellen(fach):
         sys.exit(f"FEHLER: keine PDFs unter {kursordner(fach)}/sources/ gefunden")
@@ -201,9 +239,9 @@ def main(fach):
         for name in pdfs:
             path, base = f"{d}/{name}", os.path.splitext(name)[0]
             file_pre = prefix_fuer_datei(name, pre)
+            document_id = f"{file_pre}_{base}"
+            n, recovered, ocr_errors, words, review = extract_document(fach, path, document_id)
             cls = pi.classify_pdf(path)
-            dest = cache(fach, "text", f"{file_pre}_{base}.md")
-            n, recovered, ocr_errors = write_markdown(path, dest)
             flag = ""
             if cls.pdf_type != "text_based":
                 flag = f"  TYP={cls.pdf_type}"
@@ -212,7 +250,8 @@ def main(fach):
                 flag += f"  OCR={len(recovered)}"
             for error in ocr_errors:
                 warn.append(f"{pre}_{base}: OCR-Fallback {error}")
-            words = len(open(dest, encoding="utf-8").read().split())
+            if review:
+                warn.append(f"{document_id}: regions/{document_id}.json prüfen (Seiten {review})")
             print(f"  {file_pre}_{base}.md  pages={n} words={words}{flag}")
             if file_pre == "VL":
                 decks.append((base, path, n))
