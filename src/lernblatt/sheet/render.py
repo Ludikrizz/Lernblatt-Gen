@@ -25,7 +25,16 @@ import sys
 import pymupdf
 
 from lernblatt.sheet.dubletten import merke_crop
-from lernblatt.sheet.slides import content_rect, figures, page_title, render, title_cut
+from lernblatt.sheet.slides import (
+    anteil_drin,
+    content_rect,
+    figures,
+    huelle,
+    page_title,
+    render,
+    textbloecke,
+    title_cut,
+)
 
 
 def zerschnitten(page, r, mindest=0.02):
@@ -40,18 +49,13 @@ def zerschnitten(page, r, mindest=0.02):
     # liefert die Rechteck-Enthaltensein-Pruefung wegen Rundung False, obwohl der
     # Block vollstaendig drin ist. Der Flaechenanteil ist robuster.
     out = []
-    for b in page.get_text("blocks"):
-        bb, txt = pymupdf.Rect(b[:4]), " ".join(b[4].split())
-        if not txt or not bb.intersects(r) or not bb.get_area():
-            continue
-        drin = (bb & r).get_area() / bb.get_area()
+    for zeilen in textbloecke(page.get_textpage()):
+        txt = " ".join(t for _, t in zeilen)
+        drin = anteil_drin(huelle(z for z, _ in zeilen), r)
         if mindest < drin < 0.98:
             out.append(f"Textblock nur zu {drin * 100:.0f}% drin: {txt[:60]!r}")
     for i in page.get_image_info():
-        bb = pymupdf.Rect(i["bbox"])
-        if not bb.intersects(r) or not bb.get_area():
-            continue
-        drin = (bb & r).get_area() / bb.get_area()
+        drin = anteil_drin(pymupdf.Rect(i["bbox"]) & page.rect, r)
         if mindest < drin < 0.98:
             out.append(f"Bild nur zu {drin * 100:.0f}% drin")
     return out

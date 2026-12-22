@@ -24,17 +24,20 @@ Tabellenlinien.
 """
 
 import io
+import math
 import os
 import re
 import sys
 from collections import Counter
-from typing import NotRequired, TypedDict
+from typing import NamedTuple, NotRequired, TypedDict
 
 import pymupdf as fitz
 
 from lernblatt.analysis.prompts import Action, LinkableMark, Rect, actions_for
 from lernblatt.analysis.visuell import kandidaten
 from lernblatt.paths import cache, pdfs
+from lernblatt.sheet.slides import anteil_drin, textbloecke
+from lernblatt.sheet.slides import huelle as umhuelle
 
 # Rolle je Annotationstyp. Der Nutzer denkt in diesen drei Kategorien, nicht in
 # PDF-Typnamen — die Uebersetzung gehoert hierher, nicht in den Skill-Text.
@@ -52,10 +55,13 @@ ROLLE = {
     "Text": "Notiz",
 }
 TEMPLATE_ANTEIL = 0.8  # Pfad auf >= 80 % der Seiten an gleicher Stelle = Master
+MAX_FORMEL = 45.0  # pt; hoeher ist keine Klammer einer Formel mehr
 MIN_PFAD = 200.0  # pt^2; kleiner ist ein Strich, keine Grafik
 MAX_TEXT = 1500  # Zeichen je Kasten im Report, danach gekuerzt
-RAND = 3  # pt Abstand zur Kastenkante, sonst laeuft der
-# rote Markierungsstrich mit ins Bild
+FUSSZEILE = 0.95  # Text ab hier abwaerts ist die Fusszeile der Folie
+GANZ_DRIN = 0.98  # Flaechenanteil, ab dem ein Element als umschlossen gilt
+KAUM_DRIN = 0.05  # Nachbarbild, das nur in den Kasten hineinragt, zaehlt nicht
+FAST_DRIN = 0.9  # Bild, das der Kasten nur knapp anschneidet, bleibt ganz
 FARBEN = {
     (1, 1, 0): "gelb",
     (1, 0, 0): "rot",
@@ -92,6 +98,11 @@ def _rkey(r) -> Rect:
     return (round(r.x0), round(r.y0), round(r.x1), round(r.y1))
 
 
+def _crop_rect(r) -> Rect:
+    """Nach aussen gerundet, damit der Crop keine Zeile um einen Bruchteil kappt."""
+    return (math.floor(r.x0), math.floor(r.y0), math.ceil(r.x1), math.ceil(r.y1))
+
+
 def _nah(a, b, tol=3):
     return all(abs(x - y) <= tol for x, y in zip(_rkey(a), _rkey(b)))
 
@@ -125,60 +136,147 @@ def _eigen(page):
     return [an.rect for an in (page.annots() or [])]
 
 
-def grafik_teile(page, template, clip=None):
+def _formelzeichen(d, zeilen) -> bool:
+    """Klammer, Bruchstrich oder Betragsstrich, den Formeln als Pfad zeichnen.
+
+    Solche Pfade sind schwarz gefuellt, ohne Rand, hoechstens so hoch wie ein Bruch und
+    umschliessen Text. Ein einzelnes Rechteck ist dagegen ein Kasten der Folie.
+    """
+    r, fill = d["rect"], d.get("fill")
+    if d["type"] != "f" or not fill or max(fill) > 0.2 or r.height > MAX_FORMEL:
+        return False
+    if len(d["items"]) == 1 and d["items"][0][0] == "re":
+        return False
+    return sum((z & r).get_area() for z in zeilen if z.intersects(r)) >= 0.3 * r.get_area()
+
+
+def grafik_teile(page, template, clip=None, *, textpage=None):
     """[Rechteck] der gezeichneten/eingebetteten Grafik, optional auf clip begrenzt."""
     eigen = _eigen(page)
-    out = [fitz.Rect(i["bbox"]) for i in page.get_image_info()]
-    out += [
-        d["rect"]
+    seite = page.rect * page.derotation_matrix
+    out = [fitz.Rect(i["bbox"]) & seite for i in page.get_image_info()]
+    pfade = [
+        d
         for d in page.get_drawings()
         if _rkey(d["rect"]) not in template
         and abs(d["rect"].get_area()) >= MIN_PFAD
         and not any(_nah(d["rect"], e) for e in eigen)
+        # Weisse Flaeche ohne sichtbaren Rand verdeckt nur etwas.
+        and not (d.get("fill") == (1.0, 1.0, 1.0) and d.get("color") in (None, (1.0, 1.0, 1.0)))
     ]
+    if pfade:
+        textpage = textpage if textpage is not None else _folientext(page)
+        zeilen = [z for block in textbloecke(textpage) for z, _ in block]
+        out += [d["rect"] for d in pfade if not _formelzeichen(d, zeilen)]
     if clip is not None:
-        out = [r for r in out if r.intersects(clip)]
+        out = [r for r in out if r.intersects(clip) and not 0 < anteil_drin(r, clip) < KAUM_DRIN]
     return out
+
+
+class _Text(NamedTuple):
+    zeilen: list[tuple[fitz.Rect, str]]
+    fortgesetzt: bool = False  # die letzte Zeile setzt schon einen Satz fort
+
+    @property
+    def rect(self) -> fitz.Rect:
+        return umhuelle(r for r, _ in self.zeilen)
+
+
+def _setzt_fort(unten: _Text, oben: _Text) -> bool:
+    """unten beginnt mit einer eingerueckten Folgezeile von oben, keinem neuen Listenpunkt."""
+    (a, _), (b, text) = oben.zeilen[-1], unten.zeilen[0]
+    einzug = b.x0 - a.x0
+    return (
+        -0.3 * a.height < b.y0 - a.y1 < 0.5 * a.height
+        and (5 < einzug < 45 or (oben.fortgesetzt and abs(einzug) <= 3))
+        and text[0] not in "•-–▪◦‣*"
+    )
+
+
+def _texteinheiten(page, kasten, textpage) -> tuple[list[_Text], list[fitz.Rect]]:
+    """(eigene, fremde) Textstuecke, die ein Crop nur ganz enthalten darf.
+
+    Liegt ein Absatz ganz im Kasten, bleibt er zusammen. Schneidet der Kasten ihn,
+    zaehlt jede Zeile einzeln: der Nutzer hat dann nur einen Teil umrahmt. Eigen ist,
+    was mindestens zur Haelfte im Kasten liegt und nicht zur Fusszeile gehoert.
+    """
+    unten = (page.rect * page.derotation_matrix).y1 * FUSSZEILE
+    eigene, fremde = [], []
+    for zeilen in textbloecke(textpage):
+        ganz = anteil_drin(umhuelle(r for r, _ in zeilen), kasten) >= GANZ_DRIN
+        for stueck in [_Text(zeilen)] if ganz else [_Text([z]) for z in zeilen]:
+            r = stueck.rect
+            if anteil_drin(r, kasten) >= 0.5 and r.y0 < unten:
+                eigene.append(stueck)
+            else:
+                fremde.append(r)
+
+    # Viele Folien liefern jede Zeile als eigenen Block. Ein Satz ist trotzdem eine Einheit.
+    absaetze: list[_Text] = []
+    for stueck in sorted(eigene, key=lambda s: (s.rect.y0, s.rect.x0)):
+        for i, oben in enumerate(absaetze):
+            if _setzt_fort(stueck, oben):
+                absaetze[i] = _Text(oben.zeilen + stueck.zeilen, len(stueck.zeilen) == 1)
+                break
+        else:
+            absaetze.append(stueck)
+    return absaetze, fremde
+
+
+def _gehoert_zur_grafik(t: _Text, grafik: fitz.Rect) -> bool:
+    """Text auf Hoehe der Grafik oder ein kurzes Label direkt darueber oder darunter."""
+    r = t.rect
+    if min(r.y1, grafik.y1) > max(r.y0, grafik.y0):
+        return True
+    breite = max(z.width for z, _ in t.zeilen)
+    kurz = breite <= 0.4 * grafik.width and grafik.x0 <= (r.x0 + r.x1) / 2 <= grafik.x1
+    zeile = t.zeilen[0][0].height
+    # "Bemerkung:" unter der Grafik leitet schon den naechsten Absatz ein.
+    darunter = r.y0 - grafik.y1 <= 1.2 * zeile and not t.zeilen[-1][1].endswith(":")
+    return kurz and (darunter if r.y0 >= grafik.y1 else grafik.y0 - r.y1 <= 1.2 * zeile)
+
+
+def _ohne(crop: fitz.Rect, fremd: fitz.Rect) -> fitz.Rect:
+    """crop an der Seite gekuerzt, an der das Weglassen von fremd am wenigsten kostet."""
+    seiten = [
+        fitz.Rect(crop.x0, crop.y0, crop.x1, math.floor(fremd.y0)),
+        fitz.Rect(crop.x0, math.ceil(fremd.y1), crop.x1, crop.y1),
+        fitz.Rect(crop.x0, crop.y0, math.floor(fremd.x0), crop.y1),
+        fitz.Rect(math.ceil(fremd.x1), crop.y0, crop.x1, crop.y1),
+    ]
+    return max(seiten, key=lambda s: 0 if s.is_empty else s.get_area())
 
 
 def mit_beschriftung(page, kasten, huelle, *, textpage=None):
     """Huelle erweitert um y-ueberlappende Beschriftungen — oder None.
 
-    Nur Textbloecke, die vollstaendig im Kasten liegen und auf derselben Hoehe
-    wie die Grafik stehen, sind Beschriftungen. Danach werden angeschnittene
-    Nachbarbloecke voll aufgenommen: PDF-Textbloecke gruppieren Zeilen und
-    Formeln gelegentlich unguenstig, ein Crop darf aber niemals eine Zeile
-    zerschneiden.
+    Text im Kasten auf derselben Hoehe wie die Grafik ist ihre Beschriftung, ebenso ein
+    kurzes Label direkt darueber oder darunter. Danach werden angeschnittene Nachbarn ganz aufgenommen. Text, der vor allem ausserhalb des
+    Kastens liegt, kommt gar nicht ins Bild. So zerschneidet kein Crop eine Zeile.
     """
     if huelle is None:
         return None
-    innen = kasten + (RAND, RAND, -RAND, -RAND)
-    out = fitz.Rect(huelle) & innen
     textpage = textpage if textpage is not None else _folientext(page)
-    bloecke = [
-        bb
-        for b in textpage.extractBLOCKS()
-        if b[4].strip()
-        for bb in [fitz.Rect(b[:4])]
-        if innen.contains(bb)
-    ]
-    blocks = []
-    for bb in bloecke:
-        if min(bb.y1, huelle.y1) - max(bb.y0, huelle.y0) <= 0:
-            continue  # Absatz ueber/unter der Grafik
-        blocks.append(bb)
-        out |= bb
-
-    # Ganze Textbloecke aufnehmen, sobald der erste Zuschnitt sie beruehrt.
-    # So wird z.B. keine zweite Zeile oder Formel an der Cropkante gekappt.
-    while True:
-        neu = [bb for bb in bloecke if bb.intersects(out) and bb not in blocks]
-        if not neu:
-            break
-        blocks.extend(neu)
-        for bb in neu:
-            out |= bb
-    return out if blocks else None
+    eigene, fremde = _texteinheiten(page, kasten, textpage)
+    out = fitz.Rect(_crop_rect(huelle))
+    dabei = [t for t in eigene if _gehoert_zur_grafik(t, huelle)]
+    drin: list[fitz.Rect] = []
+    while dabei:
+        for t in dabei:
+            drin.append(t.rect)
+            out |= _crop_rect(t.rect)
+        eigene = [t for t in eigene if t not in dabei]
+        dabei = [t for t in eigene if anteil_drin(t.rect, out) > 1 - GANZ_DRIN]
+    bilder = [fitz.Rect(i["bbox"]) for i in page.get_image_info()]
+    bilder = [b for b in bilder if anteil_drin(b, kasten) >= FAST_DRIN]
+    for r in fremde:
+        if anteil_drin(r, out) <= 1 - GANZ_DRIN or any(anteil_drin(r, b) > 0.5 for b in bilder):
+            continue
+        ohne = _ohne(out, r)
+        # Lieber eine Quellenzeile zu viel als ein angeschnittenes Bild oder Label.
+        ganz = all(anteil_drin(b, ohne) >= 0.99 for b in bilder + drin)
+        out = ohne if ganz else out | _crop_rect(r)
+    return None if out == fitz.Rect(_crop_rect(huelle)) else out
 
 
 def _folientext(page: fitz.Page) -> fitz.TextPage:
@@ -198,16 +296,19 @@ def inhalt(page, rect, template, *, textpage=None):
     """Was steckt im Kasten: (Text, Grafik-Rechtecke, Huelle, Huelle+Beschriftung)."""
     textpage = textpage if textpage is not None else _folientext(page)
     txt = re.sub(r"[ \t]+\n", "\n", textpage.extractTextbox(rect)).strip()
-    teile = grafik_teile(page, template, rect)
+    teile = grafik_teile(page, template, rect, textpage=textpage)
     huelle = None
     if teile:
         huelle = fitz.Rect(teile[0])
         for r in teile[1:]:
             huelle |= r
         huelle &= rect  # nie ueber den Kasten hinaus croppen
+        for r in teile:
+            if anteil_drin(r, rect) >= FAST_DRIN:
+                huelle |= r & page.rect  # Bild ragt nur knapp ueber den Kasten
     # Bei einer reinen Grafik gibt es keine separate Beschriftung. Text, der
     # innerhalb der Grafik gezeichnet ist, bleibt Teil des normalen Grafik-Crops.
-    beschr = mit_beschriftung(page, rect, huelle, textpage=textpage) if txt else None
+    beschr = mit_beschriftung(page, rect, huelle, textpage=textpage)
     return txt, teile, huelle, beschr
 
 
@@ -267,8 +368,8 @@ def _seitenmarkierungen(page: fitz.Page, nr: int, template, textpage: fitz.TextP
             mark.update(
                 text=re.sub(r"\n{3,}", "\n\n", txt),
                 grafik=len(teile),
-                crop=_rkey(huelle) if huelle else None,
-                crop_text=_rkey(beschr) if beschr else None,
+                crop=_crop_rect(huelle) if huelle else None,
+                crop_text=_crop_rect(beschr) if beschr else None,
             )
         marks.append(mark)
 
@@ -331,7 +432,7 @@ def lies(pfad) -> tuple[list[Mark], list[Seite]]:
                 "seite": nr,
                 "marks": len(an_seite),
                 "woerter": len(textpage.extractTEXT().split()),
-                "grafik": len(grafik_teile(page, template)),
+                "grafik": len(grafik_teile(page, template, textpage=textpage)),
             }
             seiten.append(seite)
         nativ = any(m["rolle"] in {"Kasten", "Textmarker", "Notiz"} for m in marks)
