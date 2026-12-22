@@ -1,0 +1,63 @@
+"""Findet Sätze, die nicht aus den Folien stammen."""
+
+from pathlib import Path
+
+import pymupdf
+import pytest
+
+from lernblatt.paths import ausgabe, kursordner
+from lernblatt.sheet import herkunft
+from lernblatt.sheet.html import LernblattHTML
+
+
+@pytest.fixture
+def blatt(tmp_path, monkeypatch):
+    monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
+    folien = Path(kursordner("Probe"), "sources", "slides")
+    folien.mkdir(parents=True)
+    with pymupdf.open() as doc:
+        s = doc.new_page()
+        s.insert_text((50, 60), "Der Speicher ist eine kuratierte Sammlung von Dokumenten")
+        s.insert_text((50, 80), "zu einem bestimmten Aufgabengebiet.")
+        doc.save(folien / "01.pdf")
+
+    def _blatt(inhalt):
+        lb = LernblattHTML("T")
+        lb.h_topic("Speicher")
+        inhalt(lb)
+        return lb.save(ausgabe("Probe", "a.html"))
+
+    return _blatt
+
+
+def test_slide_text_passes_across_line_breaks_and_with_bold(blatt):
+    text = "eine <b>kuratierte Sammlung</b> von Dokumenten zu einem bestimmten Aufgabengebiet"
+    assert herkunft.pruefe(blatt(lambda lb: lb.glossar("Speicher", text))) == []
+
+
+def test_own_sentence_is_named_with_its_topic(blatt):
+    eigen = "Frage und Dokumente werden zu Vektoren."
+    assert herkunft.pruefe(blatt(lambda lb: lb.para(eigen))) == [("Speicher", eigen)]
+
+
+def test_marked_addition_and_short_labels_are_allowed(blatt):
+    def inhalt(lb):
+        lb.sublabel("Drei Wege")
+        with lb.ergaenzt("Vektor"):
+            lb.para("Ein Vektor ist eine geordnete Liste aus Zahlen.")
+            lb.tabelle(["a", "b"], [["ein ganz neuer eigener Text", "x"]])
+
+    assert herkunft.pruefe(blatt(inhalt)) == []
+
+
+def test_text_after_an_addition_is_checked_again(blatt):
+    def inhalt(lb):
+        with lb.ergaenzt("Vektor"):
+            with lb.beispiel("innen"):
+                lb.para("Eine geordnete Liste aus vielen Zahlen.")
+            lb.para("Noch ein eigener Satz im Kasten.")
+        lb.para("Das hier habe ich mir ausgedacht.")
+
+    assert [satz for _, satz in herkunft.pruefe(blatt(inhalt)) or []] == [
+        "Das hier habe ich mir ausgedacht."
+    ]

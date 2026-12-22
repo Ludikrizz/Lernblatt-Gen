@@ -1,6 +1,7 @@
 """Druckt mit dem installierten Chrome auf A4. Ohne Chrome wird übersprungen."""
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -52,7 +53,7 @@ def test_page_breaks_keep_terms_and_headings_with_their_text(drucke):
     n = 45
     for i in range(n):
         lb.h_topic(f"Thema{i}.")
-        lb.kern(f"Kern{i}.")
+        lb.para(f"Kern{i}.")
         # Wechselnde Länge, damit die Seitenenden auf jede Stelle fallen.
         lb.glossar(f"Begriff{i}.", f"Anfang{i}. " + "Wort " * (12 + 7 * (i % 5)) + f"Ende{i}.")
         lb.sublabel(f"Label{i}.")
@@ -60,9 +61,14 @@ def test_page_breaks_keep_terms_and_headings_with_their_text(drucke):
     with drucke(lb) as doc:
         seiten = [page.get_text() for page in doc.pages()]
     assert len(seiten) > 4
-    for gruppe in (("Thema", "Kern", "Begriff", "Anfang", "Ende"), ("Label", "Absatz")):
+    for gruppe in (("Thema", "Kern"), ("Begriff", "Anfang", "Ende"), ("Label", "Absatz")):
         for i in range(n):
-            orte = {nr for nr, text in enumerate(seiten) for w in gruppe if f"{w}{i}." in text}
+            orte = {
+                nr
+                for nr, text in enumerate(seiten)
+                for w in gruppe
+                if f"{w}{i}" in re.findall(r"[A-Za-z]+\d+", text)
+            }
             assert len(orte) == 1, (gruppe, i, orte)
 
 
@@ -70,13 +76,14 @@ def test_box_label_stays_with_its_box(drucke):
     lb = LernblattHTML("T")
     for i in range(40):
         lb.para("Wort " * (5 + 23 * (i % 4)))
-        lb.fehler("Satz.")
+        with lb.ergaenzt("Titel"):
+            lb.para("Satz.")
     with drucke(lb) as doc:
         assert doc.page_count > 2
         for page in doc.pages():
             pix = page.get_pixmap(dpi=72)
-            r, g, _ = Image.frombytes("RGB", (pix.width, pix.height), pix.samples).split()
-            rot = ImageChops.subtract(r, g).point([0] * 60 + [255] * 196)
+            r, _, b = Image.frombytes("RGB", (pix.width, pix.height), pix.samples).split()
+            rot = ImageChops.subtract(r, b).point([0] * 60 + [255] * 196)
             kasten = rot.getbbox()
             assert kasten, page.number
             x0, _, x1, unten = kasten
@@ -174,3 +181,24 @@ def test_a_wide_table_scrolls_on_its_own_on_the_phone(tmp_path):
         timeout=60,
     ).stdout.decode("utf-8")
     assert "<title>0</title>" in dom
+
+
+def test_print_uses_the_full_page_and_continues_decks_and_boxes(drucke):
+    lb = LernblattHTML("T")
+    for i in range(6):
+        lb.h_deck(f"Deck{i}")
+        lb.para("Ein Satz mit genug Wörtern für mehrere volle Zeilen im Druck. " * 6)
+        with lb.beispiel("lang"):
+            for k in range(14):
+                lb.bullet(f"Punkt {k}")
+    with drucke(lb) as doc:
+        rahmen = [fitz.Rect(b[:4]) for s in doc.pages() for b in s.get_text("blocks")]
+        unten = [max(b[3] for b in s.get_text("blocks") if b[1] < 790) for s in doc.pages()]
+    links, rechts = min(r.x0 for r in rahmen), max(r.x1 for r in rahmen)
+    assert links < 32 and rechts > 595 - 45  # Rand rund 10 mm
+    assert doc_voll(unten[:-1])
+
+
+def doc_voll(unten):
+    """Keine Seite vor der letzten endet mit mehr als rund 3 cm Leere."""
+    return len(unten) >= 1 and min(unten) > 842 - 40 - 85

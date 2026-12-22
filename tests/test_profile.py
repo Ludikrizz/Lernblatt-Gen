@@ -25,7 +25,7 @@ def kurs(tmp_path, monkeypatch):
 def inhalt(lb):
     lb.h_deck("03 Regression")
     lb.h_topic("Kleinste Quadrate")
-    lb.kern("Die Gerade minimiert die Summe der quadrierten Residuen.")
+    lb.para("Die Gerade minimiert die Summe der quadrierten Residuen.")
     lb.glossar("Residuum", DEFINITION)
     with lb.fuer("kurz"):
         lb.bullet("Große Fehler zählen stärker.")
@@ -74,10 +74,9 @@ def test_a_list_stays_one_list_across_length_blocks():
     [
         lambda lb: lb.h_deck("x"),
         lambda lb: lb.h_topic("x"),
-        lambda lb: lb.kern("x"),
         lambda lb: lb.glossar("x", "y"),
     ],
-    ids=["h_deck", "h_topic", "kern", "glossar"],
+    ids=["h_deck", "h_topic", "glossar"],
 )
 def test_topics_and_definitions_cannot_depend_on_the_length(profil, pflicht):
     lb = LernblattHTML("T", profil=profil)
@@ -118,7 +117,6 @@ def test_report_compares_words_and_names_images_missing_in_short(kurs, capsys):
 def test_report_warns_if_a_shorter_length_has_more_words(kurs, capsys):
     def verdreht(lb):
         lb.h_topic("T")
-        lb.kern("K")
         with lb.fuer("kurz"):
             lb.para("eins zwei drei vier")
 

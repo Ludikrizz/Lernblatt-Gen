@@ -64,8 +64,8 @@ def schriften_css():
 
 # Gruende und Belege fuer diese Gestaltung: docs/gestaltung.md
 CSS = """
-:root{ --blau:#1F549B; --rot:#C0000C; --gruen:#1B6E53; --text:#111; --grau:#555;
-       --rail:3.2rem; --col:780px; }
+:root{ --blau:#1F549B; --rot:#C0000C; --gruen:#1B6E53; --ocker:#8A5A00; --text:#111; --grau:#555;
+       --rail:3.2rem; --col:1077px; }  /* gleicher Zeilenumbruch wie im Druck */
 *{ box-sizing:border-box; }
 html,body{ margin:0; }
 body{ background:#f4f4f6; color:var(--text);
@@ -84,31 +84,35 @@ h3{ font-size:1.22em; margin:1.1em 0 .1em; }
 b,strong{ font-weight:600; }
 sub,sup{ line-height:0; }
 u{ text-decoration-thickness:1.5px; text-underline-offset:2px; }
-.kern{ margin:0 0 .35em; }
 .sublabel{ font-weight:600; margin:.4em 0 .1em; }
 .text{ margin:.15em 0 .3em; }
 ul.text{ padding-left:1.3em; }
 ul.text li{ margin:.1em 0; }
 ul.text li::marker{ color:var(--blau); }
-.def{ display:block; }
 li.nr{ list-style:none; }
 li.red{ color:var(--rot); font-weight:600; }
 .akzent{ color:var(--rot); margin:.7em 0 .2em; }
 /* Farbe zeigt die Art des Inhalts, das Etikett sagt sie auch ohne Farbe. */
 /* Den Rand zeichnet ::before. So liegt das Etikett im Kasten statt darueber und
    wird beim Seitenumbruch nicht abgetrennt. */
-.kasten{ --f:var(--blau); position:relative; isolation:isolate; margin:.2em 0 .6em;
-         padding:1.4em .75em .4em; }
+.kasten{ --f:var(--blau); position:relative; isolation:isolate; margin:.15em 0 .45em;
+         padding:1.25em .7em .25em; }
 .kasten::before{ content:""; position:absolute; inset:.65em 0 0; z-index:-1;
          border:1px solid var(--f); border-radius:4px;
          background:color-mix(in srgb, var(--f) 5%, #fff); }
 .beispiel{ --f:var(--gruen); }
-.fehler{ --f:var(--rot); }
+.ergaenzt{ --f:var(--ocker); }
 .etikett{ position:absolute; top:0; left:.6em; margin:0; padding:0 .45em;
           border:1px solid var(--f); border-radius:3px; background:#fff;
           color:var(--f); font-size:.76em; font-weight:600; }
 .definition ul.text{ list-style:none; padding:0; margin:0; }
-.definition li + li{ margin-top:.4em; }
+.definition li + li{ margin-top:.15em; }
+.definition li > b:first-child::after{ content:": "; }
+.definition li > b:first-child{ color:var(--blau); }
+/* Text links, Bild rechts. So bleibt neben schmalen Bildern keine leere Flaeche. */
+.neben{ display:grid; grid-template-columns:minmax(0,1fr) var(--b); column-gap:1em;
+        align-items:center; }
+.neben figure{ margin:.2em 0; }
 /* Hohe Formeln ragen etwas ueber ihre Zeile, sonst zeigt overflow-x auch einen
    senkrechten Rollbalken. */
 .formel{ margin:0 0 2px; padding:4px 0; overflow-x:auto; overflow-y:hidden;
@@ -163,10 +167,7 @@ h2,h3{ scroll-margin-top:.6rem; }
 .kurz .definition{ border:0; padding:0; }
 .kurz .definition .etikett{ display:none; }
 .kurz .definition ul.text{ padding:0; }
-.kurz .definition li + li{ margin-top:.1em; }
-.kurz .definition li > b:first-child{ color:var(--blau); }
-.kurz .definition li > b:first-child::after{ content:": "; }
-.kurz .def{ display:inline; }
+.kurz .neben{ display:block; }
 @media print, (min-width:900px){
   .kurz .inhalt{ columns:2; column-gap:1.6em; column-rule:1px solid #ccc; }
 }
@@ -175,6 +176,7 @@ h2,h3{ scroll-margin-top:.6rem; }
   body{ font-size:18px; }
   .page{ padding:1rem 1rem 2rem; }
   #rail{ display:none; }
+  .neben{ display:block; }
   .knopf{ top:auto; bottom:12px; }
   .knopf nav{ top:auto; bottom:calc(100% + 8px); }
   /* Eine breite Tabelle scrollt fuer sich, nicht die ganze Seite. */
@@ -188,26 +190,23 @@ h2,h3{ scroll-margin-top:.6rem; }
   .page{ max-width:none; padding:0; box-shadow:none; }
   #rail,.knopf{ display:none; }
   .formel{ overflow:visible; }
-  figure,img.shot,table.lb tr,ul.text li,.kasten{ break-inside:avoid; }
-  /* Eine lange Begriffsliste fuellt beide Spalten. Umbruch nur zwischen Begriffen. */
-  .kurz .definition{ break-inside:auto; }
-  h1,h2,h3,.akzent,.kern,.sublabel{ break-after:avoid; }
+  /* Kaesten laufen auf der naechsten Seite weiter, sonst bleibt unten viel leer. */
+  figure,img.shot,table.lb tr,ul.text li,.neben{ break-inside:avoid; }
+  img.shot{ width:auto; max-height:85mm; }
+  h1,h2,h3,.akzent,.sublabel{ break-after:avoid; }
   /* Kein einzelner Listenpunkt, keine einzelne Zeile, kein Bild ohne seinen Vorspann. */
   ul.text li:first-child:not(:last-child),ul.text li:nth-last-child(2),
   table.lb tr:first-child:not(:last-child),table.lb tr:nth-last-child(2),
   .text:has(+ figure),.text:has(+ .formel),p.text:has(+ ul.text){ break-after:avoid; }
-  h2.deck{ break-before:page; }
-  h2.deck:first-child,.kurz h2.deck{ break-before:auto; }
 }
 """
 
 
-def _seite(profil):
-    """Seitenrand (links Platz zum Lochen) und Seitenzahl. Andere Browser als Chrome
-    und Edge lassen die Seitenzahl weg."""
-    rand = "12mm 10mm 13mm 17mm" if profil == "kurz" else "16mm 20mm 17mm 25mm"
+def _seite():
+    """Schmaler Rand, damit der Text die ganze A4-Breite nutzt, und die Seitenzahl.
+    Andere Browser als Chrome und Edge lassen die Seitenzahl weg."""
     return (
-        f"@page{{ size:A4; margin:{rand}; @bottom-center{{ content:counter(page); "
+        "@page{ size:A4; margin:10mm 10mm 13mm; @bottom-center{ content:counter(page); "
         'font:9pt "Source Sans 3",sans-serif; color:#555; } }\n'
     )
 
@@ -230,7 +229,7 @@ function lbDruck(){ window.print(); }
 
 # Bildschirmhoehe, die etwa einer gedruckten A4-Seite entspricht. Gemessen, denn der
 # Druck nutzt eine kleinere Schrift und andere Breite. Nur eine Orientierung.
-A4_PX = {"kurz": 1580, "standard": 1390, "ausfuehrlich": 1390}
+A4_PX = {"kurz": 1520, "standard": 1400, "ausfuehrlich": 1400}
 RAIL_JS = """
 (function(){
   var rail=document.getElementById('rail'), A4=+rail.dataset.a4,
@@ -284,7 +283,6 @@ class LernblattHTML:
         self.img_dir = img_dir
         self.body = []
         self.bilder = set()  # benutzte Bildpfade, fuer den Bericht in save()
-        self.ohne_anker = []  # Kernaussagen ohne fettes Schluesselwort, fuer baue()
         self.abschnitte = {}  # id -> (Ebene, Titel) in Lesereihenfolge
         self.doppelt = []  # IDs mit Nummer, weil der Titel schon vorkam
         self._deck = ""  # ID des laufenden Foliensatzes
@@ -344,9 +342,23 @@ class LernblattHTML:
         yield
         self._add("</div>")
 
-    def fehler(self, t):
-        """Roter Kasten fuer einen typischen Fehler."""
-        self._add(self._kasten("fehler", "Typischer Fehler") + f'<p class="text">{t}</p></div>')
+    @contextmanager
+    def ergaenzt(self, titel):
+        """Ockerfarbener Kasten fuer alles, was nicht auf den Folien steht.
+
+        Nur wenn ein Textmarker oder eine Notiz es verlangt, und nur mit belegtem Inhalt.
+        `lernblatt check` meldet jeden anderen Satz, der nicht aus den Folien kommt.
+        """
+        self._add(self._kasten("ergaenzt", "Ergänzt") + f'<p class="sublabel">{titel}</p>')
+        yield
+        self._add("</div>")
+
+    @contextmanager
+    def neben(self, fname, anteil=0.4, alt=""):
+        """Text links, Bild rechts mit `anteil` der Breite: `with lb.neben("x.png", 0.3):`."""
+        self._add(f'<div class="neben" style="--b:{round(anteil * 100)}%"><div>')
+        yield
+        self._add(f"</div><figure>{self.img_tag(fname, alt=alt)}</figure></div>")
 
     def _abschnitt(self, ebene, titel, id, vorsatz=""):
         """Vergibt eine ID, die nicht von der Reihenfolge abhaengt."""
@@ -385,13 +397,6 @@ class LernblattHTML:
         id = self._abschnitt("thema", t, id, self._deck and self._deck + "--")
         self._add(f'<h3 id="{id}">{t}</h3>')
 
-    def kern(self, t):
-        """Kernaussage in normaler Schrift. Fett ist nur ihr Schluesselwort: `<b>..</b>`."""
-        self._pflicht("kern")
-        if "<b>" not in t:
-            self.ohne_anker.append(t)
-        self._add(f'<p class="kern">{t}</p>')
-
     def sublabel(self, t):
         self._add(f'<p class="sublabel">{t}</p>')
 
@@ -410,7 +415,7 @@ class LernblattHTML:
         )
 
     def glossar(self, term, definition):
-        """Definition im blauen Kasten, der Begriff steht fett ueber der Erklaerung.
+        """Definition im blauen Kasten, der Begriff steht fett vor der Erklaerung.
 
         Aufeinanderfolgende Definitionen teilen sich einen Kasten. So bildet die linke
         Kante eine Spalte aus Begriffen, die man senkrecht abscannen kann.
@@ -505,7 +510,7 @@ class LernblattHTML:
             f'<!doctype html>\n<html lang="de"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n{fonts}\n"
-            f"<style>{CSS}{_seite(self.profil)}</style>\n"
+            f"<style>{CSS}{_seite()}</style>\n"
             f"</head>\n"
             f'<body class="{self.profil}">\n{knopf}\n<div class="page">\n'
             f'<div id="rail" data-a4="{A4_PX[self.profil]}"></div>\n'
@@ -615,8 +620,6 @@ def baue(fach, inhalt, profile=None):
     print("Länge: " + ", ".join(f"{p} {n} Wörter" for p, n in worte.items()))
     if list(worte.values()) != sorted(worte.values()):
         print("WARN Eine kürzere Länge hat mehr Wörter als die nächste.")
-    for kern in blaetter["standard"].ohne_anker:
-        print(f"Kernaussage ohne fettes Schlüsselwort: {kern}")
     for id in blaetter["standard"].doppelt:
         print(f'Abschnitt mit gleichem Titel: gib ihm eine feste id, sonst heißt er "{id}"')
     for id in re.findall(_KOPF, alt.get("standard", "")):

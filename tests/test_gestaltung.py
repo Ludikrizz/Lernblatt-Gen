@@ -3,10 +3,7 @@
 import re
 from pathlib import Path
 
-import pytest
-
-from lernblatt.paths import ausgabe
-from lernblatt.sheet.html import LernblattHTML, baue
+from lernblatt.sheet.html import LernblattHTML
 
 
 def body(lb):
@@ -46,10 +43,30 @@ def test_example_box_respects_the_length():
     assert body(lb).count("kasten beispiel") == 1
 
 
-def test_mistake_box_says_what_it_is():
+def test_added_text_sits_in_its_own_labelled_box():
     lb = LernblattHTML("T")
-    lb.fehler("Vorzeichen vertauscht")
-    assert 'class="kasten fehler"><p class="etikett">Typischer Fehler</p>' in body(lb)
+    with lb.ergaenzt("TF-IDF einfacher erklärt"):
+        lb.para("Text aus der Websuche")
+    kasten = body(lb).split('<div class="kasten ergaenzt">')[1].split("</div>")[0]
+    assert '<p class="etikett">Ergänzt</p>' in kasten
+    assert "einfacher erklärt" in kasten and "Websuche" in kasten
+
+
+def test_there_is_no_block_for_own_summaries_or_mistakes():
+    assert not hasattr(LernblattHTML, "kern") and not hasattr(LernblattHTML, "fehler")
+
+
+def test_text_can_stand_beside_an_image(tmp_path):
+    from PIL import Image
+
+    Image.new("RGB", (900, 300), "white").save(tmp_path / "x.png")
+    lb = LernblattHTML("T", img_dir=str(tmp_path))
+    with lb.neben("x.png", anteil=0.4, alt="Skizze"):
+        lb.bullet("links")
+    lb.para("danach")
+    neben = body(lb).split('<div class="neben" style="--b:40%">')[1].split("danach")[0]
+    assert neben.index("links") < neben.index("<figure>") and 'alt="Skizze"' in neben
+    assert neben.count("<div>") + 1 == neben.count("</div>")
 
 
 def test_fonts_travel_with_the_sheet(tmp_path):
@@ -73,21 +90,6 @@ def test_image_keeps_its_size_in_the_narrow_columns_of_kurz(tmp_path):
             int(re.findall(r",(\d+)%", lb.img_tag("x.png", anteil=a))[0]) for a in (0.3, 0.8)
         ]
     assert breite == {"kurz": [60, 100], "standard": [30, 80]}
-
-
-@pytest.mark.parametrize("kern, gemeldet", [("Ohne Anker.", True), ("Mit <b>Anker</b>.", False)])
-def test_build_names_summaries_without_a_bold_keyword(
-    kern, gemeldet, tmp_path, monkeypatch, capsys
-):
-    monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
-
-    def inhalt(lb):
-        lb.h_topic("Thema")
-        lb.kern(kern)
-
-    baue("Probe", inhalt)
-    assert (kern in capsys.readouterr().out) is gemeldet
-    assert Path(ausgabe("Probe", "schriften.css")).is_file()
 
 
 def test_label_ends_only_at_a_colon_before_a_space():
