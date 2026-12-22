@@ -151,3 +151,26 @@ def test_kurz_spreads_a_long_definition_list_over_both_columns(drucke):
     with drucke(lb) as doc:
         kanten = {round(doc[0].search_for(f"Begriff{i}:")[0].x0) for i in range(16)}
     assert len(kanten) == 2
+
+
+def test_a_wide_table_scrolls_on_its_own_on_the_phone(tmp_path):
+    chrome = _chrome()
+    if not chrome:
+        pytest.skip("Chrome fehlt")
+    lb = LernblattHTML("T")
+    lb.tabelle(["Kopf"] * 6, [["Donaudampfschifffahrt"] * 6])
+    seite = Path(lb.save(str(tmp_path / "t.html")))
+    messen = (
+        "document.title=document.documentElement.scrollWidth-document.documentElement.clientWidth"
+    )
+    seite.write_text(
+        seite.read_text(encoding="utf-8") + f"<script>{messen}</script>", encoding="utf-8"
+    )
+    dom = subprocess.run(
+        [chrome, "--headless=new", "--disable-gpu", f"--user-data-dir={tmp_path / 'p'}"]
+        + ["--window-size=500,800", "--dump-dom", seite.as_uri()],
+        capture_output=True,
+        check=True,
+        timeout=60,
+    ).stdout.decode("utf-8")
+    assert "<title>0</title>" in dom

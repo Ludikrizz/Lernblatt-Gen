@@ -177,6 +177,8 @@ h2,h3{ scroll-margin-top:.6rem; }
   #rail{ display:none; }
   .knopf{ top:auto; bottom:12px; }
   .knopf nav{ top:auto; bottom:calc(100% + 8px); }
+  /* Eine breite Tabelle scrollt fuer sich, nicht die ganze Seite. */
+  table.lb{ display:block; overflow-x:auto; }
   /* Bilder nutzen am Handy die ganze Breite, aber nie mehr als ihre eigene. */
   img.shot{ width:auto; max-width:100% !important; }
 }
