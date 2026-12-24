@@ -21,6 +21,7 @@ import os
 import re
 import sys
 from collections import Counter
+from difflib import SequenceMatcher
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -225,10 +226,54 @@ def write_markdown(pdf, dest):
     return len(res.pages), recovered, errors
 
 
+def _inhalt(index):
+    """Je Seite alles, was den Text oder die Markierungen im Blatt ändert."""
+    return [
+        (
+            " ".join(s["text"] for s in page["spans"]),
+            [(m["rolle"], m["text"], m["crop"]) for m in page["marks"]],
+        )
+        for page in index["pages"]
+    ]
+
+
+def geaenderte_seiten(alt, neu):
+    """(geänderte alte Seiten, geänderte neue Seiten). Verschobene Seiten zählen nicht."""
+    a, b = ([repr(s) for s in _inhalt(index)] for index in (alt, neu))
+    weg, dazu = [], []
+    for art, a0, a1, b0, b1 in SequenceMatcher(None, a, b, False).get_opcodes():
+        if art != "equal":
+            weg += range(a0 + 1, a1 + 1)
+            dazu += range(b0 + 1, b1 + 1)
+    return weg, dazu
+
+
+def _melde_aenderung(fach, document_id, alt, neu):
+    """Nennt nach einer neuen Folienfassung die Seiten und die betroffenen Abschnitte."""
+    weg, dazu = geaenderte_seiten(alt, neu)
+    if not weg and not dazu:
+        return
+    spur = Path(cache(fach, "spur.json"))
+    eintraege = json.loads(spur.read_text(encoding="utf-8")) if spur.is_file() else {}
+    orte = {f"{document_id.split('_', 1)[1]} p{seite}" for seite in weg}
+    abschnitte = {
+        e["abschnitt"]: None
+        for ort, e in eintraege.items()
+        if ort.rsplit(" ", 1)[0] in orte and e["abschnitt"]
+    }
+    print(f"  GEÄNDERT {document_id}: bisherige Seiten {weg or '-'}, neue Seiten {dazu or '-'}")
+    if abschnitte:
+        print(f"    Im Lernblatt prüfen: {', '.join(abschnitte)}")
+
+
 def extract_document(fach, path, document_id):
     """Erzeugt Markdown und den privaten Seitenindex aus derselben PDF-Version."""
     dest = cache(fach, "text", f"{document_id}.md")
     index_path = Path(cache(fach, "regions", f"{document_id}.json"))
+    try:
+        vorher = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        vorher = None
     # Bei einem abgebrochenen Lauf darf kein alter Index neben neuem Markdown stehen.
     index_path.unlink(missing_ok=True)
     with open(path, "rb") as source:
@@ -252,6 +297,8 @@ def extract_document(fach, path, document_id):
         temp_path.replace(index_path)
     finally:
         temp_path.unlink(missing_ok=True)
+    if vorher and vorher["revision"] != revision:
+        _melde_aenderung(fach, document_id, vorher, index)
     review = [p["page"] for p in index["pages"] if p["review"]]
     return count, recovered, errors, len(markdown.split()), review
 

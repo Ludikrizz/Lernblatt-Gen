@@ -187,6 +187,7 @@ Themenliste folgt.
 
 Schreib jeden Textmarker und jede Notiz mit Kennung, Ziel und geplantem Einbauort nach
 `data/<Fach>/work/analyses/markierungen.md`. Der Generator hakt sie dort ab.
+Nach einer neuen Folienfassung nennt `extract` unter `GEÄNDERT` die Seiten und Abschnitte, die du prüfst.
 
 **Aufträge mit Status `review` gehören vor die Freigabe.** Liste sie über der Tabelle
 unter `Offene Aufträge`: Wortlaut, Seite, Grund und mögliche Ziele. Frag den Nutzer

@@ -165,6 +165,10 @@ def _kasten(fach, pdf, seite, mark, spans, abschnitte):
     )
 
 
+def _ist_kurz(html_pfad):
+    return Path(html_pfad).stem.endswith("_kurz")
+
+
 def pruefe(html_pfad) -> tuple[Counter, list[Luecke], list[str]] | None:
     """(Zählung, Lücken, Hinweise), None ohne Markierungen oder außerhalb eines Kurses."""
     fach = fach_von(html_pfad)
@@ -216,9 +220,10 @@ def pruefe(html_pfad) -> tuple[Counter, list[Luecke], list[str]] | None:
     hinweise += [
         f"lb.auftrag({ort!r}) trifft keine Markierung" for ort in auftraege if ort not in bekannt
     ]
-    Path(cache(fach, "spur.json")).write_text(
-        json.dumps(spur, ensure_ascii=False, indent=1), encoding="utf-8"
-    )
+    if not _ist_kurz(html_pfad):  # dort fehlen Stichpunkte mit Absicht
+        Path(cache(fach, "spur.json")).write_text(
+            json.dumps(spur, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
     return zahl, luecken, hinweise
 
 
@@ -226,7 +231,7 @@ def main(html_pfad):
     if (ergebnis := pruefe(html_pfad)) is None:
         return
     zahl, luecken, hinweise = ergebnis
-    kurz = Path(html_pfad).stem.endswith("_kurz")
+    kurz = _ist_kurz(html_pfad)
     for hinweis in hinweise:
         print(f"  WARN      {hinweis}")
     for luecke in luecken:
