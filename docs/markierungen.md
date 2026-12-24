@@ -137,7 +137,8 @@ Diese Fälle gehen immer auf `review`:
 
 Erkannt werden diese Aufträge: `explain`, `calculate`, `example`, `graphic`,
 `summarize`, `assign`, `answer`, `compare`, `glossary`, `missing_slides`, `reorder`
-und `layout` (Größe, Fettdruck, Darstellung). Eine Notiz wie „Pooling?“ zählt als `explain`.
+und `layout` (Größe, Fettdruck, Darstellung). Eine Notiz wie „Pooling?“ zählt als `explain`,
+„verkürzen“ als `summarize`, „Vor- und Nachteile“ als `compare`.
 `review` als Auftragsart heißt, dass kein Stichwort passt.
 
 | Status | Bedeutung | Was du tust |

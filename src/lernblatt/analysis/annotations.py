@@ -312,6 +312,16 @@ def inhalt(page, rect, template, *, textpage=None):
     return txt, teile, huelle, beschr
 
 
+def _notiztext(an: fitz.Annot) -> str:
+    """Gespeicherter Wortlaut, mit den Wortgrenzen, die der Nutzer auf der Seite sieht."""
+    text = an.info.get("content") or ""
+    if an.type[1] != "FreeText":
+        return text
+    # Manche PDF-Programme lassen den Zeilenwechsel weg: "in1 satzdefinieren".
+    sichtbar = an.get_text().split()
+    return " ".join(sichtbar) if "".join(sichtbar) == "".join(text.split()) else text
+
+
 def _enger_rahmen(kasten: fitz.Rect, notiz: fitz.Rect) -> bool:
     if kasten.is_empty or notiz.is_empty:
         return False
@@ -345,7 +355,7 @@ def _seitenmarkierungen(page: fitz.Page, nr: int, template, textpage: fitz.TextP
             continue
         typ = an.type[1]
         rolle = ROLLE.get(typ, typ)
-        text = an.info.get("content") or ""
+        text = _notiztext(an)
         mark: Mark = {
             "id": f"m{i}",
             "seite": nr,

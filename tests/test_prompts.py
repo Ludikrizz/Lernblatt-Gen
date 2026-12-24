@@ -257,6 +257,18 @@ def test_generic_highlighted_word_is_only_a_candidate():
         ("Zu ALPHA vor BETA", "reorder"),
         ("Worked example", "calculate"),
         ("Beispielrechnung", "calculate"),
+        ("Beispiel verkuerzen", "summarize"),
+        ("Alle Punkte verkürzt aufschreiben", "summarize"),
+        ("ALPHA kürzer", "summarize"),
+        ("Nochmal in 1 Satz definieren", "explain"),
+        ("Definition eines ALPHA aus dem Internet", "explain"),
+        ("Auf einer Ebene nebeneinander", "layout"),
+        ("Bild daneben des Textes über Beispiel", "layout"),
+        ("Diese Graphiken nachbilden", "graphic"),
+        ("Erklärung zu ALPHA und dann Vor- und Nachteile", "explain compare"),
+        ("Erklärung zu ALPHA, vor und nachteile", "explain compare"),
+        ("Pros and cons of ALPHA", "compare"),
+        ("Eigenes Beispiel mit den Berechnungsformeln", "example calculate"),
     ],
 )
 def test_requested_actions_are_recognised(note, kinds):
@@ -272,6 +284,8 @@ def test_requested_actions_are_recognised(note, kinds):
         ("Erkläre vor allem ALPHA", ["explain"]),
         ("Erkläre Angebot und Nachfrage", ["explain"]),
         ("Erkläre ALPHA?", ["explain"]),
+        ("Erkläre die Definition", ["explain"]),
+        ("Vergleich ALPHA in kurzer Form", ["compare"]),
     ],
 )
 def test_a_reference_is_not_an_extra_request(note, kinds):
@@ -457,3 +471,33 @@ def test_distance_as_a_topic_is_no_removal():
 def test_more_than_one_figure_requires_review(note):
     [action] = actions_for(note, (0, 110, 90, 125), [_bild("m1", (0, 0, 200, 100))])
     assert action["status"] == "review" and action.get("candidate_ids") == ["m1"]
+
+
+def test_not_only_is_no_negation():
+    [action] = actions_for(
+        "Erkläre ALPHA, nicht nur für BETA", (0, 15, 85, 35), [_marker("m1", "ALPHA")]
+    )
+    assert (action["status"], action["target_ids"]) == ("linked", ["m1"])
+    [action] = actions_for("ALPHA nicht erklären", (0, 15, 85, 35), [_marker("m1", "ALPHA")])
+    assert action["status"] == "review"
+
+
+def test_a_note_keeps_the_words_the_student_sees(tmp_path):
+    """Manche PDF-Programme speichern den Zeilenwechsel nicht: "in1 Satzdefinieren"."""
+    pdf = tmp_path / "deck.pdf"
+    with fitz.open() as doc:
+        page = doc.new_page()
+        page.add_freetext_annot((50, 50, 200, 110), "Nochmal in\n1 Satz\ndefinieren")
+        note = page.add_freetext_annot((50, 200, 200, 260), "Etwas anderes")
+        doc.save(pdf)
+    with fitz.open(pdf) as doc:
+        [first, note] = list(doc[0].annots())
+        doc.xref_set_key(
+            first.xref, "Contents", fitz.get_pdf_str("Nochmal in1 Satzdefinieren")
+        )
+        doc.xref_set_key(note.xref, "Contents", fitz.get_pdf_str("Neuer Wortlaut"))
+        doc.saveIncr()
+    marks, _ = lies(pdf)
+    # Weicht der sichtbare Text ab, gilt der gespeicherte Wortlaut.
+    assert [m["text"] for m in marks] == ["Nochmal in 1 Satz definieren", "Neuer Wortlaut"]
+    assert [a["kind"] for a in marks[0]["actions"]] == ["explain"]
