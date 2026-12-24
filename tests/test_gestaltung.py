@@ -125,3 +125,10 @@ def test_the_recall_switch_appears_only_with_definitions():
     assert "lbAbfrage(this)" not in lb.html()
     lb.glossar("a", "1")
     assert lb.html().count("lbAbfrage(this)") == 1
+
+
+def test_an_example_without_a_title_has_only_its_label():
+    lb = LernblattHTML("T")
+    with lb.beispiel():
+        lb.para("K = 2")
+    assert "sublabel" not in body(lb) and body(lb).count("Beispiel") == 1

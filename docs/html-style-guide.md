@@ -177,13 +177,15 @@ Kasten. Aufeinanderfolgende Definitionen teilen sich einen Kasten, jeder andere 
 schließt ihn. Aufeinanderfolgende `bullet` bilden ebenso eine Liste.
 
 `with beispiel(titel):` rahmt ein Beispiel der Folie grün ein, etwa Bild, Tabelle und Rechnung.
+Heißt es auf der Folie nur „Beispiel:“, lass den Titel weg. Das Wort steht schon am Kasten.
 
 `with ergaenzt(titel):` ist der einzige Platz für Text, der nicht auf den Folien steht. Wann
 er erlaubt ist, steht in `style-guide.md`, Abschnitt 1. `lernblatt check` meldet eigenen Text
 an jeder anderen Stelle.
 
 `auftrag("<Deck> p<Seite> <Kennung>")` hält fest, dass dieser Abschnitt einen Textmarker oder
-eine Notiz erledigt. Im Blatt ist davon nichts zu sehen.
+eine Notiz erledigt. Im Blatt ist davon nichts zu sehen. Kästen brauchen keinen Aufruf, ihren
+Inhalt findet `lernblatt check` selbst.
 
 `with neben(bild, anteil):` setzt den Text darin links und das Bild rechts mit `anteil` der
 Breite. Nutze es für jedes Bild unter rund 55 % Breite. Auf dem Handy und in `kurz` steht das

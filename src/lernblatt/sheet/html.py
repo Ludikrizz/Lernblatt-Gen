@@ -363,9 +363,10 @@ class LernblattHTML:
             self._block, self._aus = vorher
 
     @contextmanager
-    def beispiel(self, titel):
+    def beispiel(self, titel=""):
         """Gruener Kasten um ein Beispiel, z.B. `with lb.beispiel("Negation"):`."""
-        self._add(self._kasten("beispiel", "Beispiel") + f'<p class="sublabel">{titel}</p>')
+        kopf = f'<p class="sublabel">{titel}</p>' if titel else ""
+        self._add(self._kasten("beispiel", "Beispiel") + kopf)
         yield
         self._add("</div>")
 
