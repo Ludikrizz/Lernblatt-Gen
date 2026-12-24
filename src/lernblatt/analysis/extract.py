@@ -259,7 +259,7 @@ def mit_bildtext(markdown, texte):
     """
     vorhanden = _wortmenge(markdown)
     for text in texte:
-        text = text.replace("<!--", "").replace("-->", "")  # sonst täuscht ein Bild eine Seite vor
+        text = text.replace("<!", "< !")  # sonst täuscht ein Bild eine Seite vor
         worte = _wortmenge(text)
         if (worte - vorhanden).total() > 0.3 * worte.total():
             markdown += f"\n\n<!-- Start of picture text -->\n{text}\n<!-- End of picture text -->"
