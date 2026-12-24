@@ -7,6 +7,7 @@ Stil-Spez: docs/html-style-guide.md.
 
 import base64
 import html
+import json
 import os
 import re
 import unicodedata
@@ -17,6 +18,7 @@ from pathlib import Path
 from PIL import Image
 
 from lernblatt.paths import ausgabe
+from lernblatt.paths import cache as cache_pfad
 
 # Platzhalter im Body; save() ersetzt ihn durch relativen Pfad oder data:-URI.
 IMG_MARKE = "\x00IMG\x00"
@@ -289,6 +291,7 @@ class LernblattHTML:
         self.bilder = set()  # benutzte Bildpfade, fuer den Bericht in save()
         self.abschnitte = {}  # id -> (Ebene, Titel) in Lesereihenfolge
         self.doppelt = []  # IDs mit Nummer, weil der Titel schon vorkam
+        self.auftraege = {}  # Markierung -> Abschnitt, nur fuer die Pruefung
         self._deck = ""  # ID des laufenden Foliensatzes
         self._li = []  # offene Liste puffern
         self._li_def = False  # die offene Liste sammelt Definitionen
@@ -356,6 +359,17 @@ class LernblattHTML:
         self._add(self._kasten("ergaenzt", "Ergänzt") + f'<p class="sublabel">{titel}</p>')
         yield
         self._add("</div>")
+
+    def auftrag(self, *orte):
+        """Haelt fest, dass hier ein Textmarker oder eine Notiz erledigt ist.
+
+        `lb.auftrag("04b_bdi p6 m2")` nennt Deck, Seite und Kennung aus markierungen.md.
+        Nichts davon steht im Lernblatt. `lernblatt check` meldet Auftraege ohne Einbauort.
+        """
+        if not self.abschnitte:
+            raise ValueError("auftrag() gehört unter eine Überschrift")
+        if not self._aus:
+            self.auftraege |= dict.fromkeys(orte, list(self.abschnitte)[-1])
 
     @contextmanager
     def neben(self, fname, anteil=0.4, alt=""):
@@ -621,6 +635,9 @@ def baue(fach, inhalt, profile=None):
         if vorher and (anders := [i for i in neu if vorher.get(i) != neu[i]]):
             print(f"Geändert in {p}: {', '.join(anders)}")
 
+    Path(cache_pfad(fach, "auftraege.json")).write_text(
+        json.dumps(blaetter["standard"].auftraege, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
     worte = {p: lb.woerter() for p, lb in blaetter.items()}
     print("Länge: " + ", ".join(f"{p} {n} Wörter" for p, n in worte.items()))
     if list(worte.values()) != sorted(worte.values()):

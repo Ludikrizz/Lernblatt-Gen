@@ -157,7 +157,7 @@ def _ocr_zeilen(fach, pfad, pruefsumme):
     return zeilen
 
 
-def _bildtext(ordner, src):
+def bildtext(ordner, src):
     """Liefert (Zeilen aus dem PDF, Zeilen per OCR, Grund für eine Sichtprüfung)."""
     if src.startswith("data:"):
         return [], [], "nur verlinkte Bilder lassen sich prüfen"
@@ -202,7 +202,7 @@ def pruefe(html_pfad) -> Bericht:
         for src in thema["bilder"]:
             eingebettet = src.startswith("data:")
             name = "eingebettetes Bild" if eingebettet else unquote(os.path.basename(src))
-            zeilen, gelesen, grund = _bildtext(ordner, src)
+            zeilen, gelesen, grund = bildtext(ordner, src)
             bericht["bilder"] += 1
             bericht["per_ocr"] += bool(gelesen)
             if grund:
