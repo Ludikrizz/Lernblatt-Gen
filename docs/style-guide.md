@@ -17,12 +17,14 @@ Skill und jeden Agenten. Sie geht jeder anderen Regel vor.
    Erklärung, ein Beispiel oder eine Grafik verlangt.
 3. **Dieser Zusatz kommt aus einer Websuche**, nie aus dem Gedächtnis des Modells. Er steht
    in `ergaenzt()`. Die Quelle kommt nach `work/analyses/erweiterungen_quellen.md`. Steht die
-   Antwort auf einer anderen Folie des Kurses, geht diese Folie vor.
+   Antwort auf einer anderen Folie des Kurses, geht diese Folie vor und steht als normaler
+   Text da, ohne `ergaenzt()`.
 4. **Übungen und Klausuren wählen Folien aus, sie liefern keinen Text.** Fehlt zu einer
    Aufgabe die Folie, steht das in der Themenliste unter `Offene Punkte`. Der Nutzer
    entscheidet, ob dazu etwas ergänzt wird.
 5. **Fehler auf der Folie nicht still korrigieren.** Der Wortlaut bleibt. Die belegte
-   Korrektur steht kurz in `ergaenzt()` und im Chat.
+   Korrektur steht kurz in `ergaenzt()` und im Chat. Findest du keine Quelle, melde den Fehler
+   nur im Chat.
 
 `lernblatt check` meldet jeden Satz außerhalb von `ergaenzt()`, der nicht auf den Folien
 steht, als `EIGENTEXT`. Ersetz ihn durch den Wortlaut der Folie oder streich ihn. Übrig
@@ -48,12 +50,13 @@ entsteht `standard`.
 | | `kurz` | `standard` | `ausfuehrlich` |
 |---|---|---|---|
 | Themen und Definitionen | alle, im vollen Wortlaut | alle | alle |
-| Übriger ausgewählter Folientext | höchstens 3 Stichpunkte je Thema | vollständig | vollständig |
+| Übriger ausgewählter Folientext | höchstens 3 Stichpunkte je Überschrift im Blatt | vollständig | vollständig |
 | Bilder | nur wenn das Thema ohne Bild unverständlich ist | nach den Bildregeln | wie `standard` |
-| Verlangte Zusätze (`ergaenzt`) | nur die Definition | Definition oder Antwort auf die Notiz | dazu das Beispiel oder die Grafik aus der Quelle |
+| Verlangte Zusätze (`ergaenzt`) | nur die Definition oder die knappe Antwort auf die Notiz | Definition oder Antwort auf die Notiz | dazu das Beispiel oder die Grafik aus der Quelle |
 
 - **Kürzen heißt weglassen, nie umformulieren.** `kurz` lässt ganze Stichpunkte weg. Was
   stehen bleibt, hat den Wortlaut der Folie. Definitionen kürzt keine Länge.
+- **Fällt in `kurz` eine Unterliste weg,** fällt ihr Label („Vorteile:“) mit weg.
 - **Fehlt in `kurz` ein Bild,** muss seine Aussage im Folientext stehen. Sonst bleibt das Bild.
 - **Nicht auffüllen.** Geben die Folien nicht mehr her und verlangt keine Markierung mehr,
   ist `ausfuehrlich` bei diesem Thema gleich `standard`.

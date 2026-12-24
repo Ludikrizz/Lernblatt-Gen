@@ -292,7 +292,7 @@ Methoden: `h_deck`, `h_topic`, `sublabel`, `para`, `formel(mathml,aria)`,
 `glossar(term,def)`, `bullet(text,color="red")`, `akzent`, `tabelle(kopf,zeilen)`, `img_tag` (Bild in
 einer Tabellenzelle), `raw` (inline-SVG), `pic(fname,anteil=,width=,hinweis=)`,
 `with neben(fname,anteil):`, `with beispiel(titel):`, `with ergaenzt(titel):`, `fuer(*längen)`,
-`auftrag("<Deck> p<Seite> <Kennung>")`.
+`auftrag("<Deck> p<Seite> <Kennung>")`, `weggelassen(ort, grund)`.
 Aufeinanderfolgende `glossar` teilen sich einen blauen Kasten. Jedes Beispiel der Folie kommt
 in `beispiel()`, jeder verlangte Zusatz in `ergaenzt()`. Ruf für jeden Textmarker und jede Notiz
 `auftrag()` in dem Abschnitt auf, der sie erledigt, auch wenn kein Zusatz nötig war.
@@ -322,7 +322,8 @@ hat den Wortlaut der Folie, eine fehlende Zelle bleibt leer. Details in `docs/st
 |---|---|
 | `EIGENTEXT` | Wortlaut der Folie einsetzen oder streichen. Nie in `ergaenzt()` verschieben, wenn keine Markierung es verlangt. Stehen lassen nur, wenn der Satz auf der Folie in einem Bild oder als Formel steht. |
 | `GEÄNDERT` | Zahl oder „nicht“ mit der Folie vergleichen und den Wortlaut übernehmen. |
-| `FEHLT` | Zeile, Grafik oder Auftrag einbauen. Stehen lassen nur, wenn eine Notiz die Kürzung verlangt oder die Zeile als Formel im Blatt steht. |
+| `FEHLT` | Zeile, Grafik oder Auftrag einbauen. Fehlt der Teil mit Absicht, `lb.weggelassen()` mit Grund aufrufen. |
+| `KLEIN` | Breites Bild oder breite Tabelle finden und schmaler setzen. |
 | `DOPPELT` | Text streichen, der schon im Bild steht. Bilder mit `UNGEPRÜFT` selbst ansehen. |
 | `NEBEN` | Bild mit `neben()` neben seinen Folientext setzen. Gibt es keinen, bleibt es so. |
 | `LEER` | Folientext vor das Bild ziehen oder das Bild kleiner setzen. Nie mit eigenem Text füllen. |

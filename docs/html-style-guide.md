@@ -187,6 +187,10 @@ an jeder anderen Stelle.
 eine Notiz erledigt. Im Blatt ist davon nichts zu sehen. Kästen brauchen keinen Aufruf, ihren
 Inhalt findet `lernblatt check` selbst.
 
+`weggelassen("<Deck> p<Seite> <Kennung>", "Grund")` hält fest, warum ein Teil eines Kastens mit
+Absicht fehlt: Eine Notiz verlangt weniger, die Zeile ist eine Quelle oder Fußzeile, das Bild ist
+Schmuck oder steht schon an anderer Stelle. Ohne solchen Grund bau den Teil ein.
+
 `with neben(bild, anteil):` setzt den Text darin links und das Bild rechts mit `anteil` der
 Breite. Nutze es für jedes Bild unter rund 55 % Breite. Auf dem Handy und in `kurz` steht das
 Bild darunter. Verschachtele keine Kästen. `raw(markup)` ist die Notluke für inline-SVG — sparsam,
@@ -202,6 +206,7 @@ nur für Grafiken gedacht, die **nicht** von den Folien stammen.
 | `DOPPELT` | Text steht im Bild und noch einmal im HTML |
 | `EIGENTEXT` | Satz steht nicht auf den Folien und nicht in `ergaenzt()` |
 | `GEÄNDERT` | Der Satz weicht in einer Zahl oder einer Verneinung von der Folie ab |
+| `KLEIN` | Der Druck ist verkleinert, weil etwas über den Rand ragt |
 | `LEER` | mehr als 20 % der gedruckten Seite sind unten leer |
 | `NEBEN` | neben einem schmalen Bild steht kein Text |
 
