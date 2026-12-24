@@ -164,6 +164,9 @@ def _ocr_markdown(pdf, page_numbers):
         from pymupdf4llm.ocr import OCRMode
 
         doc = pymupdf.open(pdf)
+        # Der Import von pymupdf4llm stellt das prozessweit um. Danach wären die Zeilen
+        # niedriger und die Crops enger als bei `lernblatt annots`.
+        pymupdf.TOOLS.unset_quad_corrections(True)
         try:
             chunks = pymupdf4llm.to_markdown(
                 doc,
@@ -175,6 +178,7 @@ def _ocr_markdown(pdf, page_numbers):
                 show_progress=False,
             )
         finally:
+            pymupdf.TOOLS.unset_quad_corrections(False)
             doc.close()
         if not isinstance(chunks, list):
             raise ValueError("OCR hat keine einzelnen Seiten geliefert")
