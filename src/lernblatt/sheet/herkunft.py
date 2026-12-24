@@ -8,6 +8,7 @@ nur in einem Kasten `ergaenzt()` stehen, und den verlangt ein Textmarker oder ei
 Der Vergleich nutzt die Textebene der Folien-PDFs. Text aus Bildern kennt er nicht.
 """
 
+import html
 import re
 from difflib import SequenceMatcher
 from html.parser import HTMLParser
@@ -120,6 +121,40 @@ def _vergleich(worte, seiten):
     return bester, geaendert or []
 
 
+def _labels(fach):
+    """[(Label, Text danach)] je Folienzeile „Label: Text“, beides als Wörter."""
+    zeilen = []
+    for prefix, _, pfad in pdfs(fach):
+        if prefix == "VL":
+            with pymupdf.open(pfad) as doc:
+                for seite in doc.pages():
+                    for zeile in str(seite.get_text(sort=True)).splitlines():
+                        if m := re.match(r"\W*([^:]{3,60}):\s+(\S.*)", zeile):
+                            zeilen.append((_woerter(m[1]), _woerter(m[2])))
+    return zeilen
+
+
+def falsche_begriffe(html_pfad):
+    """[(Begriff, Label der Folie)] für Definitionen, die auf der Folie zu etwas anderem gehören."""
+    if (fach := fach_von(html_pfad)) is None:
+        return []
+    doc = Path(html_pfad).read_text(encoding="utf-8")
+    labels, funde = _labels(fach), []
+    for begriff, definition in re.findall(
+        r'<li><b>((?:(?!</li>).)*?)</b><span class="def">(.*?)</span></li>', doc, re.S
+    ):
+        begriff, definition = (
+            html.unescape(re.sub(r"<[^>]+>", "", t)) for t in (begriff, definition)
+        )
+        anfang = _woerter(definition)[:MIN_WORTE]
+        if len(anfang) < MIN_FOLGE:
+            continue
+        treffer = [label for label, text in labels if label and text[: len(anfang)] == anfang]
+        if treffer and not any(set(label) & set(_woerter(begriff)) for label in treffer):
+            funde.append((begriff, " ".join(treffer[0])))
+    return funde
+
+
 def pruefe(html_pfad):
     """[(Thema, Satz, Änderungen)] für Text, der nicht oder nur verändert auf einer Folie steht.
 
@@ -151,6 +186,8 @@ def main(html_pfad):
             print(f"  GEÄNDERT  {thema}: „{satz}“ (Folie anders: {', '.join(geaendert)})")
         else:
             print(f"  EIGENTEXT {thema}: „{satz}“")
+    for begriff, label in falsche_begriffe(html_pfad):
+        print(f"  GEÄNDERT  „{begriff}“: Die Definition gehört auf der Folie zu „{label}“")
     print(f"{len(funde)} Texte stehen nicht so auf den Folien.")
     if funde:
         print("Durch den Wortlaut der Folie ersetzen oder streichen. Ein Textmarker oder eine")

@@ -36,7 +36,13 @@ import pymupdf as fitz
 from lernblatt.analysis.prompts import Action, LinkableMark, Rect, actions_for
 from lernblatt.analysis.visuell import kandidaten
 from lernblatt.paths import cache, pdfs
-from lernblatt.sheet.slides import TEMPLATE_ANTEIL, anteil_drin, template_pfade, textbloecke
+from lernblatt.sheet.slides import (
+    FUSSZEILE,
+    TEMPLATE_ANTEIL,
+    anteil_drin,
+    template_pfade,
+    textbloecke,
+)
 from lernblatt.sheet.slides import huelle as umhuelle
 from lernblatt.sheet.slides import rkey as _rkey
 
@@ -59,7 +65,6 @@ MAX_FORMEL = 45.0  # pt; hoeher ist keine Klammer einer Formel mehr
 MIN_PFAD = 200.0  # pt^2; kleiner ist ein Strich, keine Grafik
 MIN_LINIE = 20.0  # pt; kuerzere Striche gehoeren zu Zeichen oder Pfeilspitzen
 MAX_TEXT = 1500  # Zeichen je Kasten im Report, danach gekuerzt
-FUSSZEILE = 0.95  # Text ab hier abwaerts ist die Fusszeile der Folie
 GANZ_DRIN = 0.98  # Flaechenanteil, ab dem ein Element als umschlossen gilt
 KAUM_DRIN = 0.05  # Nachbarbild, das nur in den Kasten hineinragt, zaehlt nicht
 FAST_DRIN = 0.85  # Bild, das der Kasten nur knapp anschneidet, bleibt ganz
@@ -350,10 +355,23 @@ def _folientext(page: fitz.Page) -> fitz.TextPage:
             page.set_rotation(rotation)
 
 
+def _kastentext(textpage, kasten):
+    """Wörter, die mehr als zur Hälfte im Kasten liegen, zeilenweise.
+
+    Dieselbe Grenze nutzt der Seitenindex. `extractTextbox` nähme auch eine Zeile mit, die
+    der Rahmen nur berührt. Dann stünde im Bericht Text, den der Nutzer nicht markiert hat.
+    """
+    zeilen = {}
+    for *r, wort, block, zeile, _ in textpage.extractWORDS():
+        if anteil_drin(fitz.Rect(r), kasten) > 0.5:
+            zeilen.setdefault((block, zeile), []).append(wort)
+    return "\n".join(" ".join(z) for z in zeilen.values())
+
+
 def inhalt(page, rect, template, *, textpage=None):
     """Was steckt im Kasten: (Text, Grafik-Rechtecke, Huelle, Huelle+Beschriftung)."""
     textpage = textpage if textpage is not None else _folientext(page)
-    txt = re.sub(r"[ \t]+\n", "\n", textpage.extractTextbox(rect)).strip()
+    txt = _kastentext(textpage, rect)
     teile = grafik_teile(page, template, rect, textpage=textpage)
     huelle = None
     if teile:

@@ -140,3 +140,14 @@ def test_spaces_around_words_in_a_formula_stay():
     seite = lb.html()
     assert "<mtext>&nbsp;mit&nbsp;</mtext>" in seite
     assert "<mtext>max</mtext>" in seite
+
+
+def test_brackets_grow_only_around_tall_content():
+    lb = LernblattHTML("T")
+    lb.formel("<mi>r</mi><mo>(</mo><mi>t</mi><mo>)</mo><munder><mo>∑</mo><mi>i</mi></munder>")
+    lb.formel(
+        "<mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>[</mo><mi>c</mi><mo>]</mo><mo>)</mo>"
+    )
+    fest, hoch = re.findall(r"<math.*?</math>", lb.html(), re.S)
+    assert re.findall(r'<mo stretchy="false">(.)</mo>', fest) == ["(", ")"]
+    assert re.findall(r'<mo stretchy="false">(.)</mo>', hoch) == ["[", "]"]

@@ -195,9 +195,10 @@ Fehlschnitte samt Gegenmaßnahmen stehen in `docs/bild-zuschnitt.md`.
 
 **Zwei Prüfungen, beide Pflicht:**
 - `lernblatt crop` meldet beim Rendern `WARN Textblock nur zu 26% drin: '…'`, wenn
-  das Rechteck einen Textblock durchtrennt. Das ist Geometrie aus dem PDF, keine
-  Schätzung — kommt so eine Zeile, ist der Ausschnitt falsch. Rechteck um den
-  ganzen Block ziehen und neu rendern.
+  das Rechteck einen Textblock durchtrennt, und `WARN Schrift oder Grafik läuft über
+  den Rand: oben`, wenn an dieser Kante etwas Sichtbares weitergeht. Zieh das Rechteck
+  dort um einige Punkte weiter und rendere neu. `lernblatt check` meldet dieselben Bilder
+  als `SCHNITT`, bis sie stimmen oder ein Grund im Build-Skript steht.
 - Am Ende einmal über den Ordner:
   ```bash
   uv run lernblatt check "<Ausgabeordner>/bilder"
@@ -321,9 +322,11 @@ hat den Wortlaut der Folie, eine fehlende Zelle bleibt leer. Details in `docs/st
 | Meldung | Was du tust |
 |---|---|
 | `EIGENTEXT` | Wortlaut der Folie einsetzen oder streichen. Nie in `ergaenzt()` verschieben, wenn keine Markierung es verlangt. Stehen lassen nur, wenn der Satz auf der Folie in einem Bild oder als Formel steht. |
-| `GEÄNDERT` | Zahl oder „nicht“ mit der Folie vergleichen und den Wortlaut übernehmen. |
+| `GEÄNDERT` | Zahl, „nicht“ oder den Begriff mit der Folie vergleichen und den Wortlaut übernehmen. |
+| `VERSCHOBEN` | Reihenfolge der Folie herstellen. Verlangt eine Notiz eine andere, `lb.weggelassen()` mit Grund. |
+| `SCHNITT` | Rechteck bis um den Text oder das Bild ziehen. Hat der Nutzer nur einen Teil umrahmt, `lb.weggelassen("<Bild>.png", grund)`. |
 | `FEHLT` | Zeile, Grafik oder Auftrag einbauen. Fehlt der Teil mit Absicht, `lb.weggelassen()` mit Grund aufrufen. |
-| `OFFEN` | Das Label streichen oder seinen Inhalt übernehmen, auch in `kurz`. |
+| `OFFEN` | Den Satz oder das Label streichen oder die Fortsetzung übernehmen, auch in `kurz`. |
 | `BREIT` | Die Formel vor einem Operator in 2 `formel()` teilen, das Bild oder die Tabelle schmaler setzen. |
 | `KLEIN` | Breites Bild oder breite Tabelle finden und schmaler setzen. |
 | `DOPPELT` | Text streichen, der schon im Bild steht. Bilder mit `UNGEPRÜFT` selbst ansehen. |
@@ -339,6 +342,10 @@ Sieh das HTML danach im Browser oder als Headless-Screenshot an:
 - sitzen die Crops, ist ein Bild zu groß geraten, schneidet ein Crop Beschriftung ab?
 
 Mach die Sichtprüfung und `lernblatt check` für jede gebaute Länge.
+
+Lass das Blatt danach von `lernblatt-reviewer` prüfen, nicht von dem Agenten, der es gebaut hat.
+Im Testlauf mit 2 Kursen fand diese Prüfung eine falsche Antwort, die keine Meldung zeigte.
+Prüf jeden Fund an der Folie, bevor du ihn umsetzt.
 
 Neben jeder `.html` liegt `schriften.css`. Verschicke beide zusammen mit `bilder/`.
 

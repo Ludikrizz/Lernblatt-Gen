@@ -184,3 +184,73 @@ def test_a_real_hyphen_at_the_line_end_and_a_label_beside_the_text(tmp_path, mon
 
     zeilen, aus = _pruefe(capsys, inhalt)
     assert zeilen == [] and "EIGENTEXT" not in aus
+
+
+def _deck(tmp_path, monkeypatch, zeilen, kasten):
+    """Eine Folie mit `zeilen` als [(y, Text)] und einem Kasten."""
+    monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
+    folien = tmp_path / "data" / "Probe" / "sources" / "slides"
+    folien.mkdir(parents=True)
+    with fitz.open() as doc:
+        page = doc.new_page(width=600, height=400)
+        for y, text in zeilen:
+            page.insert_text((60, y), text)
+        page.add_rect_annot(kasten).update()
+        doc.save(folien / "Deck.pdf")
+    assert main(["extract", "Probe"]) == 0
+
+
+def test_a_line_that_the_frame_only_touches_is_not_marked(tmp_path, monkeypatch, capsys):
+    zeilen = [(100, "nach Bratman gilt"), (120, "Absichten setzen Filter")]
+    _deck(tmp_path, monkeypatch, zeilen, (50, 102, 400, 126))
+    index = json.loads(open(cache("Probe", "regions", "VL_Deck.json"), encoding="utf-8").read())
+    seite = index["pages"][0]
+    woerter = {s["id"]: s["text"] for s in seite["spans"]}
+    mark = seite["marks"][0]
+    # Bericht und Prüfung müssen dieselben Wörter als markiert ansehen.
+    assert mark["text"] == "Absichten setzen Filter"
+    assert " ".join(woerter[i] for i in mark["span_ids"]) == mark["text"]
+
+
+def test_a_line_moved_above_its_predecessor_is_named(tmp_path, monkeypatch, capsys):
+    a, b = "Verhalten in Wechselwirkung mit Umwelt", "Emergentes Verhalten entsteht daraus"
+    # Der Titel steht in der PDF zuletzt, auf der Folie aber oben.
+    _deck(
+        tmp_path,
+        monkeypatch,
+        [(120, a), (140, b), (100, "Titel der ganzen Folie")],
+        (50, 80, 400, 150),
+    )
+
+    def blatt(*texte, **grund):
+        def inhalt(lb):
+            lb.h_topic("Thema")
+            for text in texte:
+                lb.para(text)
+            for warum in grund.values():
+                lb.weggelassen("Deck p1 m1", warum)
+
+        baue("Probe", inhalt, ["standard"])
+        capsys.readouterr()
+        assert main(["check", ausgabe("Probe", "Lernblatt_Probe.html")]) == 0
+        return [z for z in capsys.readouterr().out.splitlines() if "VERSCHOBEN" in z]
+
+    assert blatt("Titel der ganzen Folie", a, b) == []
+    (zeile,) = blatt("Titel der ganzen Folie", b, a)
+    assert "emergentes verhalten entsteht daraus" in zeile
+    assert blatt("Titel der ganzen Folie", b, a, grund="Notiz verlangt diese Folge") == []
+
+
+def test_a_cut_crop_is_named_until_there_is_a_reason(kurs, capsys):
+    bilder = ausgabe("Probe", "bilder")
+    args = ["--pdf", str(kurs), "--pages", "1", "--out", bilder, "--prefix", "VL01"]
+    assert main(["crop", *args, "--rect", "60,150,300,300"]) == 0
+    _, aus = _pruefe(capsys, _voll)
+    assert "SCHNITT   VL01-1.png: Schrift oder Grafik läuft über den Rand" in aus
+
+    def begruendet(lb):
+        _voll(lb)
+        lb.weggelassen("VL01-1.png", "Nutzer hat nur den linken Teil umrahmt")
+
+    _, aus = _pruefe(capsys, begruendet)
+    assert "SCHNITT" not in aus

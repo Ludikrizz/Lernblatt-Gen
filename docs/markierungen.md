@@ -103,6 +103,19 @@ Das sind vier Aufträge in einem Satz: die drei Verfahren nennen, jedes einem
 Lernparadigma zuordnen, je ein Beispiel geben, je eine Grafik dazu. Zerleg eine
 Notiz genauso und hak sie einzeln ab, sonst fällt die Hälfte unter den Tisch.
 
+**So beantwortest du häufige Notizen:**
+
+- **Frage beantworten:** Halt zuerst fest, wer auf der Folie fragt oder handelt und welche Größe
+  gesucht ist. Setz dein Ergebnis danach in 2 Grenzfälle der Folie ein. Passt es dort nicht zur
+  Frage, ist die Antwort falsch.
+- **Kürzen:** Jede Überschrift behält bis zu 3 ganze Unterpunkte im Wortlaut. Eine Überschrift
+  ohne Unterpunkt ist keine Kürzung, sondern eine Lücke.
+- **Andere Folien erklären den Begriff:** Nimm von jeder benutzten Folie den ganzen Gedanken
+  mit Formel und Bild. Sieh dir die gerenderte Seite an, denn Formeln fehlen oft im Extrakt.
+  Unmarkierte Folien prüft `lernblatt check` nicht auf Lücken.
+- **Begriffe zusammenfassen:** Nimm zu jedem Begriff die Zeile, die auf der Folie zu ihm gehört.
+  Steht dort „Ziel: …“, ist das das Ziel und nicht die Definition.
+
 **Der Rahmen um eine Notiz ist kein Inhaltskasten.** Umschließt ein Kasten eng eine
 Notiz, gehört er zu ihr. `lernblatt annots` fasst beide zu einer Notiz zusammen und
 gibt dafür keinen Crop aus. Ein großer Kasten, in dem neben Folieninhalt auch eine

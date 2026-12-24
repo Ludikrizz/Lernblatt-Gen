@@ -301,6 +301,29 @@ def _kennung(titel):
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-") or "abschnitt"
 
 
+def _feste_klammern(mathml):
+    """Klammern wachsen nur um hohen Inhalt.
+
+    Der Browser streckt jede Klammer auf die Höhe der ganzen Zeile. Neben einem
+    Summenzeichen wird so aus r(t) eine Klammer über drei Zeilen.
+    """
+    teile = re.split(r"(<mo>[()\[\]⌊⌋]</mo>|<(?:mfrac|munder|munderover|mover|mtable)\b)", mathml)
+    offen = []  # [Index, hoher Inhalt]
+    for i, teil in enumerate(teile):
+        if i % 2 == 0:
+            continue
+        if not teil.startswith("<mo>"):
+            offen = [[j, True] for j, _ in offen]
+        elif teil[4] in "([⌊":
+            offen.append([i, False])
+        elif offen:
+            j, hoch = offen.pop()
+            if not hoch:
+                for k in (i, j):
+                    teile[k] = teile[k].replace("<mo>", '<mo stretchy="false">')
+    return "".join(teile)
+
+
 class LernblattHTML:
     def __init__(self, titel, img_dir=".", profil="standard"):
         """`titel` ist der Fachname, sonst nichts. Dozent, Quelle und
@@ -469,6 +492,7 @@ class LernblattHTML:
             lambda m: f"<mtext>{'&nbsp;' * len(m[1])}{m[2]}{'&nbsp;' * len(m[3])}</mtext>",
             mathml,
         )
+        mathml = _feste_klammern(mathml)
         self._add(
             '<div class="formel"><math xmlns="http://www.w3.org/1998/Math/MathML" '
             f'display="block" aria-label="{html.escape(aria)}">{mathml}</math></div>'

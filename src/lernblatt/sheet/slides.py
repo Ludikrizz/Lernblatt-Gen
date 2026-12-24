@@ -25,6 +25,7 @@ SIZE_TOL = 0.6  # pt Toleranz, damit mehrzeilige Titel zusammenbleiben
 GAP = 2.2  # Zeilenabstand > GAP * Schriftgroesse => nicht mehr Titel
 
 HELLER_GRUND = 180  # mittlere Helligkeit 0-255, ab der ein Folienhintergrund entfällt
+FUSSZEILE = 0.95  # Text ab hier abwärts ist die Fußzeile der Folie
 TEMPLATE_ANTEIL = 0.8  # Pfad auf >= 80 % der Seiten an gleicher Stelle = Master
 
 

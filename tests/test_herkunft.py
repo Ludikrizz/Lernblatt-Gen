@@ -88,3 +88,17 @@ def test_a_changed_number_or_negation_is_reported(blatt, satz, geaendert):
         doc.save(Path(kursordner("Probe"), "sources", "slides", "02.pdf"))
     erwartet = [("Speicher", satz, geaendert)] if geaendert else []
     assert herkunft.pruefe(blatt(lambda lb: lb.para(satz))) == erwartet
+
+
+def test_a_definition_under_a_foreign_term_is_named(blatt):
+    with pymupdf.open() as doc:
+        s = doc.new_page()
+        s.insert_text((50, 60), "Ziel bei beiden: Austausch von Informationen im Weltmodell")
+        doc.save(Path(kursordner("Probe"), "sources", "slides", "02.pdf"))
+    text = "Austausch von Informationen im Weltmodell"
+
+    def funde(begriff):
+        return herkunft.falsche_begriffe(blatt(lambda lb: lb.glossar(begriff, text)))
+
+    assert funde("Koordination") == [("Koordination", "ziel bei beiden")]
+    assert funde("Ziel") == []

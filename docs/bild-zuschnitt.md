@@ -146,6 +146,11 @@ durchsuchbar und braucht mehr Platz. Siehe `markierungen.md`, Regel 1.
    Ausschnitt meist falsch: zieh das Rechteck bis um den Block herum und rendere neu.
    Ausnahme: Der Nutzer hat bewusst nur einen Teil des Bildes oder Absatzes umrahmt.
 
+   Dazu vergleicht der Befehl die Pixel knapp vor und hinter jeder Kante. Geht dort Schrift oder
+   eine Linie weiter, nennt er die Seite: `WARN Schrift oder Grafik läuft über den Rand: links`.
+   Logo und Linie im Folienkopf und die Fußzeile zählen nicht. Jede Warnung steht auch im Nachweis
+   des Crops, deshalb wiederholt `lernblatt check` sie als `SCHNITT`.
+
    Einen hellen Folienhintergrund lässt `crop` weg, damit der Ausschnitt auf weißem Papier
    sauber steht. `--full` behält ihn.
 

@@ -10,7 +10,8 @@ Markierte Folien: `markierungen.md`. Bildausschnitte: `bild-zuschnitt.md`.
 Skill und jeden Agenten. Sie geht jeder anderen Regel vor.
 
 1. **Folientext wörtlich übernehmen.** Erlaubt sind auswählen, gliedern, fett setzen und in
-   eine Tabelle ordnen. Verboten sind eigene Zusammenfassungen, Merksätze, Erklärungen,
+   eine Tabelle ordnen. Innerhalb einer Folie bleibt die Reihenfolge, auch bei Definitionen.
+   Zieh keine nach oben. Verboten sind eigene Zusammenfassungen, Merksätze, Erklärungen,
    Beispiele, Rechnungen und „typische Fehler“, auch wenn sie fachlich stimmen.
 2. **Mehr als Folientext gibt es nur auf Verlangen des Nutzers.** Es gibt 2 Auslöser: ein
    gelber Textmarker auf einem Begriff oder eine Notiz (auch ein `<mark>` im HTML), die eine
@@ -56,7 +57,8 @@ entsteht `standard`.
 
 - **Kürzen heißt weglassen, nie umformulieren.** `kurz` lässt ganze Stichpunkte weg. Was
   stehen bleibt, hat den Wortlaut der Folie. Definitionen kürzt keine Länge.
-- **Fällt in `kurz` eine Unterliste weg,** fällt ihr Label („Vorteile:“) mit weg.
+- **Fällt in `kurz` eine Unterliste weg,** fällt ihr Label („Vorteile:“) mit weg. Ein Satz
+  darüber bleibt nur, wenn er allein eine Aussage ist. „Variante 1“ ist keine.
 - **Fehlt in `kurz` ein Bild,** muss seine Aussage im Folientext stehen. Sonst bleibt das Bild.
 - **Nicht auffüllen.** Geben die Folien nicht mehr her und verlangt keine Markierung mehr,
   ist `ausfuehrlich` bei diesem Thema gleich `standard`.

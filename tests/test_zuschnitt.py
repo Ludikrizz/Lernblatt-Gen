@@ -67,7 +67,7 @@ def test_text_mostly_outside_the_box_is_left_out(seite):
     seite.draw_rect((200, 200, 400, 306), color=(0, 0, 0), fill=(0.6, 0.8, 1))
     crop = _crop(seite, (190, 190, 500, quelle.y0 + 3))
     assert crop.y1 <= quelle.y0 + 1 and crop.y1 > 295
-    assert zerschnitten(seite, crop) == []
+    assert not any("Textblock" in m for m in zerschnitten(seite, crop))
 
 
 def test_the_footer_never_joins_the_crop(seite):
@@ -308,3 +308,36 @@ def test_a_light_slide_background_is_left_out_of_the_crop(tmp_path, grau, bleibt
     with Image.open(tmp_path / "x-2.png") as bild:
         assert bild.getpixel((5, 5)) == ((grau,) * 3 if bleibt else (255, 255, 255))
         assert bild.getpixel((bild.width // 2, bild.height // 2)) == (200, 30, 30)
+
+
+def test_only_visible_content_across_the_edge_counts_as_cut():
+    bild = fitz.Pixmap(fitz.csRGB, (0, 0, 100, 100))
+    bild.clear_with(255)
+    bild.set_rect((40, 40, 60, 60), (0, 0, 0))
+    with fitz.open() as doc:
+        page = doc.new_page(width=700, height=540)
+        page.insert_image((100, 100, 300, 300), pixmap=bild)  # schwarz nur 180 bis 220
+        page.draw_line((400, 200), (500, 200))
+        # Der weiße Bildrand darf fehlen, das Quadrat und die Linie nicht.
+        assert zerschnitten(page, fitz.Rect(150, 150, 390, 250)) == []
+        links = "Schrift oder Grafik läuft über den Rand: links"
+        assert zerschnitten(page, fitz.Rect(200, 150, 390, 250)) == [links]
+        assert zerschnitten(page, fitz.Rect(450, 150, 600, 250)) == [links]
+        # Nur der Kopf der Folie zählt als Vorlage, nicht der Hintergrund hinter dem Inhalt.
+        page.draw_line((400, 50), (500, 50))
+        kopf, mitte = (400, 50, 500, 50), (400, 200, 500, 200)
+        assert zerschnitten(page, fitz.Rect(450, 20, 600, 90), {kopf}) == []
+        assert zerschnitten(page, fitz.Rect(450, 150, 600, 250), {mitte}) == [links]
+
+
+def test_a_line_that_is_only_touched_is_no_cut_but_a_split_paragraph_is():
+    with fitz.open() as doc:
+        page = doc.new_page(width=700, height=540)
+        page.insert_text((100, 200), ["Erste Zeile", "Zweite Zeile", "Dritte Zeile"], fontsize=14)
+        [zeilen] = textbloecke(page.get_textpage())
+        block = fitz.Rect(90, zeilen[0][0].y0 - 5, 300, zeilen[-1][0].y1 + 5)
+        assert zerschnitten(page, block) == []
+        nur_beruehrt = fitz.Rect(90, 100, 300, zeilen[0][0].y0 + 1)
+        assert zerschnitten(page, nur_beruehrt) == []
+        geteilt = fitz.Rect(90, 100, 300, zeilen[1][0].y0)
+        assert "Textblock nur zu" in zerschnitten(page, geteilt)[0]
