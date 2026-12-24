@@ -492,12 +492,23 @@ def test_a_note_keeps_the_words_the_student_sees(tmp_path):
         doc.save(pdf)
     with fitz.open(pdf) as doc:
         [first, note] = list(doc[0].annots())
-        doc.xref_set_key(
-            first.xref, "Contents", fitz.get_pdf_str("Nochmal in1 Satzdefinieren")
-        )
+        doc.xref_set_key(first.xref, "Contents", fitz.get_pdf_str("Nochmal in1 Satzdefinieren"))
         doc.xref_set_key(note.xref, "Contents", fitz.get_pdf_str("Neuer Wortlaut"))
         doc.saveIncr()
     marks, _ = lies(pdf)
     # Weicht der sichtbare Text ab, gilt der gespeicherte Wortlaut.
     assert [m["text"] for m in marks] == ["Nochmal in 1 Satz definieren", "Neuer Wortlaut"]
     assert [a["kind"] for a in marks[0]["actions"]] == ["explain"]
+
+
+def test_a_highlight_holds_only_its_own_words(tmp_path):
+    pdf = tmp_path / "deck.pdf"
+    with fitz.open() as doc:
+        page = doc.new_page()
+        page.insert_text((60, 100), "Der Encoder verdichtet jede Eingabe")
+        page.insert_text((60, 113), "naechste Zeile der Folie")
+        r = page.search_for("Encoder verdichtet")[0]
+        page.add_highlight_annot(fitz.Rect(r.x0, r.y0 + 3, r.x1, r.y1 - 1))
+        doc.save(pdf)
+    [mark] = lies(pdf)[0]
+    assert mark["text"] == "Encoder verdichtet"

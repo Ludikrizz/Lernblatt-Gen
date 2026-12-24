@@ -57,11 +57,12 @@ ROLLE = {
 TEMPLATE_ANTEIL = 0.8  # Pfad auf >= 80 % der Seiten an gleicher Stelle = Master
 MAX_FORMEL = 45.0  # pt; hoeher ist keine Klammer einer Formel mehr
 MIN_PFAD = 200.0  # pt^2; kleiner ist ein Strich, keine Grafik
+MIN_LINIE = 20.0  # pt; kuerzere Striche gehoeren zu Zeichen oder Pfeilspitzen
 MAX_TEXT = 1500  # Zeichen je Kasten im Report, danach gekuerzt
 FUSSZEILE = 0.95  # Text ab hier abwaerts ist die Fusszeile der Folie
 GANZ_DRIN = 0.98  # Flaechenanteil, ab dem ein Element als umschlossen gilt
 KAUM_DRIN = 0.05  # Nachbarbild, das nur in den Kasten hineinragt, zaehlt nicht
-FAST_DRIN = 0.9  # Bild, das der Kasten nur knapp anschneidet, bleibt ganz
+FAST_DRIN = 0.85  # Bild, das der Kasten nur knapp anschneidet, bleibt ganz
 FARBEN = {
     (1, 1, 0): "gelb",
     (1, 0, 0): "rot",
@@ -121,13 +122,21 @@ def farbe(an):
 
 
 def template_pfade(doc):
-    """Vektorpfade, die auf fast jeder Seite gleich liegen — Master, kein Inhalt."""
-    zaehler = Counter()
+    """Vektorpfade und Bilder, die auf fast jeder Seite gleich liegen — Master, kein Inhalt.
+
+    Ein Bild zählt nur, wenn auch sein Inhalt gleich ist. Gescannte Seiten sind gleich groß,
+    aber verschieden.
+    """
+    pfade, bilder = Counter(), Counter()
     for page in doc.pages():
-        for d in page.get_drawings():
-            zaehler[_rkey(d["rect"])] += 1
+        pfade.update({_rkey(d["rect"]) for d in page.get_drawings()})
+        bilder.update(
+            {(_rkey(fitz.Rect(i["bbox"])), i["digest"]) for i in page.get_image_info(hashes=True)}
+        )
     grenze = max(2, TEMPLATE_ANTEIL * doc.page_count)
-    return {k for k, n in zaehler.items() if n >= grenze}
+    return {k for k, n in pfade.items() if n >= grenze} | {
+        k for (k, _), n in bilder.items() if n >= grenze
+    }
 
 
 def _eigen(page):
@@ -150,27 +159,92 @@ def _formelzeichen(d, zeilen) -> bool:
     return sum((z & r).get_area() for z in zeilen if z.intersects(r)) >= 0.3 * r.get_area()
 
 
+def _unterstreicht(linie: fitz.Rect, zeilen) -> bool:
+    """Strich direkt unter einer Textzeile und nicht länger als sie, auch ein Bruchstrich."""
+    return linie.width > linie.height and any(
+        abs(linie.y0 - z.y1) <= 5 and linie.x0 >= z.x0 - 3 and linie.x1 <= z.x1 + 3 for z in zeilen
+    )
+
+
+def _linienbilder(linien: list[fitz.Rect], teile: list[fitz.Rect]) -> list[fitz.Rect]:
+    """Gitter aus verbundenen Linien, dazu einzelne Linien direkt an einer Grafik.
+
+    Eine einzelne Trennlinie zwischen zwei Absätzen ist keine Grafik.
+    """
+    gruppen: list[list[fitz.Rect]] = []
+    for linie in linien:
+        nah = [g for g in gruppen if any(linie.intersects(r + (-2, -2, 2, 2)) for r in g)]
+        gruppen = [g for g in gruppen if g not in nah] + [[linie, *(r for g in nah for r in g)]]
+    out = []
+    for gruppe in gruppen:
+        gitter = len({r.width > r.height for r in gruppe}) == 2
+        if gitter:
+            out.append(umhuelle(gruppe))
+        else:
+            out += [r for r in gruppe if any(r.intersects(t + (-10, -10, 10, 10)) for t in teile)]
+    return out
+
+
+def _textflaeche(d, zeilen) -> bool:
+    """Farbige Fläche, die nur einen Satz hinterlegt."""
+    if d.get("fill") is None or len(d["items"]) > 8:
+        return False
+    text = [t for z, t in zeilen if anteil_drin(z, d["rect"]) >= FAST_DRIN]
+    return any(len(t.split()) >= 4 for t in text)
+
+
 def grafik_teile(page, template, clip=None, *, textpage=None):
     """[Rechteck] der gezeichneten/eingebetteten Grafik, optional auf clip begrenzt."""
+
+    def drin(r):
+        return clip is None or (r.intersects(clip) and not 0 < anteil_drin(r, clip) < KAUM_DRIN)
+
     eigen = _eigen(page)
     seite = page.rect * page.derotation_matrix
-    out = [fitz.Rect(i["bbox"]) & seite for i in page.get_image_info()]
+    bilder = [
+        r & seite
+        for i in page.get_image_info()
+        if _rkey(r := fitz.Rect(i["bbox"])) not in template and drin(r & seite)
+    ]
     pfade = [
         d
         for d in page.get_drawings()
         if _rkey(d["rect"]) not in template
-        and abs(d["rect"].get_area()) >= MIN_PFAD
         and not any(_nah(d["rect"], e) for e in eigen)
         # Weisse Flaeche ohne sichtbaren Rand verdeckt nur etwas.
         and not (d.get("fill") == (1.0, 1.0, 1.0) and d.get("color") in (None, (1.0, 1.0, 1.0)))
     ]
-    if pfade:
-        textpage = textpage if textpage is not None else _folientext(page)
-        zeilen = [z for block in textbloecke(textpage) for z, _ in block]
-        out += [d["rect"] for d in pfade if not _formelzeichen(d, zeilen)]
-    if clip is not None:
-        out = [r for r in out if r.intersects(clip) and not 0 < anteil_drin(r, clip) < KAUM_DRIN]
-    return out
+    if not pfade:
+        return bilder
+    textpage = textpage if textpage is not None else _folientext(page)
+    text = [z for block in textbloecke(textpage) for z in block]
+    zeilen = [z for z, _ in text]
+    flaechen = [
+        d
+        for d in pfade
+        if abs(d["rect"].get_area()) >= MIN_PFAD
+        and drin(d["rect"])
+        and not _formelzeichen(d, zeilen)
+    ]
+    teile = bilder + [d["rect"] for d in flaechen]
+    linien = [
+        # Eine Linie ohne Höhe schneidet nichts, deshalb bekommt sie etwas Rand.
+        r + (-0.5, -0.5, 0.5, 0.5)
+        for d in pfade
+        if min((r := d["rect"]).width, r.height) <= 3
+        and max(r.width, r.height) >= MIN_LINIE
+        and not _unterstreicht(r, zeilen)
+    ]
+    linien = [r for r in _linienbilder(linien, teile) if drin(r)]
+    if (
+        clip is not None
+        and not bilder
+        and not linien
+        and len({_rkey(d["rect"]) for d in flaechen}) <= 2
+        and all(_textflaeche(d, text) for d in flaechen)
+    ):
+        return []
+    return teile + linien
 
 
 class _Text(NamedTuple):
@@ -247,7 +321,7 @@ def _ohne(crop: fitz.Rect, fremd: fitz.Rect) -> fitz.Rect:
     return max(seiten, key=lambda s: 0 if s.is_empty else s.get_area())
 
 
-def mit_beschriftung(page, kasten, huelle, *, textpage=None):
+def mit_beschriftung(page, kasten, huelle, *, textpage=None, template=frozenset()):
     """Huelle erweitert um y-ueberlappende Beschriftungen — oder None.
 
     Text im Kasten auf derselben Hoehe wie die Grafik ist ihre Beschriftung, ebenso ein
@@ -266,9 +340,15 @@ def mit_beschriftung(page, kasten, huelle, *, textpage=None):
             drin.append(t.rect)
             out |= _crop_rect(t.rect)
         eigene = [t for t in eigene if t not in dabei]
-        dabei = [t for t in eigene if anteil_drin(t.rect, out) > 1 - GANZ_DRIN]
+        dabei = [
+            t
+            for t in eigene
+            if anteil_drin(t.rect, out) > 1 - GANZ_DRIN
+            # Ein Pfeil ist zu schmal für die Labels an seinen Enden, erst mit Text passt es.
+            or (huelle.width < MIN_LINIE and _gehoert_zur_grafik(t, out))
+        ]
     bilder = [fitz.Rect(i["bbox"]) for i in page.get_image_info()]
-    bilder = [b for b in bilder if anteil_drin(b, kasten) >= FAST_DRIN]
+    bilder = [b for b in bilder if _rkey(b) not in template and anteil_drin(b, kasten) >= FAST_DRIN]
     for r in fremde:
         if anteil_drin(r, out) <= 1 - GANZ_DRIN or any(anteil_drin(r, b) > 0.5 for b in bilder):
             continue
@@ -308,7 +388,7 @@ def inhalt(page, rect, template, *, textpage=None):
                 huelle |= r & page.rect  # Bild ragt nur knapp ueber den Kasten
     # Bei einer reinen Grafik gibt es keine separate Beschriftung. Text, der
     # innerhalb der Grafik gezeichnet ist, bleibt Teil des normalen Grafik-Crops.
-    beschr = mit_beschriftung(page, rect, huelle, textpage=textpage)
+    beschr = mit_beschriftung(page, rect, huelle, textpage=textpage, template=template)
     return txt, teile, huelle, beschr
 
 
@@ -318,8 +398,24 @@ def _notiztext(an: fitz.Annot) -> str:
     if an.type[1] != "FreeText":
         return text
     # Manche PDF-Programme lassen den Zeilenwechsel weg: "in1 satzdefinieren".
-    sichtbar = an.get_text().split()
+    sichtbar = str(an.get_text()).split()
     return " ".join(sichtbar) if "".join(sichtbar) == "".join(text.split()) else text
+
+
+def _markierte_woerter(an: fitz.Annot, textpage: fitz.TextPage) -> str:
+    """Die Wörter unter einem Textmarker, ohne angeschnittene Nachbarn."""
+    punkte = an.vertices or []
+    flaechen = [fitz.Quad(punkte[i : i + 4]).rect for i in range(0, len(punkte) - 3, 4)]
+    zeilen: dict[tuple, list[str]] = {}
+    for *box, wort, block, zeile, _ in textpage.extractWORDS():
+        r = fitz.Rect(box)
+        mitte = (r.y0 + r.y1) / 2
+        if any(
+            f.y0 <= mitte <= f.y1 and min(r.x1, f.x1) - max(r.x0, f.x0) > 0.5 * r.width
+            for f in flaechen
+        ):
+            zeilen.setdefault((block, zeile), []).append(wort)
+    return "\n".join(" ".join(w) for w in zeilen.values())
 
 
 def _enger_rahmen(kasten: fitz.Rect, notiz: fitz.Rect) -> bool:
@@ -373,6 +469,8 @@ def _seitenmarkierungen(page: fitz.Page, nr: int, template, textpage: fitz.TextP
             mark["frame"] = _rkey(annotationen[rahmen - 1].rect) if rahmen is not None else None
         else:
             txt, teile, huelle, beschr = inhalt(page, an.rect, template, textpage=textpage)
+            if rolle == "Textmarker":
+                txt = _markierte_woerter(an, textpage) or txt
             if text.strip():
                 mark["randnotiz"] = text
             mark.update(

@@ -6,7 +6,7 @@ stark unterbrochene Rahmen findet die Suche nicht.
 """
 
 import pymupdf as fitz
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
 DPI = 100
 PX = DPI / 72  # Pixel je Punkt
@@ -49,6 +49,12 @@ def _anteil(maske, box):
     return teil.histogram()[255] / max(1, teil.width * teil.height)
 
 
+def _markergelb(bild, maske, box):
+    """Textmarker sind reines Gelb. Orange, Hellgelb und Gelbgrün gehören zur Folie."""
+    r, g, b = ImageStat.Stat(bild.crop(box), maske.crop(box)).mean
+    return 0.93 * r <= g <= 1.07 * r and b < 0.55 * g
+
+
 def _gross(box, mindest):
     return box[2] - box[0] >= mindest[0] * PX and box[3] - box[1] >= mindest[1] * PX
 
@@ -80,7 +86,8 @@ def kandidaten(page: fitz.Page) -> tuple[list[tuple[str, tuple[int, int, int, in
     Native Markierungen zählen nicht, sie werden vor der Suche ausgeblendet.
     """
     pix = page.get_pixmap(dpi=DPI, annots=False)
-    r, g, b = Image.frombytes("RGB", (pix.width, pix.height), pix.samples).split()
+    bild = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    r, g, b = bild.split()
     rot = ImageChops.subtract(r, ImageChops.lighter(g, b))
     gelb = ImageChops.subtract(ImageChops.darker(r, g), b)
     funde, alle = [], True
@@ -91,7 +98,11 @@ def kandidaten(page: fitz.Page) -> tuple[list[tuple[str, tuple[int, int, int, in
         for box in boxen:
             fund = None
             if art == "Textmarker":
-                if _gross(box, MIN_MARKER) and _anteil(maske, box) >= MARKER_VOLL:
+                if (
+                    _gross(box, MIN_MARKER)
+                    and _anteil(maske, box) >= MARKER_VOLL
+                    and _markergelb(bild, maske, box)
+                ):
                     fund = art
             elif _ist_rahmen(maske, box):
                 fund = art

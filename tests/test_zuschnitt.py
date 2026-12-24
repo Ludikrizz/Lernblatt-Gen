@@ -3,7 +3,7 @@
 import pymupdf as fitz
 import pytest
 
-from lernblatt.analysis.annotations import inhalt
+from lernblatt.analysis.annotations import inhalt, template_pfade
 from lernblatt.sheet.render import zerschnitten
 from lernblatt.sheet.slides import textbloecke
 
@@ -173,3 +173,101 @@ def test_a_block_that_starts_mid_sentence_keeps_its_first_line(seite):
     seite.insert_text((410, 206), "Der nächste Punkt der Folie", fontsize=12)
     bloecke = textbloecke(seite.get_textpage())
     assert _crop(seite, (150, 100, 690, 450)).y0 <= bloecke[0][0][0].y0
+
+
+def _bild(farbe):
+    pix = fitz.Pixmap(fitz.csRGB, (0, 0, 8, 8))
+    pix.set_rect(pix.irect, farbe)
+    return pix
+
+
+def test_a_repeated_background_image_is_no_graphic():
+    """Manche Vorlagen zeichnen den Folienhintergrund als Bildstreifen auf jede Seite."""
+    with fitz.open() as doc:
+        for nr in range(4):
+            page = doc.new_page(width=700, height=540)
+            page.insert_image((20, 100, 690, 220), pixmap=_bild((200, 210, 240)), keep_proportion=0)
+            page.insert_text((80, 160), f"Nur Text im Kasten {nr}")
+        page.insert_image((400, 300, 500, 380), pixmap=_bild((9, 9, 9)))
+        template = template_pfade(doc)
+        assert inhalt(doc[0], fitz.Rect(70, 120, 600, 200), template)[1:] == ([], None, None)
+        [bild] = inhalt(page, fitz.Rect(70, 120, 600, 400), template)[1]
+        assert (bild.x0, bild.x1) == (410, 490) or bild.x0 >= 400
+
+
+def test_scanned_pages_of_equal_size_stay_graphics():
+    with fitz.open() as doc:
+        for nr in range(4):
+            page = doc.new_page(width=700, height=540)
+            page.insert_image(page.rect, pixmap=_bild((nr, 90, 90)), keep_proportion=0)
+        assert len(inhalt(page, fitz.Rect(70, 120, 600, 400), template_pfade(doc))[1]) == 1
+
+
+def _leer():
+    return fitz.open().new_page(width=700, height=540)
+
+
+def test_a_table_of_thin_lines_is_one_graphic():
+    page = _leer()
+    page.draw_line((90, 150), (500, 150))
+    page.draw_line((200, 120), (200, 300))
+    page.insert_text((100, 140), "Spieler")
+    page.insert_text((100, 200), "mogelt")
+    page.insert_text((300, 200), "(5,0)")
+    _, teile, _, crop = inhalt(page, fitz.Rect(80, 100, 600, 320), set())
+    assert [(round(r.x0), round(r.x1)) for r in teile] == [(90, 500)]
+    assert crop is None or crop.y1 >= 300
+
+
+def test_underlines_and_separators_are_no_graphic():
+    page = _leer()
+    page.insert_text((100, 140), "Unterstrichener Begriff")
+    breite = page.search_for("Unterstrichener Begriff")[0].x1
+    page.draw_line((100, 143), (breite, 143))
+    page.draw_line((90, 250), (600, 250))
+    assert inhalt(page, fitz.Rect(80, 100, 650, 320), set())[1] == []
+
+
+def test_an_arrow_beside_a_graphic_belongs_to_it(seite):
+    seite.draw_line((160, 250), (195, 250))
+    assert _crop_oder_huelle(seite, (100, 190, 450, 310)).x0 <= 160
+
+
+def _crop_oder_huelle(page, kasten):
+    _, _, huelle, beschriftet = inhalt(page, fitz.Rect(kasten), set())
+    return beschriftet or huelle
+
+
+@pytest.mark.parametrize("flaechen", [1, 2])
+def test_a_coloured_panel_behind_text_is_no_graphic(flaechen):
+    page = _leer()
+    for i in range(flaechen):
+        page.draw_rect((90, 120 + 80 * i, 500, 170 + 80 * i), fill=(0.8, 0.9, 1), color=None)
+        page.insert_text((100, 150 + 80 * i), "Ein ganzer Satz auf farbigem Grund")
+    text, teile, *_ = inhalt(page, fitz.Rect(80, 100, 600, 320), set())
+    assert teile == [] and "farbigem Grund" in text
+
+
+def test_boxes_joined_by_an_arrow_stay_a_graphic():
+    page = _leer()
+    for x in (90, 350):
+        page.draw_rect((x, 120, x + 180, 170), fill=(0.8, 0.9, 1))
+        page.insert_text((x + 5, 150), "Agent nimmt Umwelt wahr")
+    page.draw_line((270, 145), (350, 145))
+    assert len(inhalt(page, fitz.Rect(80, 100, 600, 320), set())[1]) >= 2
+
+
+def test_an_empty_or_short_labelled_shape_stays_a_graphic(seite):
+    seite.insert_text((250, 250), "Agent")
+    assert len(inhalt(seite, fitz.Rect(190, 190, 410, 310), set())[1]) == 1
+
+
+def test_labels_at_both_ends_of_an_arrow_stay_with_it():
+    page = _leer()
+    page.insert_text((180, 140), "Auftrag")
+    page.draw_line((200, 145), (200, 200))
+    page.draw_polyline([(192, 200), (208, 200), (200, 218), (192, 200)], fill=(0, 0, 0))
+    page.insert_text((260, 180), "bestimmt, welcher Dienst den Auftrag bekommt")
+    page.insert_text((180, 232), "Dienst")
+    crop = _crop_oder_huelle(page, (100, 100, 600, 300))
+    assert crop.y0 <= 132 and crop.y1 >= 232
