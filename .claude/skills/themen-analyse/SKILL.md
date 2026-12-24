@@ -153,7 +153,7 @@ nach `data/<Fach>/work/cache/` — alles dort ist wegwerfbar und in Sekunden neu
   p7: Kleinste Quadrate als Grundlage
   p10-12 (final p12): Gradientenabstieg
   ```
-  `p10-12 (final p12)` = Folgeseiten mit gleichem Titel, also eine Animations-
+  `p10-12 (final p12)` = Folgeseiten mit gleichem Titel, deren Text wächst, also eine Animations-
   Bau-Folge; **p12 ist die finale Stufe** und die Folie für Stufe 2.
 
 Der Titel ist die **größte Schrift oben** auf der Folie, nicht die erste Textzeile.
@@ -184,6 +184,9 @@ Themenliste folgt.
 | **Textmarker** | Eigenes Thema mit Aufgabentyp `Wissen`. Der Nutzer will den Begriff erklärt bekommen, nicht den Satz drumherum. |
 | **Notiz** | Anweisung, nie Fachinhalt. Mach aus jedem Einzelauftrag ein Thema oder eine Zeile in der Empfehlungs-Begründung, mit Wortlaut und Ziel. |
 | **nichts markiert** (im markierten Deck) | Kein Thema. Der Nutzer hat die Seite bewusst ausgelassen. |
+
+Schreib jeden Textmarker und jede Notiz mit Kennung, Ziel und geplantem Einbauort nach
+`data/<Fach>/work/analyses/markierungen.md`. Der Generator hakt sie dort ab.
 
 **Aufträge mit Status `review` gehören vor die Freigabe.** Liste sie über der Tabelle
 unter `Offene Aufträge`: Wortlaut, Seite, Grund und mögliche Ziele. Frag den Nutzer
@@ -220,7 +223,7 @@ nötigem Vorwissen in die Aufgaben-Liste. `lernblatt extract` ordnet diese Datei
 als `KL_*.md` ein, damit sie im Graphen als Klausurquelle zählt. Prüfe, dass sie
 unter `cache/text/KL_*.md` auftaucht.
 
-Schreib dabei eine **Aufgaben-Liste** mit, je Aufgabe:
+Schreib dabei eine **Aufgaben-Liste** nach `data/<Fach>/work/analyses/aufgaben.md`, je Aufgabe:
 `Art (Transfer/Wissen) | Form | gefragtes Thema | Vorwissen zum Lösen`.
 Formen: rechnen, Query schreiben, modellieren, Definition, erklären, Multiple
 Choice, Auflistung, Grafik beschriften. Die Spalte *Vorwissen* ist wichtiger als
@@ -278,7 +281,8 @@ Konsequenz für Schritt 7 und 8:
 Das ist der Normalfall bei neuen Kursen. Dann:
 - Signal 1 entfällt, Signal 2 (Übungen) wird das stärkste. Übungsaufgaben sagen die
   Transferaufgaben am zuverlässigsten vorher.
-- Rang aus Kopplung (Signal 3) und Folien-Umfang je Thema ableiten.
+- Rang ohne Klausur: `Sehr hoch` für den Stoff einer Übungsaufgabe und was man zum Lösen
+  braucht, `Hoch` für markierte Themen mit hohem Grad, sonst `Mittel`. Die Spalte `KL` entfällt.
 - Nach Aufgabenformen im Vorlesungsmaterial suchen: Folien mit „Aufgabe",
   „Beispiel", „Übung", durchgerechnete Beispiele, Klausurhinweis-Folien.
 - **Schreib in die Ausgabe, dass Signal 1 fehlt.** Der Nutzer soll wissen, worauf
@@ -300,13 +304,15 @@ Starter erzeugen, dann von Hand verdichten:
 uv run lernblatt graph "<Fach>" --init
 ```
 Das schreibt `data/<Fach>/work/planning/terms.txt` mit den Roh-Titeln (in einem Testkurs
-326, davon ist der Großteil Müll). Kürze auf ~20–50 echte Themen und gib je Thema die
+326, davon ist der Großteil Müll). Kürze auf ~20–50 echte Themen, bei einem durchgehend
+markierten Kurs auch mehr, und gib je Thema die
 **Suchwörter** an — Synonyme, englische Begriffe, Abkürzungen, typische
 Code-Schnipsel:
 ```
 Gradientenabstieg: gradient descent, gradientenabstieg, lernrate
 Datenqualität-Metriken: metrik, completeness, accuracy, vollständigkeit
 ```
+Der letzte Doppelpunkt trennt Thema und Suchwörter. `Beispiel: Kiva: lager, regal` ist erlaubt.
 Ohne Suchwörter findet der Abgleich nur wörtliche Titel-Treffer. Nimm die Begriffe
 aus Schritt 3 und 4 mit auf — auch Themen, die nur in der Klausur einen Namen haben.
 
@@ -381,19 +387,31 @@ fachfremdes Bild oder Beispiel-Datensatz) und gib das Ergebnis als eigenen Block
 mit Rang `Bonus` aus — zuletzt lernen, Aufwand klein halten.
 
 ### 8. Relevanz-Tabelle ausgeben
-Schreibe `data/<Fach>/work/planning/themenliste.md` und lege sie dem Nutzer vor:
+Schreibe `data/<Fach>/work/planning/themenliste.md` und lege sie dem Nutzer vor. Aufbau der Datei:
+
+1. `Freigabe: offen`. Nach der Freigabe steht dort, wer sie wann erteilt hat.
+2. `## Quellenlage` und die Rechnung zum Budget.
+3. `## Aufgaben`, getrennt nach Transfer und Wissensabfrage, mit Folien je Aufgabe.
+4. `## Offene Aufträge`: Notizen und Textmarker auf `review`, mit Wortlaut, Grund und Vorschlag.
+5. `## Themen` mit der Tabelle, danach `## Optional` und `## Offene Punkte`.
+
 ```markdown
 | # | Thema | Folien | KL | UE | Grad | Rolle | Aufgabentyp | Rang | Empfehlung |
 |---|-------|--------|----|----|------|-------|-------------|------|-----------|
 ```
-Zwei Spalten kommen nur dazu, wenn es sie zu füllen gibt — eine leere Spalte kostet
+`KL` und `UE` sind die Seitentreffer aus `graph.md`. Welche Aufgabe das Thema braucht, steht in der
+Aufgaben-Liste. Zwei Spalten kommen nur dazu, wenn es sie zu füllen gibt — eine leere Spalte kostet
 Breite und sagt nichts:
 - **`Mark`** wenn Signal 0 etwas gefunden hat: `★` für ein markiertes Thema, dazu
   Seite und Typ in der Folien-Spalte.
 - **`Δ`** im Fortschreib-Modus: `neu`, `↑ Hoch→Sehr hoch (Übung 9)`, sonst leer.
 
 - **Folien:** Deck + finale Seite(n), z.B. `03 p12, p18`. Stufe 2 rendert daraus.
-  Bei einer Kasten-Markierung das Rechteck dazu: `03 p12 (Kasten 72,200–300,320)`.
+  Bei einer Kasten-Markierung die Kennung aus `markierungen.md` dazu: `03 p12 m1`. Text oder
+  Bild und das Crop-Rechteck stehen dort und müssen nicht abgeschrieben werden. Weichst du von
+  der Empfehlung ab, schreib dein Rechteck und den Grund dazu.
+- **Layout-Notizen** („nebeneinander“, „Bild daneben“) sind kein Thema. Ihr Wortlaut steht in der
+  Empfehlung des Themas, zu dem sie gehören.
 - **Rang:** `Sehr hoch` (Klausur-Aufgabentyp oder Voraussetzung dafür) > `Hoch`
   (in Klausur/Übung genannt, in der Begriffsliste des Dozenten, oder hoher Grad) >
   `Mittel` (nur Folien, aber Wissensabfrage-Kandidat) > `Niedrig`.
@@ -424,6 +442,8 @@ Klausurbezug hat:**
 - Rang `Niedrig`.
 - Rang `Mittel`, bei dem Schritt 7 **kein** Wissensabfrage-Potenzial gefunden hat.
 - `Hintergrund` oder `Ausreißer` ohne Wissensabfrage-Potenzial.
+
+Sind alle Decks markiert, bleibt `optional` meist leer. Das ist richtig so.
 
 **Nie auf `optional`, egal wie die Zahl steht:**
 - Rang `Sehr hoch` und `Hoch` — ohne Ausnahme.
@@ -486,7 +506,7 @@ hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
 - **Token-Bewusstsein:** Extraktion bleibt lokal. In den Context kommen nur
   `KL_*`/`UE_*`, `slide_titles.txt` und `graph.md` — nie die Folien-PDFs und nie
   die `VL_*.md` am Stück.
-- Parser liefern Kandidaten. Das aktuelle OpenAI-Modell entscheidet weiterhin,
+- Parser liefern Kandidaten. Das Sprachmodell entscheidet weiterhin,
   was relevant ist, welcher Ausschnitt passt und ob der fertige Crop verständlich ist.
 - **`data/<Fach>/work/cache/` ist wegwerfbar.** `work/planning/`, `work/analyses/` und `work/build/`
   bleiben erhalten. Das vollständige Layout steht in `data/README.md`.

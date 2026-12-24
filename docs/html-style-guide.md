@@ -182,6 +182,9 @@ schließt ihn. Aufeinanderfolgende `bullet` bilden ebenso eine Liste.
 er erlaubt ist, steht in `style-guide.md`, Abschnitt 1. `lernblatt check` meldet eigenen Text
 an jeder anderen Stelle.
 
+`auftrag("<Deck> p<Seite> <Kennung>")` hält fest, dass dieser Abschnitt einen Textmarker oder
+eine Notiz erledigt. Im Blatt ist davon nichts zu sehen.
+
 `with neben(bild, anteil):` setzt den Text darin links und das Bild rechts mit `anteil` der
 Breite. Nutze es für jedes Bild unter rund 55 % Breite. Auf dem Handy und in `kurz` steht das
 Bild darunter. Verschachtele keine Kästen. `raw(markup)` ist die Notluke für inline-SVG — sparsam,
@@ -193,6 +196,7 @@ nur für Grafiken gedacht, die **nicht** von den Folien stammen.
 
 | Meldung | Bedeutung |
 |---|---|
+| `FEHLT` | Markierte Zeile, Grafik oder ein Auftrag ist nicht im Blatt angekommen |
 | `DOPPELT` | Text steht im Bild und noch einmal im HTML |
 | `EIGENTEXT` | Satz steht nicht auf den Folien und nicht in `ergaenzt()` |
 | `LEER` | mehr als 20 % der gedruckten Seite sind unten leer |

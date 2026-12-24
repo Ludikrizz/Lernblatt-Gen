@@ -53,7 +53,7 @@ Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
    ausdrücklicher Nutzerfreigabe; bei „frag nach“ fragst du zuerst.
 7. Prüfe die Abdeckungsliste: Jedes Übungs- und Klausurthema hat eine Folie im Lernblatt oder
    steht unter `Offene Punkte`. Führe danach `py_compile`, den Build und `lernblatt check` für
-   den Bilderordner und jedes HTML aus. Behebe `EIGENTEXT`, `DOPPELT`, `NEBEN` und `LEER` wie im
+   den Bilderordner und jedes HTML aus. Behebe `FEHLT`, `EIGENTEXT`, `DOPPELT`, `NEBEN` und `LEER` wie im
    Skill beschrieben. Fülle Leerraum nie mit eigenem Text. Mach zuletzt die Sichtprüfung.
 
 ## Abschlusskriterium
