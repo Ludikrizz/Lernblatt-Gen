@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -41,18 +42,19 @@ def _fliesstext_woerter(md):
     return len(BILDTEXT.sub(" ", md or "").split())
 
 
-def page_titles(pdf):
-    """{Seite (1-basiert): Titel}. Titel = groesste Schrift, oberste Zeile;
-    y ist bottom-up, grosses y = weit oben. Bild-Platzhalter (item_type 'image',
-    font_size 0) sind kein Text und fallen raus."""
+def _titel_und_text(pdf):
+    """{Seite (1-basiert): (Titel, [Zeile unter dem Titel])}. Titel = groesste Schrift,
+    oberste Zeile; y ist bottom-up, grosses y = weit oben. Bild-Platzhalter (item_type
+    'image', font_size 0) sind kein Text und fallen raus."""
     by_page = {}
     for it in pi.extract_text_with_positions(pdf):
         by_page.setdefault(it.page, []).append(it)
     out = {}
     for p, its in by_page.items():
-        cand = [i for i in its if i.item_type == "text" and len(i.text.strip()) > 1]
+        text = [i for i in its if i.item_type == "text"]
+        cand = [i for i in text if len(i.text.strip()) > 1]
         if not cand:
-            out[p] = ""
+            out[p] = "", []
             continue
         mx = max(i.font_size for i in cand)
         same = sorted((i for i in cand if i.font_size >= mx - SIZE_TOL), key=lambda i: (-i.y, i.x))
@@ -60,27 +62,61 @@ def page_titles(pdf):
         for c in same:  # mehrzeilige Titel ja, Seitenmitte nein
             if last is not None and last - c.y > mx * GAP:
                 break
-            parts.append(c.text.strip())
+            parts.append(c)
             last = c.y
-        out[p] = " ".join(parts)[:90]
+        zeilen = {}
+        for i in sorted((i for i in text if i not in parts), key=lambda i: (-i.y, i.x)):
+            zeilen.setdefault(round(i.y), []).append(i.text.strip())
+        out[p] = (
+            " ".join(c.text.strip() for c in parts)[:90],
+            [" ".join(z) for z in zeilen.values()],
+        )
     return out
+
+
+def page_titles(pdf):
+    """{Seite (1-basiert): Titel}."""
+    return {p: titel for p, (titel, _) in _titel_und_text(pdf).items()}
 
 
 def _key(t):
     return t.lower().rstrip(" .:0123456789")
 
 
-def topic_blocks(titles, n):
-    """[(Titel, [Seiten], finale Seite)] — Folgeseiten mit gleichem Titel = 1 Thema,
-    die letzte ist die finale Animations-Bau-Stufe."""
-    out = []
+def folien_themen(pdf):
+    """[(Titel, [Seiten])]. Die letzte Seite ist die finale Animations-Bau-Stufe.
+
+    Eine Folgeseite mit gleichem Titel ist nur dann eine Bau-Stufe, wenn sie Text und
+    Bilder der vorigen enthält. Manche Kurse schreiben dieselbe Kapitelüberschrift auf jede Folie. Dann
+    unterscheidet die erste Zeile unter dem Titel die Themen.
+    """
+    import pymupdf
+
+    with pymupdf.open(pdf) as doc:
+        n = doc.page_count
+        bilder = [{i["digest"] for i in s.get_image_info(hashes=True)} for s in doc.pages()]
+    seiten = _titel_und_text(pdf)
+    # Kopf- und Fußzeilen stehen auf fast jeder Seite und sagen nichts über den Inhalt.
+    haeufig = Counter(z for _, zeilen in seiten.values() for z in set(zeilen))
+    grenze = max(3, 0.5 * n)
+    bloecke = []  # [Titel, Seiten, erste Zeile, Wörter der letzten Seite]
     for p in range(1, n + 1):
-        t = titles.get(p, "")
-        if out and t and _key(t) == _key(out[-1][0]):
-            out[-1][1].append(p)
-        else:
-            out.append([t, [p]])
-    return [(t, ps, ps[-1]) for t, ps in out]
+        titel, zeilen = seiten.get(p, ("", []))
+        inhalt = [z for z in zeilen if haeufig[z] < grenze and re.search(r"[^\W\d_]{2}", z)]
+        worte = {w for z in inhalt for w in re.findall(r"[^\W\d_]{2,}", z.lower())}
+        if bloecke and titel and _key(titel) == _key(bloecke[-1][0]):
+            vorher = bloecke[-1][3]
+            if len(vorher & worte) >= 0.9 * len(vorher) and bilder[p - 2] <= bilder[p - 1]:
+                bloecke[-1][1].append(p)
+                bloecke[-1][2] = bloecke[-1][2] or (inhalt[0] if inhalt else "")
+                bloecke[-1][3] = worte
+                continue
+        bloecke.append([titel, [p], inhalt[0] if inhalt else "", worte])
+    gleiche = Counter(_key(titel) for titel, *_ in bloecke)
+    return [
+        (f"{titel} · {zeile[:60]}" if titel and zeile and gleiche[_key(titel)] > 1 else titel, ps)
+        for titel, ps, zeile, _ in bloecke
+    ]
 
 
 def _visual_pages(pdf, pages):
@@ -262,15 +298,15 @@ def main(fach):
     with open(mp, "w", encoding="utf-8") as fh:
         fh.write("# Ein Thema je Zeile. 'final pN' = vollstaendige Animations-Bau-Stufe.\n")
         for base, path, n in decks:
-            blocks = topic_blocks(page_titles(path), n)
+            blocks = folien_themen(path)
             ges += n
             them += len(blocks)
             fh.write(f"\n### {base} ({n} Seiten, {len(blocks)} Themen)\n")
-            for titel, pages, final in blocks:
+            for titel, pages in blocks:
                 span = (
                     f"p{pages[0]}"
                     if len(pages) == 1
-                    else f"p{pages[0]}-{pages[-1]} (final p{final})"
+                    else f"p{pages[0]}-{pages[-1]} (final p{pages[-1]})"
                 )
                 fh.write(f"{span}: {titel}\n")
     print(f"{ges} Seiten -> {them} Themen.")
@@ -315,14 +351,13 @@ def _selftest():
         assert titles[3] == "Regression als Grundlage", titles
         assert titles[4] == "Gradient descent mechanism (steps)", titles[4]
         assert not any(t.startswith("[Image") for t in titles.values()), "Bild-Platzhalter im Titel"
-        assert topic_blocks(titles, len(titles))[0] == ("Einfuehrung", [1, 2], 2)
+        themen = folien_themen(pdf)
+        assert themen[0] == ("Einfuehrung", [1, 2]), themen
         res = pi.extract_pages_markdown(pdf)
         assert res.pages[2].markdown.strip(), "Seite 3 ohne Markdown"
         assert "Hörsaal" in pi.extract_pages_markdown(pdf, [4]).pages[0].markdown, (
             "Umlaut-Encoding kaputt"
         )
-    blocks = topic_blocks({1: "A", 2: "A", 3: "B"}, 3)
-    assert blocks == [("A", [1, 2], 2), ("B", [3], 3)], blocks
 
     from PIL import Image, ImageDraw
 
@@ -336,8 +371,7 @@ def _selftest():
         output = open(dest, encoding="utf-8").read()
         assert recovered and "OCR erkennt Text 123" in output, (recovered, errors, output)
     print(
-        f"selftest ok - {len(topic_blocks(titles, len(titles)))} Themen aus "
-        f"{len(titles)} Seiten, Umlaute ok, OCR-Fallback ok"
+        f"selftest ok - {len(themen)} Themen aus {len(titles)} Seiten, Umlaute ok, OCR-Fallback ok"
     )
 
 
