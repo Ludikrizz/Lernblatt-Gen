@@ -166,8 +166,11 @@ def _bild_gezeigt(fach, pdf, seite, mark, abschnitte):
     return None
 
 
-def _kasten(fach, pdf, seite, mark, spans, abschnitte):
-    """(Spur, Gründe, ganz, Grund für eine andere Reihenfolge) für einen Inhaltskasten."""
+def _kasten(fach, pdf, seite, mark, spans, abschnitte, darueber):
+    """(Spur, Gründe, ganz, Grund für eine andere Reihenfolge) für einen Inhaltskasten.
+
+    `darueber` sind die Zeilen der Kästen über diesem. Die eigenen kommen dazu.
+    """
     grafik = pymupdf.Rect(mark["crop"]) if mark["crop"] else pymupdf.Rect()
     zeilen = [
         (
@@ -181,6 +184,7 @@ def _kasten(fach, pdf, seite, mark, spans, abschnitte):
     def ort_in(abschnitt, arten, label, frei=False):
         return next((o for w in arten if (o := _fundort(w, abschnitt, frei, label))), None)
 
+    darueber += zeilen
     treffer = Counter(
         a["id"] for _, arten, label in zeilen for a in abschnitte if ort_in(a, arten, label)
     )
@@ -207,7 +211,7 @@ def _kasten(fach, pdf, seite, mark, spans, abschnitte):
         {"abschnitt": haupt or (bild and bild[0]), "bild": bild, "woerter": woerter},
         gruende,
         ganz,
-        next((_verschoben(zeilen, spans, a) for a in abschnitte if a["id"] == haupt), ""),
+        next((_verschoben(darueber, spans, a) for a in abschnitte if a["id"] == haupt), ""),
     )
 
 
@@ -243,15 +247,22 @@ def pruefe(html_pfad) -> tuple[Counter, list[Luecke], list[str]] | None:
             hinweise.append(f"{name}: Seitenindex veraltet, lernblatt extract ausführen")
         for page in index["pages"]:
             spans = {s["id"]: s for s in page["spans"]}
-            for mark in page["marks"]:
+            darueber, unten = [], 0
+            # Kästen von oben nach unten, davor alle anderen in ihrer Folge
+            for mark in sorted(
+                page["marks"], key=lambda m: m["rect"][1] if m["rolle"] == "Kasten" else -1
+            ):
                 abschnitte = _abschnitte(html_pfad) if abschnitte is None else abschnitte
                 ort = f"{stamm} p{page['page']} {mark['id']}"
                 rolle, verschoben = mark["rolle"], ""
                 zahl[rolle] += 1
                 bekannt.add(ort)
                 if rolle == "Kasten":
+                    if mark["rect"][1] < unten:  # nebeneinander gibt es keine feste Folge
+                        darueber = []
+                    unten = max(unten, mark["rect"][3])
                     eintrag, gruende, ganz, verschoben = _kasten(
-                        fach, name, page["page"], mark, spans, abschnitte
+                        fach, name, page["page"], mark, spans, abschnitte, darueber
                     )
                 else:
                     ziel = auftraege.get(ort)

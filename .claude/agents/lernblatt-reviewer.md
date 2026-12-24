@@ -33,7 +33,8 @@ Themenliste, das Build-Skript, Markierungsberichte und die erzeugten Artefakte.
 3. Führe `uv run lernblatt check` für den Bilderordner und jedes HTML aus. Ein `EIGENTEXT`, das
    nicht auf der Folie in einem Bild oder als Formel steht, ist `NEEDS CHANGES`. Das gilt auch
    für fachlich richtige Sätze. `NEBEN` und `LEER` sind Funde, wenn sie behebbar sind.
-   Lies in `kurz` jeden Satz, dessen Unterliste fehlt. Prüf jeden Grund in `lb.weggelassen()` an
+   Lies in `kurz` jeden Satz, dessen Unterliste oder Beispiel fehlt, und such Sätze, die darauf
+   zeigen („Dieses System“). Prüf, ob die Aussage jedes weggelassenen Bilds im Text steht. Prüf jeden Grund in `lb.weggelassen()` an
    der Folie. Was der Nutzer markiert hat, steht im Rahmen: Eine nur berührte Zeile zählt nicht.
    Rechne Antworten auf Notizen nach und prüf, aus wessen Sicht die Folie fragt.
    Jede andere Meldung ist ein Fund, wenn der Bericht des Builders keinen Grund nennt.

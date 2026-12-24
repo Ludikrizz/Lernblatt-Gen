@@ -186,8 +186,8 @@ def test_a_real_hyphen_at_the_line_end_and_a_label_beside_the_text(tmp_path, mon
     assert zeilen == [] and "EIGENTEXT" not in aus
 
 
-def _deck(tmp_path, monkeypatch, zeilen, kasten):
-    """Eine Folie mit `zeilen` als [(y, Text)] und einem Kasten."""
+def _deck(tmp_path, monkeypatch, zeilen, *kaesten):
+    """Eine Folie mit `zeilen` als [(y, Text)] und Kästen."""
     monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
     folien = tmp_path / "data" / "Probe" / "sources" / "slides"
     folien.mkdir(parents=True)
@@ -195,7 +195,8 @@ def _deck(tmp_path, monkeypatch, zeilen, kasten):
         page = doc.new_page(width=600, height=400)
         for y, text in zeilen:
             page.insert_text((60, y), text)
-        page.add_rect_annot(kasten).update()
+        for kasten in kaesten:
+            page.add_rect_annot(kasten).update()
         doc.save(folien / "Deck.pdf")
     assert main(["extract", "Probe"]) == 0
 
@@ -239,6 +240,26 @@ def test_a_line_moved_above_its_predecessor_is_named(tmp_path, monkeypatch, caps
     (zeile,) = blatt("Titel der ganzen Folie", b, a)
     assert "emergentes verhalten entsteht daraus" in zeile
     assert blatt("Titel der ganzen Folie", b, a, grund="Notiz verlangt diese Folge") == []
+
+
+def test_a_line_moved_out_of_the_lower_box_is_named(tmp_path, monkeypatch, capsys):
+    a, b = "Einschätzung eigener Fähigkeiten", "Mit beschränkten Mitteln brauchbar"
+    zeilen = [(100, a), (200, b)]
+    _deck(tmp_path, monkeypatch, zeilen, (50, 80, 400, 110), (50, 180, 400, 210))
+
+    def verschoben(*texte):
+        def inhalt(lb):
+            lb.h_topic("Thema")
+            for text in texte:
+                lb.para(text)
+
+        baue("Probe", inhalt, ["standard"])
+        capsys.readouterr()
+        assert main(["check", ausgabe("Probe", "Lernblatt_Probe.html")]) == 0
+        return capsys.readouterr().out.count("VERSCHOBEN")
+
+    assert verschoben(a, b) == 0
+    assert verschoben(b, a) == 1
 
 
 def test_a_cut_crop_is_named_until_there_is_a_reason(kurs, capsys):

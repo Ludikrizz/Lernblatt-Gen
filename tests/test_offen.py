@@ -98,3 +98,59 @@ def test_a_label_whose_picture_is_missing_in_the_short_sheet(tmp_path):
         ("Thema", "Programm 1183", "das Bild dazu fehlt in kurz")
     ]
     assert offen.pruefe(blatt("a_kurz.html", True)) == []
+
+
+def test_a_list_that_ends_with_a_comma_lost_its_last_point(tmp_path):
+    def liste(*punkte):
+        return lambda lb: [lb.bullet(p) for p in punkte]
+
+    assert _funde(tmp_path, liste("gelesen,", "verarbeitet.")) == []
+    assert _funde(tmp_path, liste("geschrieben,", "gelesen,")) == [
+        ("Thema", "gelesen,", "nach dem Komma fehlt etwas")
+    ]
+
+
+def test_the_short_sheet_only_leaves_out_whole_points(tmp_path):
+    def blatt(name, *bausteine):
+        lb = LernblattHTML("T")
+        lb.h_topic("Thema")
+        for art, text in bausteine:
+            getattr(lb, art)(text)
+        return lb.save(tmp_path / name)
+
+    unter = '<ul class="text"><li>Stabilität</li><li>Reserve</li></ul>'
+    blatt(
+        "a.html", ("sublabel", "Beispiele:"), ("bullet", "Roboter"), ("bullet", f"Einheiten{unter}")
+    )
+    gut = blatt("a_kurz.html", ("sublabel", "Beispiele:"), ("bullet", f"Einheiten{unter}"))
+    assert offen.umgebaut(gut) == []
+    schlecht = blatt("a_kurz.html", ("bullet", "Roboter"), ("bullet", "Einheiten Stabilität"))
+    assert offen.umgebaut(schlecht) == [
+        ("Thema", "Roboter", "gehört in standard zu „Beispiele:“"),
+        ("Thema", "Einheiten Stabilität", "steht so nicht in standard"),
+    ]
+
+
+def test_a_left_out_box_does_not_change_the_label_of_the_text_after_it(tmp_path):
+    def blatt(name, mit_kasten):
+        lb = LernblattHTML("T")
+        lb.h_topic("Thema")
+        lb.sublabel("Formal:")
+        if mit_kasten:
+            with lb.beispiel("Wegsteuerung"):
+                lb.sublabel("Im Kasten")
+                lb.bullet("Beispielpunkt")
+        lb.para("Der Text danach.")
+        return lb.save(tmp_path / name)
+
+    blatt("a.html", True)
+    assert offen.umgebaut(blatt("a_kurz.html", False)) == []
+
+
+def test_a_box_with_a_title_is_content_for_the_label_before_it(tmp_path):
+    def inhalt(lb):
+        lb.sublabel("Komponenten")
+        with lb.beispiel("Titel"):
+            lb.para("Text im Kasten.")
+
+    assert _funde(tmp_path, inhalt) == []

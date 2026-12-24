@@ -289,6 +289,11 @@ baue("<Fach>", inhalt, sys.argv[1:])  # z.B. `... build_lernblatt.py kurz standa
 ```
 `baue()` kennt die Ausgabe- und Bilderordner des Fachs, feste Pfade sind nicht nötig.
 
+**Schreib jeden Punkt nur einmal.** Was in `kurz` fehlt, steht im selben Text in
+`with lb.fuer("standard", "ausfuehrlich")`. Eine zweite, eigene Liste für `kurz` ist verboten. Im
+Testlauf hatte ein Kurs mit zweiter Liste 74 geklebte, gekürzte oder falsch zugeordnete Punkte, der
+Kurs ohne sie keinen.
+
 Methoden: `h_deck`, `h_topic`, `sublabel`, `para`, `formel(mathml,aria)`,
 `glossar(term,def)`, `bullet(text,color="red")`, `akzent`, `tabelle(kopf,zeilen)`, `img_tag` (Bild in
 einer Tabellenzelle), `raw` (inline-SVG), `pic(fname,anteil=,width=,hinweis=)`,
@@ -326,6 +331,7 @@ hat den Wortlaut der Folie, eine fehlende Zelle bleibt leer. Details in `docs/st
 | `VERSCHOBEN` | Reihenfolge der Folie herstellen. Verlangt eine Notiz eine andere, `lb.weggelassen()` mit Grund. |
 | `SCHNITT` | Rechteck bis um den Text oder das Bild ziehen. Hat der Nutzer nur einen Teil umrahmt, `lb.weggelassen("<Bild>.png", grund)`. |
 | `FEHLT` | Zeile, Grafik oder Auftrag einbauen. Fehlt der Teil mit Absicht, `lb.weggelassen()` mit Grund aufrufen. |
+| `GEKÜRZT` | In `kurz` den ganzen Punkt mit seinem Label und seinen Unterpunkten nehmen oder ganz weglassen. |
 | `OFFEN` | Den Satz oder das Label streichen oder die Fortsetzung übernehmen, auch in `kurz`. |
 | `BREIT` | Die Formel vor einem Operator in 2 `formel()` teilen, das Bild oder die Tabelle schmaler setzen. |
 | `KLEIN` | Breites Bild oder breite Tabelle finden und schmaler setzen. |

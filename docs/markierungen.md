@@ -113,6 +113,7 @@ Notiz genauso und hak sie einzeln ab, sonst fällt die Hälfte unter den Tisch.
 - **Andere Folien erklären den Begriff:** Nimm von jeder benutzten Folie den ganzen Gedanken
   mit Formel und Bild. Sieh dir die gerenderte Seite an, denn Formeln fehlen oft im Extrakt.
   Unmarkierte Folien prüft `lernblatt check` nicht auf Lücken.
+- **Ein Beispiel verlangt:** Es steht in jeder Länge, auch in `kurz`.
 - **Begriffe zusammenfassen:** Nimm zu jedem Begriff die Zeile, die auf der Folie zu ihm gehört.
   Steht dort „Ziel: …“, ist das das Ziel und nicht die Definition.
 

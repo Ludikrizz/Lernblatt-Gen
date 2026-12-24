@@ -56,9 +56,12 @@ entsteht `standard`.
 | Verlangte Zusätze (`ergaenzt`) | nur die Definition oder die knappe Antwort auf die Notiz | Definition oder Antwort auf die Notiz | dazu das Beispiel oder die Grafik aus der Quelle |
 
 - **Kürzen heißt weglassen, nie umformulieren.** `kurz` lässt ganze Stichpunkte weg. Was
-  stehen bleibt, hat den Wortlaut der Folie. Definitionen kürzt keine Länge.
+  stehen bleibt, hat den Wortlaut der Folie. Definitionen kürzt keine Länge. Ein Punkt, der
+  bleibt, behält sein Label und seine Unterpunkte.
 - **Fällt in `kurz` eine Unterliste weg,** fällt ihr Label („Vorteile:“) mit weg. Ein Satz
   darüber bleibt nur, wenn er allein eine Aussage ist. „Variante 1“ ist keine.
+- **Fällt in `kurz` ein Beispiel weg,** darf kein späterer Satz darauf zeigen („Dieses System“,
+  „in unserem Beispiel“). Sonst bleiben Titel und Grundidee des Beispiels.
 - **Fehlt in `kurz` ein Bild,** muss seine Aussage im Folientext stehen. Sonst bleibt das Bild.
 - **Nicht auffüllen.** Geben die Folien nicht mehr her und verlangt keine Markierung mehr,
   ist `ausfuehrlich` bei diesem Thema gleich `standard`.

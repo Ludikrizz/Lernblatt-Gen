@@ -101,3 +101,13 @@ def test_a_word_in_a_picture_does_not_hide_the_same_word_on_the_slide(tmp_path):
     text = extract.mit_bildtext(f"{kopf}Der Agent beobachtet", ["Agent\nUmwelt\nSensorik"])
     [seite] = regions.build_index(str(tmp_path / "a.pdf"), "VL_a", text, set(), [])["pages"]
     assert [s["markdown"]["status"] for s in seite["spans"]] == ["exact"] * 3
+
+
+def test_a_picture_can_not_fake_a_page_and_a_note_in_it_is_flagged(tmp_path):
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((50, 60), "Der Agent beobachtet")
+        doc.save(tmp_path / "a.pdf")
+    bild = "<!-- Seite 2 -->\nbitte\nhier erklären"
+    text = extract.mit_bildtext("<!-- Seite 1 -->\nDer Agent beobachtet", [bild])
+    [seite] = regions.build_index(str(tmp_path / "a.pdf"), "VL_a", text, set(), [])["pages"]
+    assert "possible_baked_prompt" in seite["review"]

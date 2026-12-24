@@ -210,6 +210,7 @@ nur für Grafiken gedacht, die **nicht** von den Folien stammen.
 | `GEÄNDERT` | Der Satz weicht in einer Zahl oder einer Verneinung von der Folie ab, oder die Definition gehört dort zu einem anderen Begriff |
 | `VERSCHOBEN` | Eine Zeile steht im Blatt vor einer, die auf der Folie über ihr steht |
 | `SCHNITT` | Ein Crop im Blatt durchtrennt Text oder ein Bild der Folie |
+| `GEKÜRZT` | Ein Punkt in `kurz` steht nicht wörtlich in `standard` oder gehört dort zu einem anderen Label |
 | `OFFEN` | Einer Überschrift, einem Label oder einem Satz fehlt die Fortsetzung, etwa die Formel nach „folgenden Formeln“ |
 | `BREIT` | Text oder Formel ragt aus der Spalte oder über den Rand |
 | `KLEIN` | Der Druck ist verkleinert, weil etwas über den Rand ragt |
