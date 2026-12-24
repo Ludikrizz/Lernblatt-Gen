@@ -18,7 +18,7 @@ src/lernblatt/            Python-Paket mit der Kommandozeile `lernblatt`
   cli.py                  Einstieg: uv run lernblatt <befehl>
   paths.py                alle Pfade unter data/<Fach>/
   analysis/               extract, annotations, prompts, regions, visuell, graph (Themenanalyse)
-  sheet/                  slides, render, annotate, html (Bau), check, abdeckung, dubletten, herkunft, druckbild (Prüfung)
+  sheet/                  slides, render, annotate, html (Bau), check, abdeckung, dubletten, herkunft, offen, druckbild (Prüfung)
 tests/                    pytest: Selbsttests und CLI
 scripts/moodle/           PowerShell-Skripte für den Moodle-Download
 data/<Fach>/              Kursdaten, nicht im Git (Layout: data/README.md)
@@ -49,10 +49,11 @@ uv add <paket>             # neue Abhängigkeit, aktualisiert uv.lock
 - `pdf-inspector` (PyPI, Quelle: https://github.com/firecrawl/pdf-inspector)
   liefert den schnellen Text-Erstpass und die Folientitel.
 - `pymupdf` liest Markierungen und rendert Crops.
-- `pymupdf4llm` ist der OCR-Fallback. Er ruft Tesseract auf, wenn Sprachdaten
+- `pymupdf4llm` ist der OCR-Fallback. Er liest mit RapidOCR. Tesseract übernimmt Seiten ohne
+  Ergebnis und liest für `lernblatt check` den Text in Bildern. Es braucht Sprachdaten
   für `eng` (und möglichst `deu`) unter `TESSDATA_PREFIX`,
   `%LOCALAPPDATA%/Tesseract-OCR/tessdata` oder
-  `%PROGRAMFILES%/Tesseract-OCR/tessdata` liegen. Sonst nutzt er RapidOCR.
+  `%PROGRAMFILES%/Tesseract-OCR/tessdata`.
 - Das Paket findet die Projektwurzel selbst über `pyproject.toml` und diese
   `AGENTS.md`. `LERNBLATT_ROOT` überschreibt sie, wenn die Kursdaten woanders liegen.
 

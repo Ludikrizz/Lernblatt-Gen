@@ -323,6 +323,8 @@ hat den Wortlaut der Folie, eine fehlende Zelle bleibt leer. Details in `docs/st
 | `EIGENTEXT` | Wortlaut der Folie einsetzen oder streichen. Nie in `ergaenzt()` verschieben, wenn keine Markierung es verlangt. Stehen lassen nur, wenn der Satz auf der Folie in einem Bild oder als Formel steht. |
 | `GEÄNDERT` | Zahl oder „nicht“ mit der Folie vergleichen und den Wortlaut übernehmen. |
 | `FEHLT` | Zeile, Grafik oder Auftrag einbauen. Fehlt der Teil mit Absicht, `lb.weggelassen()` mit Grund aufrufen. |
+| `OFFEN` | Das Label streichen oder seinen Inhalt übernehmen, auch in `kurz`. |
+| `BREIT` | Die Formel vor einem Operator in 2 `formel()` teilen, das Bild oder die Tabelle schmaler setzen. |
 | `KLEIN` | Breites Bild oder breite Tabelle finden und schmaler setzen. |
 | `DOPPELT` | Text streichen, der schon im Bild steht. Bilder mit `UNGEPRÜFT` selbst ansehen. |
 | `NEBEN` | Bild mit `neben()` neben seinen Folientext setzen. Gibt es keinen, bleibt es so. |

@@ -138,7 +138,7 @@ uv run lernblatt extract "<Fach>"
 ```
 **pdf-inspector** bleibt der schnelle Erstpass. Nur gemeldete Problemseiten und
 Seiten mit weniger als 30 Wörtern plus großer Grafik gehen an PyMuPDF4LLM.
-Tesseract mit `deu+eng` läuft zuerst; RapidOCR übernimmt lokal bei einem Fehler.
+RapidOCR läuft zuerst. Tesseract mit `deu+eng` übernimmt lokal bei einem Fehler.
 Das Skript schreibt
 nach `data/<Fach>/work/cache/` — alles dort ist wegwerfbar und in Sekunden neu da
 (Layout: `data/README.md`):

@@ -33,6 +33,8 @@ Themenliste, das Build-Skript, Markierungsberichte und die erzeugten Artefakte.
 3. Führe `uv run lernblatt check` für den Bilderordner und jedes HTML aus. Ein `EIGENTEXT`, das
    nicht auf der Folie in einem Bild oder als Formel steht, ist `NEEDS CHANGES`. Das gilt auch
    für fachlich richtige Sätze. `NEBEN` und `LEER` sind Funde, wenn sie behebbar sind.
+   Lies in `kurz` jeden Satz, dessen Unterliste fehlt („… in Abhängigkeit von“). Das sieht kein
+   Befehl. Rechne Antworten auf Notizen nach und prüf, aus wessen Sicht die Folie fragt.
    `FEHLT` ist ein Fund, wenn der Bericht des Builders keinen Grund nennt.
 4. Prüfe jeden `ergaenzt()`-Kasten: Gibt es einen gelben Textmarker oder eine Notiz dazu, eine
    Zeile im Quellenledger, und belegt die Quelle die Aussage? Prüfe umgekehrt, dass jede

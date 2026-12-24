@@ -131,7 +131,7 @@ ein neuer Kurs nicht, ändere den Wert, nicht die Regel:
 - `pdf-inspector`: schneller Text-Erstpass und Folien-Titel.
 - `pymupdf`: PDF-Markierungen, Vektorgeometrie, Crops und Rendering.
 - `pymupdf4llm` (Version in `pyproject.toml`): selektiver OCR-Fallback für unlesbare oder visuelle Seiten.
-- Tesseract mit `deu+eng`: erster OCR-Motor; RapidOCR ist der lokale Ersatz.
+- RapidOCR: erster OCR-Motor. Tesseract mit `deu+eng` ist der lokale Ersatz und liest Bilder in `lernblatt check`.
 - Das aktive OpenAI-Modell: Inhaltsauswahl, Crop-Entscheidung und Review.
 
 OCR ersetzt keinen guten Erstpass. `lernblatt extract` ruft sie nur für von

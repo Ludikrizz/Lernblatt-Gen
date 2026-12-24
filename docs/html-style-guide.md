@@ -206,6 +206,8 @@ nur für Grafiken gedacht, die **nicht** von den Folien stammen.
 | `DOPPELT` | Text steht im Bild und noch einmal im HTML |
 | `EIGENTEXT` | Satz steht nicht auf den Folien und nicht in `ergaenzt()` |
 | `GEÄNDERT` | Der Satz weicht in einer Zahl oder einer Verneinung von der Folie ab |
+| `OFFEN` | Nach einer Überschrift oder einem Label mit „:“ kommt kein Inhalt |
+| `BREIT` | Text oder Formel ragt aus der Spalte oder über den Rand |
 | `KLEIN` | Der Druck ist verkleinert, weil etwas über den Rand ragt |
 | `LEER` | mehr als 20 % der gedruckten Seite sind unten leer |
 | `NEBEN` | neben einem schmalen Bild steht kein Text |
