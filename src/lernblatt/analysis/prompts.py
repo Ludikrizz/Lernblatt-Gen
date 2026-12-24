@@ -30,29 +30,33 @@ class LinkableMark(TypedDict):
 _MUSTER = {
     "explain": (
         r"\b(?:explain\w*|(?:text|bild|kurz)?erkl(?:ä|ae)r\w*|erl(?:ä|ae)uter\w*|vereinfach\w*|simplif\w*|"
+        r"definier\w*|definition\w*\s+(?:von|f(?:ü|ue)r|zu[mr]?|ein\w*|de[rs]|aus|of)|"
         r"was\s+(?:ist|sind|zeigt|zeigen|bedeutet|hei(?:ß|ss)t)|what\s+(?:is|are|does))\b"
     ),
     "calculate": (
         r"\b(?:calculat\w*|comput(?:e|es|ing|ation)|"
-        r"(?:be|aus|vor|durch)?rechn\w*|beispielrechnung\w*|worked[\s-]+example)\b"
+        r"(?:be|aus|vor|durch)?rechn\w*|berech\w*|beispielrechnung\w*|worked[\s-]+example)\b"
     ),
     # "das Beispiel" und "diese Grafik" verweisen auf Vorhandenes und verlangen nichts Neues.
     "example": (
         r"(?<!\bdas\s)(?<!\bdem\s)(?<!\bdieses\s)(?<!\bdiesem\s)(?<!\bthe\s)(?<!\bthis\s)"
-        r"(?<!\bworked\s)(?<!\bworked-)\b(?:beispiel(?!rechn)\w*|examples?)\b"
+        r"(?<!\bworked\s)(?<!\bworked-)(?<!\büber\s)(?<!\bueber\s)"
+        r"\b(?:beispiel(?!rechn)\w*|examples?)\b(?!\s+(?:bitte\s+)?(?:ver)?k(?:ü|ue)rz)"
     ),
     "graphic": (
         r"(?:(?<!\bdie\s)(?<!\bder\s)(?<!\bdiese\s)(?<!\bdieser\s)(?<!\bthe\s)(?<!\bthis\s)"
         r"\b(?:gra(?:f|ph)ik\w*|graphics?|abbildung\w*|schaubild\w*)|"
+        r"\bnach(?:bild|zeichn)\w*|"
         r"\b(?:mit|with|ein|einem|an?|add)\s+diagram\w*|\bgra(?:ph|f|hp)ische\w*)\b"
     ),
     "summarize": (
-        r"\b(?:zusammenfass\w*|fass\w*\b[^.!?;]{0,60}\bzusammen|summar\w*|kurzfassung\w*)\b"
+        r"\b(?:(?:ver)?k(?:ü|ue)rz(?:e[nr]?|t\w*|ung)?|zusammenfass\w*|fass\w*\b[^.!?;]{0,60}\bzusammen|summar\w*|kurzfassung\w*)\b"
     ),
     "assign": r"\b(?:zuordn\w*|ordne\w*\b[^.!?;]{0,60}\bzu|assign\w*)\b",
     "answer": r"\b(?:beantwort\w*|answer\w*)\b",
     "compare": (
         r"\b(?:unterschied\w*|vergleich\w*|abgrenz\w*|gegen(?:ü|ue)berstell\w*|"
+        r"vor-?\s+und\s+nachteil\w*|pros?\s+and\s+cons?|"
         r"compar\w*|differences?|vs|versus)\b"
     ),
     "glossary": r"\b(?:glossar\w*|(?:stichpunkt|begriffs)liste\w*)\b",
@@ -70,7 +74,7 @@ _MUSTER = {
         r"\b(?:reorder\w*|reihenfolge|vorzieh\w*|verschieb\w*|"
         r"nach\s+hinten|erst\b[^.!?;]+\b(?:dann|nach|wenn)|erst\s+am\s+ende|"
         r"soll\w*\b[^.!?;]{0,60}\bnach\b[^.!?;]{0,60}\b(?:komm|steh|folg)\w*|"
-        r"vor(?=\s+(?!allem\b)\w)|"
+        r"vor(?=\s+(?!(?:allem|und\s+nachteil\w*)\b)\w)|"
         r"(?:(?:ü|ue)ber|unter|neben|hinter)\s+(?:de[mnr]|die|das)\b[^.!?;]{0,40}\b"
         r"(?:setz|stell|platzier|schieb)\w*|"
         r"(?:move|cover)\b[^.!?;]+\b(?:before|after)|(?:only\s+)?after)\b"
@@ -78,6 +82,7 @@ _MUSTER = {
     "layout": (
         r"\b(?:(?:besser|anders|visuell\w*|(?:ü|ue)bersichtlich\w*)\s+darstell\w*|"
         r"(?:klein|gr(?:o|ö|oe)(?:ß|ss))\w*\s+(?:anzeig\w*|darstell\w*|machen)|"
+        r"nebe(?:ne)?inander|untereinander|(?:bild|gra(?:f|ph)ik)\w*\s+d[ae]neben|"
         r"(?:in\s+)?(?:bold|fett)\s+(?:machen|schreiben|setzen)|in\s+(?:bold|fett))\b"
     ),
 }
@@ -89,7 +94,7 @@ _UND_AUFTRAG = re.compile(rf"\s+(?:und|and)\s+(?=(?:{'|'.join(_MUSTER.values())}
 # Auslassungen zählen wie Verneinungen: der Auftrag gilt dann gerade nicht.
 # "Skip-Gram" und "Continuous-Skip" sind Fachbegriffe, "-skip" am Listenpunkt nicht.
 _VERNEINUNG = re.compile(
-    r"\b(?:nicht|kein\w*|ohne|not|no|without|never|nie|niemals|dont|doesnt|"
+    r"\b(?:nicht(?!\s+nur\b)|kein\w*|ohne|not(?!\s+only\b)|no|without|never|nie|niemals|dont|doesnt|"
     r"(?<!\w-)skip(?!-|\s?grams?\b)\w*|omit\w*|leave\s+out|weg\s*lass\w*|streich\w*|auslass\w*|"
     r"l(?:ö|oe)sch\w*|entferne?n?|raus|remov\w*|delet\w*|(?:an)?statt|instead|"
     r"(?:ü|ue)berspring\w*)\b|n['’]t\b",

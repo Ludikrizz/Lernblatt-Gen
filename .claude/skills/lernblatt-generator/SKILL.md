@@ -76,8 +76,9 @@ Bau nur Themen mit Empfehlung **`rein`**. Übungs- und Klausurthemen sind dort �
 vertreten. Bau den Text dieser Folien ein, keine Aufgaben und keine Lösungswege. Der Abschnitt
 `## Optional`, die `Offenen Punkte` und der Abschnitt `wartet auf Nutzerfreigabe` bleiben
 draußen, bis der Nutzer eine Zeile hochstuft. Themen mit `★` (eigene Markierung im PDF, Signal
-0) kommen immer rein, und zwar mit dem markierten Ausschnitt: Steht in der Folien-Spalte ein
-Rechteck (`03 p12 (Kasten 72,200–300,320)`), nimm genau das statt der ganzen Folie.
+0) kommen immer rein, und zwar mit dem markierten Ausschnitt: `03 p12 m1` ist die Kennung in
+`work/cache/markierungen.md`, dort stehen Text und Crop-Rechteck. Steht in der Themenliste ein
+eigenes Rechteck mit Grund, gilt das.
 
 **Prüf, ob `data/<Fach>/work/build/build_lernblatt.py` schon existiert.**
 
@@ -194,9 +195,10 @@ Fehlschnitte samt Gegenmaßnahmen stehen in `docs/bild-zuschnitt.md`.
 
 **Zwei Prüfungen, beide Pflicht:**
 - `lernblatt crop` meldet beim Rendern `WARN Textblock nur zu 26% drin: '…'`, wenn
-  das Rechteck einen Textblock durchtrennt. Das ist Geometrie aus dem PDF, keine
-  Schätzung — kommt so eine Zeile, ist der Ausschnitt falsch. Rechteck um den
-  ganzen Block ziehen und neu rendern.
+  das Rechteck einen Textblock durchtrennt, und `WARN Schrift oder Grafik läuft über
+  den Rand: oben`, wenn an dieser Kante etwas Sichtbares weitergeht. Zieh das Rechteck
+  dort um einige Punkte weiter und rendere neu. `lernblatt check` meldet dieselben Bilder
+  als `SCHNITT`, bis sie stimmen oder ein Grund im Build-Skript steht.
 - Am Ende einmal über den Ordner:
   ```bash
   uv run lernblatt check "<Ausgabeordner>/bilder"
@@ -280,19 +282,26 @@ def inhalt(lb):
     lb.tabelle(["Verfahren", "Paradigma"], [["Klassifikation", "überwacht"]])
     with lb.ergaenzt("Residuum"):  # 03 p11, gelber Textmarker, Quelle im Ledger
         lb.para("…belegte Definition…")
+    lb.auftrag("03_Regression p11 m2")  # Einbauort für `lernblatt check`, steht nicht im Blatt
 
 
 baue("<Fach>", inhalt, sys.argv[1:])  # z.B. `... build_lernblatt.py kurz standard`
 ```
 `baue()` kennt die Ausgabe- und Bilderordner des Fachs, feste Pfade sind nicht nötig.
 
+**Schreib jeden Punkt nur einmal.** Was in `kurz` fehlt, steht im selben Text in
+`with lb.fuer("standard", "ausfuehrlich")`. Eine zweite, eigene Liste für `kurz` ist verboten. Im
+Testlauf hatte ein Kurs mit zweiter Liste 74 geklebte, gekürzte oder falsch zugeordnete Punkte, der
+Kurs ohne sie keinen.
+
 Methoden: `h_deck`, `h_topic`, `sublabel`, `para`, `formel(mathml,aria)`,
 `glossar(term,def)`, `bullet(text,color="red")`, `akzent`, `tabelle(kopf,zeilen)`, `img_tag` (Bild in
 einer Tabellenzelle), `raw` (inline-SVG), `pic(fname,anteil=,width=,hinweis=)`,
-`with neben(fname,anteil):`, `with beispiel(titel):`, `with ergaenzt(titel):`, `fuer(*längen)`.
+`with neben(fname,anteil):`, `with beispiel(titel):`, `with ergaenzt(titel):`, `fuer(*längen)`,
+`auftrag("<Deck> p<Seite> <Kennung>")`, `weggelassen(ort, grund)`.
 Aufeinanderfolgende `glossar` teilen sich einen blauen Kasten. Jedes Beispiel der Folie kommt
-in `beispiel()`, jeder verlangte Zusatz in `ergaenzt()`. Schreib an jeden `ergaenzt()`-Aufruf
-einen Kommentar mit Deck, Seite und Auslöser.
+in `beispiel()`, jeder verlangte Zusatz in `ergaenzt()`. Ruf für jeden Textmarker und jede Notiz
+`auftrag()` in dem Abschnitt auf, der sie erledigt, auch wenn kein Zusatz nötig war.
 
 **Drei Regeln, die das Blatt kurz halten:**
 - **Überschrift = Folientitel 1:1.** Der Nutzer sucht damit die Folie wieder.
@@ -318,6 +327,14 @@ hat den Wortlaut der Folie, eine fehlende Zelle bleibt leer. Details in `docs/st
 | Meldung | Was du tust |
 |---|---|
 | `EIGENTEXT` | Wortlaut der Folie einsetzen oder streichen. Nie in `ergaenzt()` verschieben, wenn keine Markierung es verlangt. Stehen lassen nur, wenn der Satz auf der Folie in einem Bild oder als Formel steht. |
+| `GEÄNDERT` | Zahl, „nicht“ oder den Begriff mit der Folie vergleichen und den Wortlaut übernehmen. |
+| `VERSCHOBEN` | Reihenfolge der Folie herstellen. Verlangt eine Notiz eine andere, `lb.weggelassen()` mit Grund. |
+| `SCHNITT` | Rechteck bis um den Text oder das Bild ziehen. Hat der Nutzer nur einen Teil umrahmt, `lb.weggelassen("<Bild>.png", grund)`. |
+| `FEHLT` | Zeile, Grafik oder Auftrag einbauen. Fehlt der Teil mit Absicht, `lb.weggelassen()` mit Grund aufrufen. |
+| `GEKÜRZT` | In `kurz` den ganzen Punkt mit seinem Label und seinen Unterpunkten nehmen oder ganz weglassen. |
+| `OFFEN` | Den Satz oder das Label streichen oder die Fortsetzung übernehmen, auch in `kurz`. |
+| `BREIT` | Die Formel vor einem Operator in 2 `formel()` teilen, das Bild oder die Tabelle schmaler setzen. |
+| `KLEIN` | Breites Bild oder breite Tabelle finden und schmaler setzen. |
 | `DOPPELT` | Text streichen, der schon im Bild steht. Bilder mit `UNGEPRÜFT` selbst ansehen. |
 | `NEBEN` | Bild mit `neben()` neben seinen Folientext setzen. Gibt es keinen, bleibt es so. |
 | `LEER` | Folientext vor das Bild ziehen oder das Bild kleiner setzen. Nie mit eigenem Text füllen. |
@@ -331,6 +348,10 @@ Sieh das HTML danach im Browser oder als Headless-Screenshot an:
 - sitzen die Crops, ist ein Bild zu groß geraten, schneidet ein Crop Beschriftung ab?
 
 Mach die Sichtprüfung und `lernblatt check` für jede gebaute Länge.
+
+Lass das Blatt danach von `lernblatt-reviewer` prüfen, nicht von dem Agenten, der es gebaut hat.
+Im Testlauf mit 2 Kursen fand diese Prüfung eine falsche Antwort, die keine Meldung zeigte.
+Prüf jeden Fund an der Folie, bevor du ihn umsetzt.
 
 Neben jeder `.html` liegt `schriften.css`. Verschicke beide zusammen mit `bilder/`.
 

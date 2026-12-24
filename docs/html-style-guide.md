@@ -177,10 +177,21 @@ Kasten. Aufeinanderfolgende Definitionen teilen sich einen Kasten, jeder andere 
 schließt ihn. Aufeinanderfolgende `bullet` bilden ebenso eine Liste.
 
 `with beispiel(titel):` rahmt ein Beispiel der Folie grün ein, etwa Bild, Tabelle und Rechnung.
+Heißt es auf der Folie nur „Beispiel:“, lass den Titel weg. Das Wort steht schon am Kasten.
 
 `with ergaenzt(titel):` ist der einzige Platz für Text, der nicht auf den Folien steht. Wann
 er erlaubt ist, steht in `style-guide.md`, Abschnitt 1. `lernblatt check` meldet eigenen Text
 an jeder anderen Stelle.
+
+`auftrag("<Deck> p<Seite> <Kennung>")` hält fest, dass dieser Abschnitt einen Textmarker oder
+eine Notiz erledigt. Im Blatt ist davon nichts zu sehen. Kästen brauchen keinen Aufruf, ihren
+Inhalt findet `lernblatt check` selbst.
+
+`weggelassen("<Deck> p<Seite> <Kennung>", "Grund")` hält fest, warum ein Teil eines Kastens mit
+Absicht fehlt: Eine Notiz verlangt weniger, die Zeile ist eine Quelle oder Fußzeile, das Bild ist
+Schmuck oder steht schon an anderer Stelle. Ohne solchen Grund bau den Teil ein. Bei `SCHNITT` ist
+der Ort der Bildname: `weggelassen("05a-14.png", "…")`. Schreib nur einen Grund, den die Folie oder
+die Notiz wörtlich hergibt.
 
 `with neben(bild, anteil):` setzt den Text darin links und das Bild rechts mit `anteil` der
 Breite. Nutze es für jedes Bild unter rund 55 % Breite. Auf dem Handy und in `kurz` steht das
@@ -193,8 +204,16 @@ nur für Grafiken gedacht, die **nicht** von den Folien stammen.
 
 | Meldung | Bedeutung |
 |---|---|
+| `FEHLT` | Markierte Zeile, Grafik oder ein Auftrag ist nicht im Blatt angekommen |
 | `DOPPELT` | Text steht im Bild und noch einmal im HTML |
 | `EIGENTEXT` | Satz steht nicht auf den Folien und nicht in `ergaenzt()` |
+| `GEÄNDERT` | Der Satz weicht in einer Zahl oder einer Verneinung von der Folie ab, oder die Definition gehört dort zu einem anderen Begriff |
+| `VERSCHOBEN` | Eine Zeile steht im Blatt vor einer, die auf der Folie über ihr steht |
+| `SCHNITT` | Ein Crop im Blatt durchtrennt Text oder ein Bild der Folie |
+| `GEKÜRZT` | Ein Punkt in `kurz` steht nicht wörtlich in `standard` oder gehört dort zu einem anderen Label |
+| `OFFEN` | Einer Überschrift, einem Label oder einem Satz fehlt die Fortsetzung, etwa die Formel nach „folgenden Formeln“ |
+| `BREIT` | Text oder Formel ragt aus der Spalte oder über den Rand |
+| `KLEIN` | Der Druck ist verkleinert, weil etwas über den Rand ragt |
 | `LEER` | mehr als 20 % der gedruckten Seite sind unten leer |
 | `NEBEN` | neben einem schmalen Bild steht kein Text |
 

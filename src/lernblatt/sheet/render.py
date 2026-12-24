@@ -21,44 +21,112 @@ import argparse
 import io
 import os
 import sys
+from collections import Counter
+from functools import cache
 
 import pymupdf
 
 from lernblatt.sheet.dubletten import merke_crop
 from lernblatt.sheet.slides import (
+    FUSSZEILE,
     anteil_drin,
     content_rect,
     figures,
     huelle,
+    ohne_hintergrund,
     page_title,
     render,
+    template_pfade,
     textbloecke,
     title_cut,
 )
 
 
-def zerschnitten(page, r, mindest=0.02):
-    """[Meldung] fuer Textbloecke und Bilder, die das Rechteck durchtrennt.
+def _geteilt(zeilen, r):
+    """Steht der Textblock teils im Crop und teils draußen? Eine nur berührte Zeile zählt nicht."""
+    drin = draussen = False
+    for z, _ in zeilen:
+        breit = min(z.x1, r.x1) - max(z.x0, r.x0)
+        hoch = min(z.y1, r.y1) - max(z.y0, r.y0)
+        if min(breit, hoch) <= 0 or hoch < z.height / 2:
+            draussen = True
+        elif breit < 0.9 * z.width:
+            return True  # die Zeile endet mitten im Text
+        else:
+            drin = True
+    return drin and draussen
 
-    Das ist die exakte Antwort auf die Frage, die man dem fertigen PNG nicht mehr
-    ansieht: geht der Satz ausserhalb weiter? Ein Block, der nur zum Teil im Crop
-    liegt, wird im Lernblatt zu einem angefangenen Satz oder einer Formel ohne
-    ihren Bezug — der haeufigste Grund fuer unbrauchbare Ausschnitte.
+
+def _angeschnittene_seiten(page, r, template):
+    """Seiten des Crops, über die etwas Sichtbares hinausläuft.
+
+    Ein Rechteck aus der PDF reicht dafür nicht: Es enthält auch den weißen Rand eines
+    Bilds. Verglichen werden deshalb die Pixel knapp vor und knapp hinter der Kante.
+    Logo und Linie im Kopf der Folie zählen nicht.
     """
-    # 0.98 statt `bb in r`: bei einem Crop, der genau auf der Blockkante sitzt,
-    # liefert die Rechteck-Enthaltensein-Pruefung wegen Rundung False, obwohl der
-    # Block vollstaendig drin ist. Der Flaechenanteil ist robuster.
+    k, rand = 2, 1.5  # Pixel je pt, Abstand zur Kante in pt
+    seiten = {
+        "oben": (r.x0, r.y0 - rand, r.x1, r.y0 + rand),
+        "unten": (r.x0, r.y1 - rand, r.x1, r.y1 + rand),
+        "links": (r.x0 - rand, r.y0, r.x0 + rand, r.y1),
+        "rechts": (r.x1 - rand, r.y0, r.x1 + rand, r.y1),
+    }
+    vorlage = [pymupdf.Rect(t) for t in template]
+    vorlage = [t for t in vorlage if t.y1 < page.rect.height / 5]
+    out = []
+    for name, streifen in seiten.items():
+        clip = pymupdf.Rect(streifen)
+        if clip not in page.rect:  # am Folienrand geht nichts weiter
+            continue
+        pix = page.get_pixmap(
+            matrix=pymupdf.Matrix(k, k), clip=clip, colorspace="gray", annots=False
+        )
+        zeilen = [
+            pix.samples[y * pix.stride : y * pix.stride + pix.width] for y in range(pix.height)
+        ]
+        quer = name in {"links", "rechts"}
+        if quer:
+            zeilen = list(zip(*zeilen, strict=True))
+        frei = [
+            not any(
+                t.y0 - 1 <= pos <= t.y1 + 1 and t.x0 <= clip.x1 and t.x1 >= clip.x0
+                if quer
+                else t.x0 - 1 <= pos <= t.x1 + 1 and t.y0 <= clip.y1 and t.y1 >= clip.y0
+                for t in vorlage
+            )
+            for pos in ((clip.y0 if quer else clip.x0) + i / k for i in range(len(zeilen[0])))
+        ]
+        grund = Counter(v for z in zeilen for v in z).most_common(1)[0][0]
+        spalten = zip(*zeilen, strict=True)
+        if any(
+            f and all(abs(v - grund) > 60 for v in s) for f, s in zip(frei, spalten, strict=True)
+        ):
+            out.append(name)
+    return out
+
+
+def zerschnitten(page, r, template=frozenset()):
+    """[Meldung] für Textblöcke und Zeichnungen, die das Rechteck durchtrennt.
+
+    Geht der Satz draußen weiter, wird er im Lernblatt zu einem angefangenen Satz oder einer
+    Formel ohne ihren Bezug. Das ist der häufigste Grund für unbrauchbare Ausschnitte.
+    """
     out = []
     for zeilen in textbloecke(page.get_textpage()):
-        txt = " ".join(t for _, t in zeilen)
-        drin = anteil_drin(huelle(z for z, _ in zeilen), r)
-        if mindest < drin < 0.98:
+        if zeilen[0][0].y0 < page.rect.height * FUSSZEILE and _geteilt(zeilen, r):
+            txt = " ".join(t for _, t in zeilen)
+            drin = anteil_drin(huelle(z for z, _ in zeilen), r)
             out.append(f"Textblock nur zu {drin * 100:.0f}% drin: {txt[:60]!r}")
-    for i in page.get_image_info():
-        drin = anteil_drin(pymupdf.Rect(i["bbox"]) & page.rect, r)
-        if mindest < drin < 0.98:
-            out.append(f"Bild nur zu {drin * 100:.0f}% drin")
+    if seiten := _angeschnittene_seiten(page, r, template):
+        out.append(f"Schrift oder Grafik läuft über den Rand: {', '.join(seiten)}")
     return out
+
+
+@cache
+def _template(pdf, _stand):
+    """Merkt sich die Vorlage je PDF, denn ein Build rendert viele Crops aus einem Deck."""
+    with pymupdf.open(pdf) as doc:
+        return template_pfade(doc)
 
 
 def main(argv=None):
@@ -101,12 +169,15 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
 
     doc = pymupdf.open(a.pdf)
+    template = _template(a.pdf, os.path.getmtime(a.pdf))
     for s in [x.strip() for x in a.pages.split(",") if x.strip()]:
         p = int(s)
         if not 1 <= p <= doc.page_count:
             print(f"WARN Seite {p}: Deck hat {doc.page_count} Seiten")
             continue
         page = doc[p - 1]
+        if not a.full:
+            ohne_hintergrund(page, template)
         if a.figuren:
             figs = figures(page, tol=a.tol)
             if not figs:
@@ -117,7 +188,7 @@ def main(argv=None):
             for i, (art, r) in enumerate(figs, 1):
                 target = os.path.join(a.out, f"{a.prefix}-{p}-{i}_{art}.png")
                 render(page, target, dpi=a.dpi, clip=r)
-                merke_crop(target, a.pdf, page, r)
+                merke_crop(target, a.pdf, page, r, zerschnitten(page, r, template))
                 print(
                     f"OK {os.path.basename(target)} "
                     f"{round(r.width * a.dpi / 72)}x{round(r.height * a.dpi / 72)}px "
@@ -132,7 +203,7 @@ def main(argv=None):
         elif a.full:
             r = page.rect
         else:
-            r = content_rect(page, cut_title=not a.keep_title, pad=a.pad)
+            r = content_rect(page, cut_title=not a.keep_title, pad=a.pad, template=template)
         if any((a.top, a.bottom, a.left, a.right)):  # manuelle Nachkorrektur
             w, h = r.width, r.height
             r = pymupdf.Rect(
@@ -140,14 +211,15 @@ def main(argv=None):
             )
         target = os.path.join(a.out, f"{a.prefix}-{p}.png")
         render(page, target, dpi=a.dpi, clip=r)
-        merke_crop(target, a.pdf, page, r)
+        schnitte = zerschnitten(page, r, template)
+        merke_crop(target, a.pdf, page, r, schnitte)
         px = (round(r.width * a.dpi / 72), round(r.height * a.dpi / 72))
         # Breitenanteil, nicht Flaechenanteil: er geht direkt als anteil= in pic().
         # So ist das Bild im Lernblatt so breit wie auf der Folie.
         anteil = r.width / page.rect.width
         drin = (
             ""
-            if (a.full or a.rect or a.keep_title or title_cut(page))
+            if (a.full or a.rect or a.keep_title or title_cut(page, template))
             else "  ACHTUNG Titel bleibt im Bild (Inhalt steht daneben)"
         )
         print(
@@ -155,7 +227,7 @@ def main(argv=None):
             f"| anteil={anteil:.2f} (so breit wie auf der Folie) "
             f"| Titel: {page_title(page, 60)!r}{drin}"
         )
-        for m in zerschnitten(page, r):
+        for m in schnitte:
             print(f"   WARN {m}")
     doc.close()
 

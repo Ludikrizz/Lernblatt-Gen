@@ -29,7 +29,7 @@ ab, was drin ist. `lernblatt annots` sagt es dir mit `Grafik: N`:
 | nur Grafik (kein Text) | Screenshot vom `Crop`-Rechteck. |
 | beides, Text steht für sich | Text abschreiben, Grafik separat als Screenshot. |
 | beides, Text **beschriftet** die Grafik | Screenshot vom Rechteck `mit Beschriftung`, Text nicht doppeln. |
-| leer (kein Text, `Grafik: 0`) | Eigene Handzeichnung. Gehört zur Notiz daneben, kein Folieninhalt. |
+| leer (kein Text, `Grafik: 0`) | Eigene Handzeichnung. Gehört zur Notiz daneben, kein Folieninhalt. Ohne Notiz ist es ein Versehen: weglassen und im Chat nennen. |
 
 **Die vierte Zeile ist die, die man übersieht — deshalb rechnet das Skript sie
 aus.** `Crop` ist die enge Hülle um die gezeichneten Elemente: richtig, wenn die
@@ -63,6 +63,9 @@ ein Screenshot ist nur dann die richtige Form, wenn die Aussage **im Bild** stec
 
 **Der vollständige Folienwortlaut bleibt erhalten.** Kürze oder paraphrasiere nicht.
 Steht Text bereits im verwendeten Crop, schreibe ihn nicht zusätzlich als HTML ab.
+
+**Der Kasten schneidet eine Liste oder Tabelle durch?** Halt dich an den Kasten und nenn die
+abgeschnittenen Zeilen in der Themenliste unter `Offene Punkte`.
 
 **Ein Kasten allein verlangt keinen Zusatz.** Nennt der Folientext einen Begriff, den er nicht
 erklärt, bleibt das so. Der Nutzer markiert den Begriff gelb, wenn er mehr will. Es gilt die
@@ -100,6 +103,20 @@ Das sind vier Aufträge in einem Satz: die drei Verfahren nennen, jedes einem
 Lernparadigma zuordnen, je ein Beispiel geben, je eine Grafik dazu. Zerleg eine
 Notiz genauso und hak sie einzeln ab, sonst fällt die Hälfte unter den Tisch.
 
+**So beantwortest du häufige Notizen:**
+
+- **Frage beantworten:** Halt zuerst fest, wer auf der Folie fragt oder handelt und welche Größe
+  gesucht ist. Setz dein Ergebnis danach in 2 Grenzfälle der Folie ein. Passt es dort nicht zur
+  Frage, ist die Antwort falsch.
+- **Kürzen:** Jede Überschrift behält bis zu 3 ganze Unterpunkte im Wortlaut. Eine Überschrift
+  ohne Unterpunkt ist keine Kürzung, sondern eine Lücke.
+- **Andere Folien erklären den Begriff:** Nimm von jeder benutzten Folie den ganzen Gedanken
+  mit Formel und Bild. Sieh dir die gerenderte Seite an, denn Formeln fehlen oft im Extrakt.
+  Unmarkierte Folien prüft `lernblatt check` nicht auf Lücken.
+- **Ein Beispiel verlangt:** Es steht in jeder Länge, auch in `kurz`.
+- **Begriffe zusammenfassen:** Nimm zu jedem Begriff die Zeile, die auf der Folie zu ihm gehört.
+  Steht dort „Ziel: …“, ist das das Ziel und nicht die Definition.
+
 **Der Rahmen um eine Notiz ist kein Inhaltskasten.** Umschließt ein Kasten eng eine
 Notiz, gehört er zu ihr. `lernblatt annots` fasst beide zu einer Notiz zusammen und
 gibt dafür keinen Crop aus. Ein großer Kasten, in dem neben Folieninhalt auch eine
@@ -107,8 +124,15 @@ Notiz liegt, bleibt ein Inhaltskasten. Die Farbe entscheidet das nicht.
 
 **Verlangt der Auftrag eine Erklärung, ein Beispiel, eine Rechnung oder einen Vergleich,**
 gilt derselbe Weg wie beim Textmarker: erst die Folien des Kurses, dann die Websuche, dann
-`ergaenzt()` mit Eintrag im Quellenledger. „Kürzer“ heißt Folienpunkte weglassen, nicht
-umschreiben. Eine Notiz erlaubt nur genau das, was sie verlangt.
+`ergaenzt()` mit Eintrag im Quellenledger. Eine Notiz erlaubt nur genau das, was sie verlangt.
+
+- **Die Antwort steht auf den Folien:** Nimm ihren Wortlaut als normalen Text, auch von einer
+  unmarkierten Folie. `ergaenzt()` und Ledger entfallen.
+- **„Kürzer“ oder „verkürzen“** heißt Folienpunkte weglassen, nicht umschreiben. Das gilt in jeder
+  Länge. Definitionen bleiben ganz.
+- **„Eigenes Beispiel“** meint ein Beispiel für den Nutzer, kein selbst ausgedachtes. Such eins mit
+  Quelle. Findest du keins, frag.
+- **Layout** („nebeneinander“, „Bild daneben“) setzt du mit `neben()` oder `tabelle()` um.
 
 **Zu jedem Auftrag gehört ein Ziel.** `lernblatt annots` schlägt je Auftrag vor, auf
 welche Markierung er sich bezieht. `linked` gibt es nur in 4 Fällen:
@@ -137,7 +161,8 @@ Diese Fälle gehen immer auf `review`:
 
 Erkannt werden diese Aufträge: `explain`, `calculate`, `example`, `graphic`,
 `summarize`, `assign`, `answer`, `compare`, `glossary`, `missing_slides`, `reorder`
-und `layout` (Größe, Fettdruck, Darstellung). Eine Notiz wie „Pooling?“ zählt als `explain`.
+und `layout` (Größe, Fettdruck, Darstellung). Eine Notiz wie „Pooling?“ zählt als `explain`,
+„verkürzen“ als `summarize`, „Vor- und Nachteile“ als `compare`.
 `review` als Auftragsart heißt, dass kein Stichwort passt.
 
 | Status | Bedeutung | Was du tust |
@@ -170,8 +195,8 @@ Hat ein Foliensatz Markierungen, ist das Fehlen einer Markierung weiterhin eine
 Aussage: **Diese Folienseite wird nicht als Screenshot und nicht als vollständiger
 Folienblock übernommen.**
 
-Einzige Ausnahme: Eine Übungs- oder Klausuraufgabe braucht den Stoff dieser Seite, und die
-Themenliste gibt sie frei (Regel 5).
+Ausnahme: Eine Übungs- oder Klausuraufgabe (Regel 5) oder eine Notiz (Regel 3) braucht den Stoff
+dieser Seite, und die Themenliste gibt sie frei.
 
 ### 5. Übungs- und Klausurthemen — wählen Folien aus
 
@@ -207,6 +232,11 @@ Vor dem Build steht jede Übungs- und Klausuraufgabe, jeder Textmarker und jede 
 Abdeckungsliste. Bei Aufgaben steht dort die Folie oder `Offene Punkte`, bei Textmarkern und
 Notizen der Einbauort und die Quelle. Eine Lücke ist ein Build-Fehler.
 
+Im Build-Skript steht an jedem Einbauort `lb.auftrag("<Deck> p<Seite> <Kennung>")`, zum Beispiel
+`lb.auftrag("04b_bdi p6 m2")`. `lernblatt check` meldet mit `FEHLT` jeden Textmarker und jede Notiz
+ohne Einbauort und jeden Kasten, dessen Zeilen oder Grafik nicht im Blatt stehen. Der Weg jedes
+markierten Worts zu Abschnitt und Bild steht danach in `work/cache/spur.json`.
+
 ## Was `lernblatt annots` liefert
 
 Je Markierung: Seite, Rolle (Kasten/Textmarker/Notiz), Farbe, Rechteck, der Text im
@@ -214,10 +244,12 @@ Wortlaut, die Zahl der Grafik-Elemente und das `Crop`-Rechteck um genau diese
 Grafik.
 
 Zwei Dinge, die das Skript für dich löst und die du nicht nachprüfen musst:
-- **Master-Elemente sind rausgerechnet.** Fußzeile, Logo und Titelstrich sind auf
+- **Master-Elemente sind rausgerechnet.** Hintergrundbild, Fußzeile, Logo und Titelstrich sind auf
   jeder Folie dieselben Vektorpfade (in einem Testkurs rund 72 pro Seite). Ohne diesen
   Filter hätte jeder Kasten „Grafik" gemeldet.
 - **Der Kastenrahmen zählt sich nicht selbst.** Er ist auch nur ein Vektorpfad.
+- **Farbige Flächen hinter einem Satz sind keine Grafik**, solange nichts anderes gezeichnet ist.
+  Tabellen aus dünnen Linien sind eine.
 
 Je Notiz kommen der eigene Rahmen, die erkannten Aufträge, ihre Ziele und der
 Status dazu (Regel 3). Lies trotzdem immer den Wortlaut: Die Auftragserkennung
@@ -271,5 +303,5 @@ Thema. Passt der Index nicht mehr zum Markdown, bricht der Befehl ab. Führe dan
 Bildsuche kennt nur rote Rahmen und gelbe Textmarker. Andere Farben, Handschrift und
 eingebrannte Notizen findet sie nicht. Markierst du in einem PDF mal nativ und mal
 eingebrannt in einer anderen Farbe, sieh die Seiten ohne Markierung selbst durch. Auf
-OCR-Seiten kann Notiztext in die Themenzählung geraten. Beides meldet `review`. Sieh
+OCR-Seiten und aus Bildern kann Notiztext in die Themenzählung geraten. Beides meldet `review`. Sieh
 dir diese Seiten im PDF an, bevor du sie auswertest.

@@ -20,7 +20,7 @@ import json
 import os
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
@@ -49,14 +49,14 @@ def _ohne_grenze(p):
 
 
 def load_terms(path):
-    """[(Thema, [Pattern])] aus 'Thema: syn1, syn2'-Zeilen."""
+    """[(Thema, [Pattern])] aus 'Thema: syn1, syn2'-Zeilen. Der letzte Doppelpunkt trennt."""
     out = []
     with open(path, encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if not line or line.startswith("#") or ":" not in line:
                 continue
-            thema, syns = line.split(":", 1)
+            thema, syns = line.rsplit(":", 1)
             pats = [_pat(s) for s in syns.split(",") if s.strip()]
             out.append((thema.strip(), pats or [_pat(thema)]))
     return out
@@ -98,15 +98,33 @@ def _without_prompt_words(markdown, index_path):
     return "".join(parts) + markdown[cursor:]
 
 
+def _kopfzeilen(texte):
+    """{Quelle: Zeilen}, die auf mindestens der Hälfte der Übungen oder Klausuren stehen.
+
+    Der Name des Lehrstuhls im Blattkopf ist kein Treffer für ein Thema.
+    """
+    out = {}
+    for quelle in ("UE", "KL"):
+        blaetter = [set(t.splitlines()) for name, t in texte.items() if name.startswith(quelle)]
+        zaehler = Counter(z for blatt in blaetter for z in blatt if re.search(r"[^\W\d_]{3}", z))
+        out[quelle] = {z for z, n in zaehler.items() if n >= max(3, len(blaetter) / 2)}
+    return out
+
+
 def pages(fach):
     """(Quelle 'VL'/'UE'/'KL', Datei, Seitennr, Text) ueber alle Extrakte."""
     d = cache(fach, "text")
-    for name in sorted(os.listdir(d)):
-        if not name.endswith(".md") or name[:2] not in GEWICHT:
-            continue
-        markdown = (Path(d) / name).read_text(encoding="utf-8")
+    texte = {
+        name: (Path(d) / name).read_text(encoding="utf-8")
+        for name in sorted(os.listdir(d))
+        if name.endswith(".md") and name[:2] in GEWICHT
+    }
+    kopf = _kopfzeilen(texte)
+    for name, markdown in texte.items():
         index_path = Path(cache(fach, "regions", f"{name[:-3]}.json"))
         for nr, txt in split_pages(_without_prompt_words(markdown, index_path)):
+            if weg := kopf.get(name[:2]):
+                txt = "\n".join(z for z in txt.split("\n") if z not in weg)
             yield name[:2], name[3:-3], nr, txt
 
 
@@ -262,7 +280,9 @@ def init_terms(fach):
             "# Thema: suchwort, suchwort, ...  (Synonyme/Abkuerzungen ergaenzen,\n"
             "# aehnliche Titel zu EINEM Thema zusammenfassen, Muell loeschen)\n"
         )
-        fh.write("".join(f"{t}: {t}\n" for t in seen))
+        for t in seen:
+            t = t.rstrip(" :")
+            fh.write(f"{t}: {t.rsplit(':', 1)[-1].strip()}\n")
     print(f"{dest} mit {len(seen)} Roh-Titeln. Jetzt verdichten und Suchwoerter setzen.")
 
 

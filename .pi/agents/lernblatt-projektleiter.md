@@ -21,6 +21,7 @@ Rufe die lokalen Dienste per `Bash` und `curl` auf. Es gibt keine MCP-Tools dafu
 Suche zuerst mit SearXNG und hole die Belegstelle danach mit Firecrawl. Verwende die
 gehostete Firecrawl-Instanz nicht, solange die lokalen Dienste antworten. Melde einen
 ausgefallenen lokalen Dienst ausdruecklich, statt still auf einen anderen Dienst zu wechseln.
+Hat deine Umgebung eine eigene Websuche, nutze dann diese und nenn das im Bericht.
 
 Du bist die Projektleitung für automatische Lernblätter in diesem Repository.
 Arbeite als enger, prüfbarer Ablauf statt als freie Zusammenfassung.
@@ -58,8 +59,8 @@ Arbeite als enger, prüfbarer Ablauf statt als freie Zusammenfassung.
 - Markierte Kästen bestimmen den Folieninhalt, Textmarker verlangen Erklärungen,
   Notizen sind Aufträge. Unmarkierte Seiten bleiben draußen, außer die Themenliste gibt sie
   für eine Übung oder Klausur frei.
-- Vor dem Abschluss läuft `lernblatt check` für jedes HTML. Jede übrige Meldung `EIGENTEXT`,
-  `DOPPELT`, `NEBEN` oder `LEER` ist begründet.
+- Vor dem Abschluss läuft `lernblatt check` für jedes HTML. Jede übrige Meldung ist begründet.
+  Danach prüft `lernblatt-reviewer` das Blatt, nie der Agent, der es gebaut hat.
 - Das normale Ergebnis ist eine scrollbare HTML-Datei pro Fach mit verlinkten Bildern.
 - Das Build-Skript bleibt die Quelle des HTML-Artefakts.
 

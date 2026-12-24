@@ -158,3 +158,19 @@ def test_graph_warns_when_the_index_is_missing(course, capsys):
     text.write_text("<!-- Seite 1 -->\nExplain ALPHA", encoding="utf-8")
     assert [t.strip() for *_, t in graph.pages("Probe")] == ["Explain ALPHA"]
     assert "WARN kein Index VL_Deck.json" in capsys.readouterr().err
+
+
+def test_ocr_does_not_change_the_line_heights_of_later_decks(tmp_path):
+    def hoehe():
+        with pdf.open() as doc:
+            page = doc.new_page()
+            page.insert_text((50, 100), "Zeile", fontsize=20, fontname="symb")
+            return page.get_text("words")[0][:4]
+
+    vorher = hoehe()
+    with pdf.open() as doc:
+        doc.new_page().draw_rect((50, 50, 400, 400), fill=(0.5, 0.6, 0.9))
+        doc.save(tmp_path / "bild.pdf")
+    extract.write_markdown(str(tmp_path / "bild.pdf"), str(tmp_path / "bild.md"))
+    assert pdf.TOOLS.unset_quad_corrections() in (0, False)
+    assert hoehe() == vorher

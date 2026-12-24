@@ -2,10 +2,12 @@
 
 import pymupdf as fitz
 import pytest
+from PIL import Image
 
 from lernblatt.analysis.annotations import inhalt
+from lernblatt.sheet import render
 from lernblatt.sheet.render import zerschnitten
-from lernblatt.sheet.slides import textbloecke
+from lernblatt.sheet.slides import content_rect, template_pfade, textbloecke
 
 
 @pytest.fixture
@@ -65,7 +67,7 @@ def test_text_mostly_outside_the_box_is_left_out(seite):
     seite.draw_rect((200, 200, 400, 306), color=(0, 0, 0), fill=(0.6, 0.8, 1))
     crop = _crop(seite, (190, 190, 500, quelle.y0 + 3))
     assert crop.y1 <= quelle.y0 + 1 and crop.y1 > 295
-    assert zerschnitten(seite, crop) == []
+    assert not any("Textblock" in m for m in zerschnitten(seite, crop))
 
 
 def test_the_footer_never_joins_the_crop(seite):
@@ -173,3 +175,169 @@ def test_a_block_that_starts_mid_sentence_keeps_its_first_line(seite):
     seite.insert_text((410, 206), "Der nächste Punkt der Folie", fontsize=12)
     bloecke = textbloecke(seite.get_textpage())
     assert _crop(seite, (150, 100, 690, 450)).y0 <= bloecke[0][0][0].y0
+
+
+def _bild(farbe):
+    pix = fitz.Pixmap(fitz.csRGB, (0, 0, 8, 8))
+    pix.set_rect(pix.irect, farbe)
+    return pix
+
+
+def test_a_repeated_background_image_is_no_graphic():
+    """Manche Vorlagen zeichnen den Folienhintergrund als Bildstreifen auf jede Seite."""
+    with fitz.open() as doc:
+        for nr in range(4):
+            page = doc.new_page(width=700, height=540)
+            page.insert_image((20, 100, 690, 220), pixmap=_bild((200, 210, 240)), keep_proportion=0)
+            page.insert_text((80, 160), f"Nur Text im Kasten {nr}")
+        page.insert_image((400, 300, 500, 380), pixmap=_bild((9, 9, 9)))
+        template = template_pfade(doc)
+        assert inhalt(doc[0], fitz.Rect(70, 120, 600, 200), template)[1:] == ([], None, None)
+        [bild] = inhalt(page, fitz.Rect(70, 120, 600, 400), template)[1]
+        assert (bild.x0, bild.x1) == (410, 490) or bild.x0 >= 400
+
+
+def test_scanned_pages_of_equal_size_stay_graphics():
+    with fitz.open() as doc:
+        for nr in range(4):
+            page = doc.new_page(width=700, height=540)
+            page.insert_image(page.rect, pixmap=_bild((nr, 90, 90)), keep_proportion=0)
+        assert len(inhalt(page, fitz.Rect(70, 120, 600, 400), template_pfade(doc))[1]) == 1
+
+
+def _leer():
+    return fitz.open().new_page(width=700, height=540)
+
+
+def test_a_table_of_thin_lines_is_one_graphic():
+    page = _leer()
+    page.draw_line((90, 150), (500, 150))
+    page.draw_line((200, 120), (200, 300))
+    page.insert_text((100, 140), "Spieler")
+    page.insert_text((100, 200), "mogelt")
+    page.insert_text((300, 200), "(5,0)")
+    _, teile, _, crop = inhalt(page, fitz.Rect(80, 100, 600, 320), set())
+    assert [(round(r.x0), round(r.x1)) for r in teile] == [(90, 500)]
+    assert crop is None or crop.y1 >= 300
+
+
+def test_underlines_and_separators_are_no_graphic():
+    page = _leer()
+    page.insert_text((100, 140), "Unterstrichener Begriff")
+    breite = page.search_for("Unterstrichener Begriff")[0].x1
+    page.draw_line((100, 143), (breite, 143))
+    page.draw_line((90, 250), (600, 250))
+    assert inhalt(page, fitz.Rect(80, 100, 650, 320), set())[1] == []
+
+
+def test_an_arrow_beside_a_graphic_belongs_to_it(seite):
+    seite.draw_line((160, 250), (195, 250))
+    assert _crop_oder_huelle(seite, (100, 190, 450, 310)).x0 <= 160
+
+
+def _crop_oder_huelle(page, kasten):
+    _, _, huelle, beschriftet = inhalt(page, fitz.Rect(kasten), set())
+    return beschriftet or huelle
+
+
+@pytest.mark.parametrize("flaechen", [1, 2])
+def test_a_coloured_panel_behind_text_is_no_graphic(flaechen):
+    page = _leer()
+    for i in range(flaechen):
+        page.draw_rect((90, 120 + 80 * i, 500, 170 + 80 * i), fill=(0.8, 0.9, 1), color=None)
+        page.insert_text((100, 150 + 80 * i), "Ein ganzer Satz auf farbigem Grund")
+    text, teile, *_ = inhalt(page, fitz.Rect(80, 100, 600, 320), set())
+    assert teile == [] and "farbigem Grund" in text
+
+
+def test_boxes_joined_by_an_arrow_stay_a_graphic():
+    page = _leer()
+    for x in (90, 350):
+        page.draw_rect((x, 120, x + 180, 170), fill=(0.8, 0.9, 1))
+        page.insert_text((x + 5, 150), "Agent nimmt Umwelt wahr")
+    page.draw_line((270, 145), (350, 145))
+    assert len(inhalt(page, fitz.Rect(80, 100, 600, 320), set())[1]) >= 2
+
+
+def test_an_empty_or_short_labelled_shape_stays_a_graphic(seite):
+    seite.insert_text((250, 250), "Agent")
+    assert len(inhalt(seite, fitz.Rect(190, 190, 410, 310), set())[1]) == 1
+
+
+def test_labels_at_both_ends_of_an_arrow_stay_with_it():
+    page = _leer()
+    page.insert_text((180, 140), "Auftrag")
+    page.draw_line((200, 145), (200, 200))
+    page.draw_polyline([(192, 200), (208, 200), (200, 218), (192, 200)], fill=(0, 0, 0))
+    page.insert_text((260, 180), "bestimmt, welcher Dienst den Auftrag bekommt")
+    page.insert_text((180, 232), "Dienst")
+    crop = _crop_oder_huelle(page, (100, 100, 600, 300))
+    assert crop.y0 <= 132 and crop.y1 >= 232
+
+
+def test_auto_crop_leaves_the_slide_master_out():
+    with fitz.open() as doc:
+        for nr in range(5):
+            page = doc.new_page(width=720, height=540)
+            page.draw_rect((0, 510, 720, 540), fill=(0.4, 0.6, 0.8), color=None)
+            page.draw_rect((0, 100, 12, 480), fill=(0.4, 0.6, 0.8), color=None)
+            page.insert_text((200, 530), f"Dr. Beispiel, Folie {nr}", fontsize=10)
+            page.insert_text((40, 60), f"Titel {nr}", fontsize=28)
+            page.insert_text((60, 200), "Inhalt der Folie", fontsize=14)
+        ohne = content_rect(doc[2])
+        crop = content_rect(doc[2], template=template_pfade(doc))
+    assert ohne.y1 > 510
+    assert crop.y1 < 230 and crop.x0 > 40 and crop.y0 > 150
+
+
+@pytest.mark.parametrize(("grau", "bleibt"), [(230, False), (40, True)])
+def test_a_light_slide_background_is_left_out_of_the_crop(tmp_path, grau, bleibt):
+    grund = fitz.Pixmap(fitz.csRGB, (0, 0, 72, 54))
+    grund.set_rect(grund.irect, (grau, grau, grau))
+    foto = fitz.Pixmap(fitz.csRGB, (0, 0, 20, 20))
+    foto.set_rect(foto.irect, (200, 30, 30))
+    with fitz.open() as doc:
+        for nr in range(4):
+            page = doc.new_page(width=720, height=540)
+            page.insert_image(page.rect, pixmap=grund)
+            if nr == 1:
+                page.insert_image((300, 200, 400, 300), pixmap=foto)
+        doc.save(tmp_path / "a.pdf")
+    args = ["--pdf", str(tmp_path / "a.pdf"), "--pages", "2", "--out", str(tmp_path)]
+    render.main([*args, "--prefix", "x", "--rect", "200,100,500,400"])
+    with Image.open(tmp_path / "x-2.png") as bild:
+        assert bild.getpixel((5, 5)) == ((grau,) * 3 if bleibt else (255, 255, 255))
+        assert bild.getpixel((bild.width // 2, bild.height // 2)) == (200, 30, 30)
+
+
+def test_only_visible_content_across_the_edge_counts_as_cut():
+    bild = fitz.Pixmap(fitz.csRGB, (0, 0, 100, 100))
+    bild.clear_with(255)
+    bild.set_rect((40, 40, 60, 60), (0, 0, 0))
+    with fitz.open() as doc:
+        page = doc.new_page(width=700, height=540)
+        page.insert_image((100, 100, 300, 300), pixmap=bild)  # schwarz nur 180 bis 220
+        page.draw_line((400, 200), (500, 200))
+        # Der weiße Bildrand darf fehlen, das Quadrat und die Linie nicht.
+        assert zerschnitten(page, fitz.Rect(150, 150, 390, 250)) == []
+        links = "Schrift oder Grafik läuft über den Rand: links"
+        assert zerschnitten(page, fitz.Rect(200, 150, 390, 250)) == [links]
+        assert zerschnitten(page, fitz.Rect(450, 150, 600, 250)) == [links]
+        # Nur der Kopf der Folie zählt als Vorlage, nicht der Hintergrund hinter dem Inhalt.
+        page.draw_line((400, 50), (500, 50))
+        kopf, mitte = (400, 50, 500, 50), (400, 200, 500, 200)
+        assert zerschnitten(page, fitz.Rect(450, 20, 600, 90), {kopf}) == []
+        assert zerschnitten(page, fitz.Rect(450, 150, 600, 250), {mitte}) == [links]
+
+
+def test_a_line_that_is_only_touched_is_no_cut_but_a_split_paragraph_is():
+    with fitz.open() as doc:
+        page = doc.new_page(width=700, height=540)
+        page.insert_text((100, 200), ["Erste Zeile", "Zweite Zeile", "Dritte Zeile"], fontsize=14)
+        [zeilen] = textbloecke(page.get_textpage())
+        block = fitz.Rect(90, zeilen[0][0].y0 - 5, 300, zeilen[-1][0].y1 + 5)
+        assert zerschnitten(page, block) == []
+        nur_beruehrt = fitz.Rect(90, 100, 300, zeilen[0][0].y0 + 1)
+        assert zerschnitten(page, nur_beruehrt) == []
+        geteilt = fitz.Rect(90, 100, 300, zeilen[1][0].y0)
+        assert "Textblock nur zu" in zerschnitten(page, geteilt)[0]

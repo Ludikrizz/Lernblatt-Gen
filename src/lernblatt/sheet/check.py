@@ -33,7 +33,7 @@ import sys
 
 from PIL import Image
 
-from lernblatt.sheet import druckbild, dubletten, herkunft
+from lernblatt.sheet import abdeckung, druckbild, dubletten, herkunft, offen
 
 MIN_KANTE = 120  # px; darunter ist es ein Fragment, keine Aussage
 MIN_STRICH = 6  # px; duenner ist die Tinte eine Linie, kein Inhalt
@@ -58,7 +58,7 @@ def befunde(pfad, streng=False):
     w, h = im.size
     # Tinte-Maske: alles Dunkle wird weiss, der Rest schwarz. getbbox() liefert
     # dann die Ausdehnung des Inhalts — daran haengen die ersten beiden Tests.
-    maske = im.point(lambda v: 255 if v < HELL else 0)
+    maske = im.point([255 if v < HELL else 0 for v in range(256)])
     kasten = maske.getbbox()
     out = []
 
@@ -184,6 +184,8 @@ def cli(argv):
     elif a[0].lower().endswith((".html", ".htm")):
         dubletten.main(a[0])
         herkunft.main(a[0])
+        abdeckung.main(a[0])
+        offen.main(a[0])
         druckbild.main(a[0])
     else:
         main(a[0], "--streng" in argv)

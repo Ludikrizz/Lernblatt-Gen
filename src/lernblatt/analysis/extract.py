@@ -20,6 +20,8 @@ import json
 import os
 import re
 import sys
+from collections import Counter
+from difflib import SequenceMatcher
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -41,18 +43,19 @@ def _fliesstext_woerter(md):
     return len(BILDTEXT.sub(" ", md or "").split())
 
 
-def page_titles(pdf):
-    """{Seite (1-basiert): Titel}. Titel = groesste Schrift, oberste Zeile;
-    y ist bottom-up, grosses y = weit oben. Bild-Platzhalter (item_type 'image',
-    font_size 0) sind kein Text und fallen raus."""
+def _titel_und_text(pdf):
+    """{Seite (1-basiert): (Titel, [Zeile unter dem Titel])}. Titel = groesste Schrift,
+    oberste Zeile; y ist bottom-up, grosses y = weit oben. Bild-Platzhalter (item_type
+    'image', font_size 0) sind kein Text und fallen raus."""
     by_page = {}
     for it in pi.extract_text_with_positions(pdf):
         by_page.setdefault(it.page, []).append(it)
     out = {}
     for p, its in by_page.items():
-        cand = [i for i in its if i.item_type == "text" and len(i.text.strip()) > 1]
+        text = [i for i in its if i.item_type == "text"]
+        cand = [i for i in text if len(i.text.strip()) > 1]
         if not cand:
-            out[p] = ""
+            out[p] = "", []
             continue
         mx = max(i.font_size for i in cand)
         same = sorted((i for i in cand if i.font_size >= mx - SIZE_TOL), key=lambda i: (-i.y, i.x))
@@ -60,27 +63,61 @@ def page_titles(pdf):
         for c in same:  # mehrzeilige Titel ja, Seitenmitte nein
             if last is not None and last - c.y > mx * GAP:
                 break
-            parts.append(c.text.strip())
+            parts.append(c)
             last = c.y
-        out[p] = " ".join(parts)[:90]
+        zeilen = {}
+        for i in sorted((i for i in text if i not in parts), key=lambda i: (-i.y, i.x)):
+            zeilen.setdefault(round(i.y), []).append(i.text.strip())
+        out[p] = (
+            " ".join(c.text.strip() for c in parts)[:90],
+            [" ".join(z) for z in zeilen.values()],
+        )
     return out
+
+
+def page_titles(pdf):
+    """{Seite (1-basiert): Titel}."""
+    return {p: titel for p, (titel, _) in _titel_und_text(pdf).items()}
 
 
 def _key(t):
     return t.lower().rstrip(" .:0123456789")
 
 
-def topic_blocks(titles, n):
-    """[(Titel, [Seiten], finale Seite)] — Folgeseiten mit gleichem Titel = 1 Thema,
-    die letzte ist die finale Animations-Bau-Stufe."""
-    out = []
+def folien_themen(pdf):
+    """[(Titel, [Seiten])]. Die letzte Seite ist die finale Animations-Bau-Stufe.
+
+    Eine Folgeseite mit gleichem Titel ist nur dann eine Bau-Stufe, wenn sie Text und
+    Bilder der vorigen enthält. Manche Kurse schreiben dieselbe Kapitelüberschrift auf jede Folie. Dann
+    unterscheidet die erste Zeile unter dem Titel die Themen.
+    """
+    import pymupdf
+
+    with pymupdf.open(pdf) as doc:
+        n = doc.page_count
+        bilder = [{i["digest"] for i in s.get_image_info(hashes=True)} for s in doc.pages()]
+    seiten = _titel_und_text(pdf)
+    # Kopf- und Fußzeilen stehen auf fast jeder Seite und sagen nichts über den Inhalt.
+    haeufig = Counter(z for _, zeilen in seiten.values() for z in set(zeilen))
+    grenze = max(3, 0.5 * n)
+    bloecke = []  # [Titel, Seiten, erste Zeile, Wörter der letzten Seite]
     for p in range(1, n + 1):
-        t = titles.get(p, "")
-        if out and t and _key(t) == _key(out[-1][0]):
-            out[-1][1].append(p)
-        else:
-            out.append([t, [p]])
-    return [(t, ps, ps[-1]) for t, ps in out]
+        titel, zeilen = seiten.get(p, ("", []))
+        inhalt = [z for z in zeilen if haeufig[z] < grenze and re.search(r"[^\W\d_]{2}", z)]
+        worte = {w for z in inhalt for w in re.findall(r"[^\W\d_]{2,}", z.lower())}
+        if bloecke and titel and _key(titel) == _key(bloecke[-1][0]):
+            vorher = bloecke[-1][3]
+            if len(vorher & worte) >= 0.9 * len(vorher) and bilder[p - 2] <= bilder[p - 1]:
+                bloecke[-1][1].append(p)
+                bloecke[-1][2] = bloecke[-1][2] or (inhalt[0] if inhalt else "")
+                bloecke[-1][3] = worte
+                continue
+        bloecke.append([titel, [p], inhalt[0] if inhalt else "", worte])
+    gleiche = Counter(_key(titel) for titel, *_ in bloecke)
+    return [
+        (f"{titel} · {zeile[:60]}" if titel and zeile and gleiche[_key(titel)] > 1 else titel, ps)
+        for titel, ps, zeile, _ in bloecke
+    ]
 
 
 def _visual_pages(pdf, pages):
@@ -116,7 +153,11 @@ def tessdata():
 
 
 def _ocr_markdown(pdf, page_numbers):
-    """{Seite: Markdown}; Tesseract zuerst, RapidOCR als Ersatz."""
+    """{Seite: Markdown}; RapidOCR zuerst, Tesseract für Seiten ohne Ergebnis.
+
+    Gemessen an 2 Kursen: RapidOCR liest in Diagrammen 91 bis 96 % der Wörter,
+    Tesseract rund 66 %.
+    """
     if not page_numbers:
         return {}, []
     errors, recovered = [], {}
@@ -127,6 +168,9 @@ def _ocr_markdown(pdf, page_numbers):
         from pymupdf4llm.ocr import OCRMode
 
         doc = pymupdf.open(pdf)
+        # Der Import von pymupdf4llm stellt das prozessweit um. Danach wären die Zeilen
+        # niedriger und die Crops enger als bei `lernblatt annots`.
+        pymupdf.TOOLS.unset_quad_corrections(True)
         try:
             chunks = pymupdf4llm.to_markdown(
                 doc,
@@ -138,6 +182,7 @@ def _ocr_markdown(pdf, page_numbers):
                 show_progress=False,
             )
         finally:
+            pymupdf.TOOLS.unset_quad_corrections(False)
             doc.close()
         if not isinstance(chunks, list):
             raise ValueError("OCR hat keine einzelnen Seiten geliefert")
@@ -147,35 +192,94 @@ def _ocr_markdown(pdf, page_numbers):
             if text:
                 recovered[page] = text
 
+    try:
+        from pymupdf4llm.ocr import rapidocr_api
+
+        run(rapidocr_api.exec_ocr, page_numbers, "eng")
+    except Exception as exc:
+        errors.append(f"RapidOCR: {exc}")
+    missing = set(page_numbers) - set(recovered)
     daten = tessdata()
-    if daten:
+    if missing and daten:
         try:
             from pymupdf4llm.ocr import tesseract_api
 
             language = (
                 "deu+eng" if os.path.exists(os.path.join(daten, "deu.traineddata")) else "eng"
             )
-            run(tesseract_api.exec_ocr, page_numbers, language)
+            run(tesseract_api.exec_ocr, missing, language)
         except Exception as exc:
             errors.append(f"Tesseract: {exc}")
-    missing = set(page_numbers) - set(recovered)
-    if missing:
-        try:
-            from pymupdf4llm.ocr import rapidocr_api
-
-            run(rapidocr_api.exec_ocr, missing, "eng")
-        except Exception as exc:
-            errors.append(f"RapidOCR: {exc}")
     return recovered, errors
 
 
+def _wortmenge(text):
+    return Counter(w for w in re.findall(r"[^\W_]+", text.casefold()) if len(w) > 1)
+
+
+def _bilder(pdf):
+    """{Seite (0-basiert): [Rechteck]} für Bilder über 2 % der Seite, ohne Logos."""
+    import pymupdf
+
+    funde, haeufig = {}, Counter()
+    with pymupdf.open(pdf) as doc:
+        for page in doc.pages():
+            for bild in page.get_image_info(hashes=True):
+                haeufig[bild["digest"]] += 1
+                r = pymupdf.Rect(bild["bbox"]) & page.rect
+                if r.get_area() > 0.02 * page.rect.get_area():
+                    funde.setdefault(page.number, {})[tuple(r)] = bild["digest"]
+    return {
+        seite: rechtecke
+        for seite, bilder in funde.items()
+        if (rechtecke := [r for r, digest in bilder.items() if haeufig[digest] < 6])
+    }
+
+
+def _lies_bilder(pdf, bilder):
+    """{Seite: [Text je Bild]} mit RapidOCR. 100 dpi liest im Test am besten."""
+    import pymupdf
+    from rapidocr import RapidOCR
+
+    motor = RapidOCR(params={"Global.log_level": "error"})
+    texte = {}
+    with pymupdf.open(pdf) as doc:
+        for seite, rechtecke in bilder.items():
+            for r in rechtecke:
+                pix = doc[seite].get_pixmap(dpi=100, clip=pymupdf.Rect(r), annots=False)
+                zeilen = getattr(motor(pix.tobytes("png")), "txts", None) or []
+                texte.setdefault(seite, []).append("\n".join(zeilen))
+    return texte
+
+
+def mit_bildtext(markdown, texte):
+    """Hängt den Text eines Bilds an, wenn mehr als 30 % seiner Wörter auf der Seite fehlen.
+
+    Sonst stünde Text doppelt da, den die PDF oder der OCR-Fallback schon liefert.
+    """
+    vorhanden = _wortmenge(markdown)
+    for text in texte:
+        text = text.replace("<!", "< !")  # sonst täuscht ein Bild eine Seite vor
+        worte = _wortmenge(text)
+        if (worte - vorhanden).total() > 0.3 * worte.total():
+            markdown += f"\n\n<!-- Start of picture text -->\n{text}\n<!-- End of picture text -->"
+            vorhanden += worte
+    return markdown
+
+
 def write_markdown(pdf, dest):
-    """pdf-inspector zuerst; PyMuPDF4LLM-OCR nur fuer Problemseiten."""
+    """pdf-inspector zuerst; PyMuPDF4LLM-OCR nur für Problemseiten, Bildtext auf jeder Seite."""
     res = pi.extract_pages_markdown(pdf)
     required = {page - 1 for page in res.pages_needing_ocr}
     visual = _visual_pages(pdf, res.pages)
     candidates = required | visual
     ocr, errors = _ocr_markdown(pdf, candidates)
+    bildtexte, bilder = {}, _bilder(pdf)
+    if bilder:
+        try:
+            bildtexte = _lies_bilder(pdf, bilder)
+        except Exception as exc:
+            errors.append(f"Bildtext: {exc}")
     recovered, parts = set(), []
     for page in res.pages:
         fast = (page.markdown or "").strip()
@@ -183,16 +287,61 @@ def write_markdown(pdf, dest):
         if _fliesstext_woerter(fallback) > _fliesstext_woerter(fast):
             fast = fallback
             recovered.add(page.page)
+        fast = mit_bildtext(fast, bildtexte.get(page.page, []))
         parts.append(f"<!-- Seite {page.page + 1} -->\n{fast}\n")
     with open(dest, "w", encoding="utf-8") as fh:
         fh.write("\n".join(parts))
     return len(res.pages), recovered, errors
 
 
+def _inhalt(index):
+    """Je Seite alles, was den Text oder die Markierungen im Blatt ändert."""
+    return [
+        (
+            " ".join(s["text"] for s in page["spans"]),
+            [(m["rolle"], m["text"], m["crop"]) for m in page["marks"]],
+        )
+        for page in index["pages"]
+    ]
+
+
+def geaenderte_seiten(alt, neu):
+    """(geänderte alte Seiten, geänderte neue Seiten). Verschobene Seiten zählen nicht."""
+    a, b = ([repr(s) for s in _inhalt(index)] for index in (alt, neu))
+    weg, dazu = [], []
+    for art, a0, a1, b0, b1 in SequenceMatcher(None, a, b, False).get_opcodes():
+        if art != "equal":
+            weg += range(a0 + 1, a1 + 1)
+            dazu += range(b0 + 1, b1 + 1)
+    return weg, dazu
+
+
+def _melde_aenderung(fach, document_id, alt, neu):
+    """Nennt nach einer neuen Folienfassung die Seiten und die betroffenen Abschnitte."""
+    weg, dazu = geaenderte_seiten(alt, neu)
+    if not weg and not dazu:
+        return
+    spur = Path(cache(fach, "spur.json"))
+    eintraege = json.loads(spur.read_text(encoding="utf-8")) if spur.is_file() else {}
+    orte = {f"{document_id.split('_', 1)[1]} p{seite}" for seite in weg}
+    abschnitte = {
+        e["abschnitt"]: None
+        for ort, e in eintraege.items()
+        if ort.rsplit(" ", 1)[0] in orte and e["abschnitt"]
+    }
+    print(f"  GEÄNDERT {document_id}: bisherige Seiten {weg or '-'}, neue Seiten {dazu or '-'}")
+    if abschnitte:
+        print(f"    Im Lernblatt prüfen: {', '.join(abschnitte)}")
+
+
 def extract_document(fach, path, document_id):
     """Erzeugt Markdown und den privaten Seitenindex aus derselben PDF-Version."""
     dest = cache(fach, "text", f"{document_id}.md")
     index_path = Path(cache(fach, "regions", f"{document_id}.json"))
+    try:
+        vorher = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        vorher = None
     # Bei einem abgebrochenen Lauf darf kein alter Index neben neuem Markdown stehen.
     index_path.unlink(missing_ok=True)
     with open(path, "rb") as source:
@@ -216,6 +365,8 @@ def extract_document(fach, path, document_id):
         temp_path.replace(index_path)
     finally:
         temp_path.unlink(missing_ok=True)
+    if vorher and vorher["revision"] != revision:
+        _melde_aenderung(fach, document_id, vorher, index)
     review = [p["page"] for p in index["pages"] if p["review"]]
     return count, recovered, errors, len(markdown.split()), review
 
@@ -262,15 +413,15 @@ def main(fach):
     with open(mp, "w", encoding="utf-8") as fh:
         fh.write("# Ein Thema je Zeile. 'final pN' = vollstaendige Animations-Bau-Stufe.\n")
         for base, path, n in decks:
-            blocks = topic_blocks(page_titles(path), n)
+            blocks = folien_themen(path)
             ges += n
             them += len(blocks)
             fh.write(f"\n### {base} ({n} Seiten, {len(blocks)} Themen)\n")
-            for titel, pages, final in blocks:
+            for titel, pages in blocks:
                 span = (
                     f"p{pages[0]}"
                     if len(pages) == 1
-                    else f"p{pages[0]}-{pages[-1]} (final p{final})"
+                    else f"p{pages[0]}-{pages[-1]} (final p{pages[-1]})"
                 )
                 fh.write(f"{span}: {titel}\n")
     print(f"{ges} Seiten -> {them} Themen.")
@@ -315,14 +466,13 @@ def _selftest():
         assert titles[3] == "Regression als Grundlage", titles
         assert titles[4] == "Gradient descent mechanism (steps)", titles[4]
         assert not any(t.startswith("[Image") for t in titles.values()), "Bild-Platzhalter im Titel"
-        assert topic_blocks(titles, len(titles))[0] == ("Einfuehrung", [1, 2], 2)
+        themen = folien_themen(pdf)
+        assert themen[0] == ("Einfuehrung", [1, 2]), themen
         res = pi.extract_pages_markdown(pdf)
         assert res.pages[2].markdown.strip(), "Seite 3 ohne Markdown"
         assert "Hörsaal" in pi.extract_pages_markdown(pdf, [4]).pages[0].markdown, (
             "Umlaut-Encoding kaputt"
         )
-    blocks = topic_blocks({1: "A", 2: "A", 3: "B"}, 3)
-    assert blocks == [("A", [1, 2], 2), ("B", [3], 3)], blocks
 
     from PIL import Image, ImageDraw
 
@@ -336,8 +486,7 @@ def _selftest():
         output = open(dest, encoding="utf-8").read()
         assert recovered and "OCR erkennt Text 123" in output, (recovered, errors, output)
     print(
-        f"selftest ok - {len(topic_blocks(titles, len(titles)))} Themen aus "
-        f"{len(titles)} Seiten, Umlaute ok, OCR-Fallback ok"
+        f"selftest ok - {len(themen)} Themen aus {len(titles)} Seiten, Umlaute ok, OCR-Fallback ok"
     )
 
 

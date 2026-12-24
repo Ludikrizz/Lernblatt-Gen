@@ -7,6 +7,7 @@ Stil-Spez: docs/html-style-guide.md.
 
 import base64
 import html
+import json
 import os
 import re
 import unicodedata
@@ -17,6 +18,7 @@ from pathlib import Path
 from PIL import Image
 
 from lernblatt.paths import ausgabe
+from lernblatt.paths import cache as cache_pfad
 
 # Platzhalter im Body; save() ersetzt ihn durch relativen Pfad oder data:-URI.
 IMG_MARKE = "\x00IMG\x00"
@@ -172,6 +174,12 @@ h2,h3{ scroll-margin-top:.6rem; }
   .kurz .inhalt{ columns:2; column-gap:1.6em; column-rule:1px solid #ccc; }
 }
 
+/* Selbst abrufen: nur am Bildschirm, gedruckt steht immer alles da. */
+@media screen{
+  .abfrage .def{ cursor:pointer; }
+  .abfrage .def:not(.offen){ background:#d5dbe3; border-radius:4px; user-select:none; }
+  .abfrage .def:not(.offen),.abfrage .def:not(.offen) *{ color:transparent !important; }
+}
 @media screen and (max-width:640px){
   body{ font-size:18px; }
   .page{ padding:1rem 1rem 2rem; }
@@ -191,9 +199,13 @@ h2,h3{ scroll-margin-top:.6rem; }
   #rail,.knopf{ display:none; }
   .formel{ overflow:visible; }
   /* Kaesten laufen auf der naechsten Seite weiter, sonst bleibt unten viel leer. */
-  figure,img.shot,table.lb tr,ul.text li,.neben{ break-inside:avoid; }
+  h1,h2,h3,.sublabel,figure,img.shot,table.lb tr,ul.text li,.neben{ break-inside:avoid; }
   img.shot{ width:auto; max-height:85mm; }
-  h1,h2,h3,.akzent,.sublabel{ break-after:avoid; }
+  /* Ragt ein Bild über den Rand, verkleinert Chrome das ganze Blatt. */
+  .neben img.shot,table.lb img{ max-width:100% !important; }
+  h1,h2,h3,.akzent,.sublabel,.etikett{ break-after:avoid; }
+  /* Über beide Spalten gesetzt, stünde ein Kapiteltitel allein am Seitenende. */
+  .kurz h2.deck{ column-span:none; }
   /* Kein einzelner Listenpunkt, keine einzelne Zeile, kein Bild ohne seinen Vorspann. */
   ul.text li:first-child:not(:last-child),ul.text li:nth-last-child(2),
   table.lb tr:first-child:not(:last-child),table.lb tr:nth-last-child(2),
@@ -234,6 +246,20 @@ function lbDruck(){ window.print(); }
 # Bildschirmhoehe, die etwa einer gedruckten A4-Seite entspricht. Gemessen, denn der
 # Druck nutzt eine kleinere Schrift und andere Breite. Nur eine Orientierung.
 A4_PX = {"kurz": 1520, "standard": 1400, "ausfuehrlich": 1400}
+# Verdeckt die Definitionen. Ein Klick oder Enter deckt eine auf. Nichts wird gespeichert.
+ABFRAGE_JS = """
+function lbAbfrage(knopf){
+  var an=document.body.classList.toggle('abfrage');
+  knopf.setAttribute('aria-pressed',an);
+  document.querySelectorAll('.def').forEach(function(d){
+    d.classList.remove('offen');
+    if(an) d.tabIndex=0; else d.removeAttribute('tabindex');
+    d.onclick=an?function(){ d.classList.toggle('offen'); }:null;
+    d.onkeydown=an?function(e){ if(e.key==='Enter') d.classList.toggle('offen'); }:null;
+  });
+}
+"""
+
 RAIL_JS = """
 (function(){
   var rail=document.getElementById('rail'), A4=+rail.dataset.a4,
@@ -275,6 +301,29 @@ def _kennung(titel):
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-") or "abschnitt"
 
 
+def _feste_klammern(mathml):
+    """Klammern wachsen nur um hohen Inhalt.
+
+    Der Browser streckt jede Klammer auf die Höhe der ganzen Zeile. Neben einem
+    Summenzeichen wird so aus r(t) eine Klammer über drei Zeilen.
+    """
+    teile = re.split(r"(<mo>[()\[\]⌊⌋]</mo>|<(?:mfrac|munder|munderover|mover|mtable)\b)", mathml)
+    offen = []  # [Index, hoher Inhalt]
+    for i, teil in enumerate(teile):
+        if i % 2 == 0:
+            continue
+        if not teil.startswith("<mo>"):
+            offen = [[j, True] for j, _ in offen]
+        elif teil[4] in "([⌊":
+            offen.append([i, False])
+        elif offen:
+            j, hoch = offen.pop()
+            if not hoch:
+                for k in (i, j):
+                    teile[k] = teile[k].replace("<mo>", '<mo stretchy="false">')
+    return "".join(teile)
+
+
 class LernblattHTML:
     def __init__(self, titel, img_dir=".", profil="standard"):
         """`titel` ist der Fachname, sonst nichts. Dozent, Quelle und
@@ -289,6 +338,8 @@ class LernblattHTML:
         self.bilder = set()  # benutzte Bildpfade, fuer den Bericht in save()
         self.abschnitte = {}  # id -> (Ebene, Titel) in Lesereihenfolge
         self.doppelt = []  # IDs mit Nummer, weil der Titel schon vorkam
+        self.auftraege = {}  # Markierung -> Abschnitt, nur fuer die Pruefung
+        self.luecken = {}  # Kasten -> Grund, warum etwas davon fehlt
         self._deck = ""  # ID des laufenden Foliensatzes
         self._li = []  # offene Liste puffern
         self._li_def = False  # die offene Liste sammelt Definitionen
@@ -340,9 +391,10 @@ class LernblattHTML:
             self._block, self._aus = vorher
 
     @contextmanager
-    def beispiel(self, titel):
+    def beispiel(self, titel=""):
         """Gruener Kasten um ein Beispiel, z.B. `with lb.beispiel("Negation"):`."""
-        self._add(self._kasten("beispiel", "Beispiel") + f'<p class="sublabel">{titel}</p>')
+        kopf = f'<p class="sublabel">{titel}</p>' if titel else ""
+        self._add(self._kasten("beispiel", "Beispiel") + kopf)
         yield
         self._add("</div>")
 
@@ -356,6 +408,27 @@ class LernblattHTML:
         self._add(self._kasten("ergaenzt", "Ergänzt") + f'<p class="sublabel">{titel}</p>')
         yield
         self._add("</div>")
+
+    def auftrag(self, *orte):
+        """Haelt fest, dass hier ein Textmarker oder eine Notiz erledigt ist.
+
+        `lb.auftrag("04b_bdi p6 m2")` nennt Deck, Seite und Kennung aus markierungen.md.
+        Nichts davon steht im Lernblatt. `lernblatt check` meldet Auftraege ohne Einbauort.
+        """
+        if not self.abschnitte:
+            raise ValueError("auftrag() gehört unter eine Überschrift")
+        if not self._aus:
+            self.auftraege |= dict.fromkeys(orte, list(self.abschnitte)[-1])
+
+    def weggelassen(self, ort, grund):
+        """Haelt fest, warum ein Teil eines Kastens mit Absicht fehlt.
+
+        `lb.weggelassen("07a_mas p15 m1", "Fußzeile liegt im Kasten")`. Der Grund steht nur
+        im Build-Skript und in der Ausgabe von `lernblatt check`, nie im Lernblatt.
+        """
+        if len(grund.split()) < 2:
+            raise ValueError(f"weggelassen({ort!r}) braucht einen Grund")
+        self.luecken[ort] = grund
 
     @contextmanager
     def neben(self, fname, anteil=0.4, alt=""):
@@ -413,6 +486,13 @@ class LernblattHTML:
 
     def formel(self, mathml, aria="Formel"):
         """MathML als gesetzte Formel. Browser rendern es offline ohne JS-Bibliothek."""
+        # Leerzeichen am Rand von <mtext> verschluckt der Browser: aus „mit b" wird „mitb".
+        mathml = re.sub(
+            r"<mtext>( *)([^<]*?)( *)</mtext>",
+            lambda m: f"<mtext>{'&nbsp;' * len(m[1])}{m[2]}{'&nbsp;' * len(m[3])}</mtext>",
+            mathml,
+        )
+        mathml = _feste_klammern(mathml)
         self._add(
             '<div class="formel"><math xmlns="http://www.w3.org/1998/Math/MathML" '
             f'display="block" aria-label="{html.escape(aria)}">{mathml}</math></div>'
@@ -501,8 +581,14 @@ class LernblattHTML:
         menue = (
             f'<details><summary>Inhalt</summary><nav aria-label="Inhalt">{links}</nav></details>'
         )
+        abfrage = (
+            '<button onclick="lbAbfrage(this)" aria-pressed="false" '
+            'title="Definitionen verdecken und selbst abrufen">Abfragen</button>'
+            if any('class="def"' in b for b in self.body)
+            else ""
+        )
         knopf = (
-            f'<div class="knopf">{menue if links else ""}'
+            f'<div class="knopf">{menue if links else ""}{abfrage}'
             '<button onclick="lbDruck()" title="Druckdialog für A4 öffnen">A4</button></div>'
         )
         fonts = (
@@ -520,7 +606,7 @@ class LernblattHTML:
             f'<div id="rail" data-a4="{A4_PX[self.profil]}"></div>\n'
             f'<h1>{self.titel}</h1>\n<div class="inhalt">\n'
             + "\n".join(self.body)
-            + f"\n</div>\n</main>\n<script>{DRUCK_JS}{RAIL_JS}</script>\n</body></html>"
+            + f"\n</div>\n</main>\n<script>{DRUCK_JS}{RAIL_JS}{ABFRAGE_JS}</script>\n</body></html>"
         )
 
         def src(m):
@@ -621,6 +707,12 @@ def baue(fach, inhalt, profile=None):
         if vorher and (anders := [i for i in neu if vorher.get(i) != neu[i]]):
             print(f"Geändert in {p}: {', '.join(anders)}")
 
+    Path(cache_pfad(fach, "auftraege.json")).write_text(
+        json.dumps(blaetter["standard"].auftraege, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    Path(cache_pfad(fach, "weggelassen.json")).write_text(
+        json.dumps(blaetter["standard"].luecken, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
     worte = {p: lb.woerter() for p, lb in blaetter.items()}
     print("Länge: " + ", ".join(f"{p} {n} Wörter" for p, n in worte.items()))
     if list(worte.values()) != sorted(worte.values()):

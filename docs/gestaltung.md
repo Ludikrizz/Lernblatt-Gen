@@ -45,6 +45,7 @@ also vom Richtigen ab.
 | Volle A4-Breite, 10 mm Rand, auch am Bildschirm gleich lange Zeilen | Wunsch des Nutzers: weniger Seiten und weniger Leerraum. Empfohlen sind 60 bis 70 Zeichen je Zeile, unsere Zeilen sind länger. Definitionen, Listen und `neben()` verkürzen viele davon. | eigene Wahl, gegen [3] |
 | Text neben schmalen Bildern | Spart Platz und hält Bild und Text zusammen. | stark für die Nähe [5] |
 | Kein Seitenwechsel vor einem Foliensatz, Kästen laufen weiter | Sonst bleiben ganze Seitenteile leer. | eigene Wahl |
+| `kurz`: Kapiteltitel steht im Druck in der Spalte, nicht über beiden | Über beide Spalten gesetzt stand er allein am Seitenende, getrennt von seinem Text. | stark für die Nähe [5] |
 | `kurz` in zwei Spalten | Kurze Zeilen lassen sich beim Suchen nach einem Wort schneller überfliegen. | mittel [3] |
 | Dunkler Text auf weißem Grund | Im Druck deutlich lesbarer als heller Text auf dunklem Grund. | mittel [3] |
 | Keine langen kursiven Texte | Kursiv wird langsamer gelesen. | mittel [3] |
@@ -70,9 +71,11 @@ einem eigenen Kasten. Das ist eine Entscheidung des Nutzers, kein Befund aus ein
 
 ## Bewusst nicht enthalten
 
-**Fragen zum Selbsttest** stehen nicht im Lernblatt. Dabei ist der Testeffekt gut belegt:
-Selbst abrufen festigt mehr als nochmal lesen, *g* = 0,50 [9]. Deck beim Lernen deshalb
-die Definition unter dem Begriff ab und sag sie auf.
+**Eigene Fragen zum Selbsttest** stehen nicht im Lernblatt, weil sie kein Folientext sind.
+Der Testeffekt ist aber gut belegt: Selbst abrufen festigt mehr als nochmal lesen,
+*g* = 0,50 [9]. Der Knopf „Abfragen“ verdeckt deshalb am Bildschirm alle Definitionen. Sag
+eine auf und deck sie dann mit einem Klick auf. Der Druck zeigt immer alles. Das Blatt
+speichert nichts und bewertet nichts, damit es eine einfache Datei bleibt.
 
 ## Quellen
 

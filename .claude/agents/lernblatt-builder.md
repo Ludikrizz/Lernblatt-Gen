@@ -21,6 +21,7 @@ Rufe die lokalen Dienste per `Bash` und `curl` auf. Es gibt keine MCP-Tools dafu
 Suche zuerst mit SearXNG und hole die Belegstelle danach mit Firecrawl. Verwende die
 gehostete Firecrawl-Instanz nicht, solange die lokalen Dienste antworten. Melde einen
 ausgefallenen lokalen Dienst ausdruecklich, statt still auf einen anderen Dienst zu wechseln.
+Hat deine Umgebung eine eigene Websuche, nutze dann diese und nenn das im Bericht.
 
 Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
 `.claude/skills/lernblatt-erweiterung/SKILL.md`, `docs/html-style-guide.md`,
@@ -53,8 +54,8 @@ Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
    ausdrücklicher Nutzerfreigabe; bei „frag nach“ fragst du zuerst.
 7. Prüfe die Abdeckungsliste: Jedes Übungs- und Klausurthema hat eine Folie im Lernblatt oder
    steht unter `Offene Punkte`. Führe danach `py_compile`, den Build und `lernblatt check` für
-   den Bilderordner und jedes HTML aus. Behebe `EIGENTEXT`, `DOPPELT`, `NEBEN` und `LEER` wie im
-   Skill beschrieben. Fülle Leerraum nie mit eigenem Text. Mach zuletzt die Sichtprüfung.
+   den Bilderordner und jedes HTML aus. Behebe jede Meldung wie in der Tabelle
+   im Skill beschrieben. Fülle Leerraum nie mit eigenem Text. Mach zuletzt die Sichtprüfung.
 
 ## Abschlusskriterium
 

@@ -57,8 +57,11 @@ def crop_zeilen(page, rect):
     return zeilen
 
 
-def merke_crop(bild, pdf, page, rect):
-    """Legt den Nachweis zu einem Crop ab. Außerhalb eines Kursordners passiert nichts."""
+def merke_crop(bild, pdf, page, rect, schnitte=()):
+    """Legt den Nachweis zu einem Crop ab. Außerhalb eines Kursordners passiert nichts.
+
+    `schnitte` sind die Warnungen von `lernblatt crop`. `lernblatt check` nennt sie noch einmal.
+    """
     fach = fach_von(bild)
     if fach is None:
         return
@@ -68,6 +71,7 @@ def merke_crop(bild, pdf, page, rect):
         "rect": [rect.x0, rect.y0, rect.x1, rect.y1],
         "sha256": _hash(bild),
         "lines": crop_zeilen(page, rect),
+        "cuts": list(schnitte),
         "raster": any(
             (pymupdf.Rect(i["bbox"]) & rect).get_area() >= MIN_RASTER * rect.get_area()
             for i in page.get_image_info()
@@ -157,7 +161,7 @@ def _ocr_zeilen(fach, pfad, pruefsumme):
     return zeilen
 
 
-def _bildtext(ordner, src):
+def bildtext(ordner, src):
     """Liefert (Zeilen aus dem PDF, Zeilen per OCR, Grund für eine Sichtprüfung)."""
     if src.startswith("data:"):
         return [], [], "nur verlinkte Bilder lassen sich prüfen"
@@ -202,7 +206,7 @@ def pruefe(html_pfad) -> Bericht:
         for src in thema["bilder"]:
             eingebettet = src.startswith("data:")
             name = "eingebettetes Bild" if eingebettet else unquote(os.path.basename(src))
-            zeilen, gelesen, grund = _bildtext(ordner, src)
+            zeilen, gelesen, grund = bildtext(ordner, src)
             bericht["bilder"] += 1
             bericht["per_ocr"] += bool(gelesen)
             if grund:

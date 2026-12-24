@@ -117,3 +117,37 @@ def test_accent_makes_only_its_label_bold():
     lb.akzent("Kurzer Merksatz")
     assert '<p class="akzent"><b>Klausur 1a:</b> Bedingung nennen</p>' in lb.body[0]
     assert '<p class="akzent"><b>Kurzer Merksatz</b></p>' in lb.body[1]
+
+
+def test_the_recall_switch_appears_only_with_definitions():
+    lb = LernblattHTML("T")
+    lb.bullet("nur ein Punkt")
+    assert "lbAbfrage(this)" not in lb.html()
+    lb.glossar("a", "1")
+    assert lb.html().count("lbAbfrage(this)") == 1
+
+
+def test_an_example_without_a_title_has_only_its_label():
+    lb = LernblattHTML("T")
+    with lb.beispiel():
+        lb.para("K = 2")
+    assert "sublabel" not in body(lb) and body(lb).count("Beispiel") == 1
+
+
+def test_spaces_around_words_in_a_formula_stay():
+    lb = LernblattHTML("T")
+    lb.formel("<mi>x</mi><mtext> mit </mtext><mi>b</mi><mtext>max</mtext>")
+    seite = lb.html()
+    assert "<mtext>&nbsp;mit&nbsp;</mtext>" in seite
+    assert "<mtext>max</mtext>" in seite
+
+
+def test_brackets_grow_only_around_tall_content():
+    lb = LernblattHTML("T")
+    lb.formel("<mi>r</mi><mo>(</mo><mi>t</mi><mo>)</mo><munder><mo>∑</mo><mi>i</mi></munder>")
+    lb.formel(
+        "<mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>[</mo><mi>c</mi><mo>]</mo><mo>)</mo>"
+    )
+    fest, hoch = re.findall(r"<math.*?</math>", lb.html(), re.S)
+    assert re.findall(r'<mo stretchy="false">(.)</mo>', fest) == ["(", ")"]
+    assert re.findall(r'<mo stretchy="false">(.)</mo>', hoch) == ["[", "]"]

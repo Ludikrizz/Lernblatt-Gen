@@ -199,3 +199,51 @@ def test_print_uses_the_full_page_and_continues_decks_and_boxes(drucke):
 def doc_voll(unten):
     """Keine Seite vor der letzten endet mit mehr als rund 3 cm Leere."""
     return len(unten) >= 1 and min(unten) > 842 - 40 - 85
+
+
+def test_a_wide_image_does_not_shrink_the_sheet(drucke, tmp_path):
+    Image.new("RGB", (2400, 900), "gray").save(tmp_path / "breit.png")
+    lb = LernblattHTML("T", img_dir=str(tmp_path))
+    lb.h_topic("Thema")
+    with lb.neben("breit.png", 0.45):
+        lb.para("Text neben einem Bild mit vielen Pixeln. " * 6)
+    lb.tabelle(["Bild", "Text"], [[lb.img_tag("breit.png"), "Text in der Tabelle " * 8]])
+    with drucke(lb) as doc:
+        assert not [f for f in druckbild.pruefe(doc) if f[1] == "KLEIN"]
+        breite = doc[0].rect.width
+        assert all(b["bbox"][2] <= breite - 20 for b in doc[0].get_image_info())
+
+
+def test_short_sheet_keeps_headings_whole_and_with_their_text(drucke):
+    lb = LernblattHTML("T", profil="kurz")
+    n = 60
+    for i in range(n):
+        lb.h_deck(f"Kapitel{i}. mit einem Titel, der in der Spalte sicher umbricht")
+        lb.h_topic(
+            f"Thema{i}. mit einem langen Titel, der in der Spalte ebenso sicher umbricht Rest{i}."
+        )
+        lb.para(f"Kern{i}. " + "Wort " * (12 + 17 * (i % 5)))
+    with drucke(lb) as doc:
+        spalten = [
+            page.get_text(clip=(x, 0, x + page.rect.width / 2, page.rect.height))
+            for page in doc.pages()
+            for x in (0, page.rect.width / 2)
+        ]
+    for i in range(n):
+        orte = [
+            {nr for nr, t in enumerate(spalten) if f"{w}{i}." in t}
+            for w in ("Kapitel", "Thema", "Rest", "Kern")
+        ]
+        assert len(orte[0]) == 1 and orte.count(orte[0]) == 4, (i, orte)
+
+
+def test_a_formula_wider_than_its_column_is_named(drucke):
+    for glieder, art in ((4, []), (25, ["BREIT"])):
+        lb = LernblattHTML("T", profil="kurz")
+        lb.h_topic("Thema")
+        lb.formel("<mrow>" + "<mi>x</mi><mo>+</mo>" * glieder + "<mi>y</mi></mrow>")
+        for _ in range(20):
+            lb.para("Wort " * 40)
+        with drucke(lb) as doc:
+            funde = [a for _, a, _ in druckbild.pruefe(doc, kurz=True) if a in {"BREIT", "KLEIN"}]
+        assert sorted(set(funde)) == art, glieder

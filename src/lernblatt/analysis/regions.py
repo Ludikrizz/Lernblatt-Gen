@@ -11,7 +11,8 @@ from itertools import groupby
 
 import pymupdf as fitz
 
-from lernblatt.analysis.annotations import grafik_teile, template_pfade
+from lernblatt.analysis.annotations import grafik_teile
+from lernblatt.sheet.slides import template_pfade
 
 _PAGE = re.compile(r"^<!-- Seite (\d+) -->\r?\n", re.M)
 # Tabellenstriche und Tags wie <u> trennen Wörter auch ohne Leerzeichen.
@@ -67,6 +68,10 @@ def _nachbarschaft(woerter, nachbarn):
 def _align(spans, lines, markdown, bounds, recovered, review):
     """Sucht je PDF-Wort die Fundstelle im Markdown. lines nennt die PDF-Zeile je Span."""
     start, end = bounds
+    if start is not None and (bild := markdown.find("<!-- Start of picture text", start, end)) >= 0:
+        if _POSSIBLE_PROMPT.search(" ".join(markdown[bild:end].split())):
+            review.add("possible_baked_prompt")
+        end = bild  # ein Wort im Bild ist nicht das Wort auf der Folie
     tokens = []
     if start is not None and not recovered:
         for zeile in re.compile(r"[^\n]+").finditer(markdown, start, end):

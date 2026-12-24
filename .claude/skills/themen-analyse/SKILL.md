@@ -138,7 +138,7 @@ uv run lernblatt extract "<Fach>"
 ```
 **pdf-inspector** bleibt der schnelle Erstpass. Nur gemeldete Problemseiten und
 Seiten mit weniger als 30 Wörtern plus großer Grafik gehen an PyMuPDF4LLM.
-Tesseract mit `deu+eng` läuft zuerst; RapidOCR übernimmt lokal bei einem Fehler.
+RapidOCR läuft zuerst. Tesseract mit `deu+eng` übernimmt lokal bei einem Fehler.
 Das Skript schreibt
 nach `data/<Fach>/work/cache/` — alles dort ist wegwerfbar und in Sekunden neu da
 (Layout: `data/README.md`):
@@ -153,14 +153,15 @@ nach `data/<Fach>/work/cache/` — alles dort ist wegwerfbar und in Sekunden neu
   p7: Kleinste Quadrate als Grundlage
   p10-12 (final p12): Gradientenabstieg
   ```
-  `p10-12 (final p12)` = Folgeseiten mit gleichem Titel, also eine Animations-
+  `p10-12 (final p12)` = Folgeseiten mit gleichem Titel, deren Text wächst, also eine Animations-
   Bau-Folge; **p12 ist die finale Stufe** und die Folie für Stufe 2.
 
 Der Titel ist die **größte Schrift oben** auf der Folie, nicht die erste Textzeile.
 
 **Achte auf die `WARN`-Zeilen am Ende:**
 - `OCR=N` — PyMuPDF4LLM und Tesseract oder RapidOCR haben N Seiten ergänzt.
-- `OCR-Fallback ...` — ein OCR-Motor fiel aus. Der zweite Motor übernimmt.
+- `OCR-Fallback ...` — ein OCR-Motor fiel aus. Der zweite Motor übernimmt. Bei `Bildtext` fehlt
+  der Text in Bildern, denn dafür gibt es keinen Ersatz.
 - `mixed` — Deck mischt Text- und Bildseiten. Bei Folien normal, kein Fehler.
 - `regions/... prüfen (Seiten [...])` — Text, Rolle oder Auftrag ist dort nicht
   eindeutig. Sieh dir diese Seiten im PDF an, bevor du ihren Text als Fachinhalt nutzt.
@@ -172,7 +173,7 @@ Selbsttest: `uv run lernblatt extract --selftest`
 uv run lernblatt annots "<Fach>"
 ```
 Schreibt `data/<Fach>/work/cache/markierungen.md`. Läuft in unter einer Sekunde und meldet
-`0 Markierungen`, wenn es keine gibt — dann entfällt Signal 0 und du gehst weiter.
+`0 Markierungen`, wenn es keine gibt — dann entfallen Signal 0 und `analyses/markierungen.md`.
 
 Findet das Skript etwas, **lies die Datei ganz und dazu `docs/markierungen.md`**.
 Dort steht, was jede Markierungsart bedeutet; hier steht nur, was daraus für die
@@ -184,6 +185,10 @@ Themenliste folgt.
 | **Textmarker** | Eigenes Thema mit Aufgabentyp `Wissen`. Der Nutzer will den Begriff erklärt bekommen, nicht den Satz drumherum. |
 | **Notiz** | Anweisung, nie Fachinhalt. Mach aus jedem Einzelauftrag ein Thema oder eine Zeile in der Empfehlungs-Begründung, mit Wortlaut und Ziel. |
 | **nichts markiert** (im markierten Deck) | Kein Thema. Der Nutzer hat die Seite bewusst ausgelassen. |
+
+Schreib jeden Textmarker und jede Notiz mit Kennung, Ziel und geplantem Einbauort nach
+`data/<Fach>/work/analyses/markierungen.md`. Der Generator hakt sie dort ab.
+Nach einer neuen Folienfassung nennt `extract` unter `GEÄNDERT` die Seiten und Abschnitte, die du prüfst.
 
 **Aufträge mit Status `review` gehören vor die Freigabe.** Liste sie über der Tabelle
 unter `Offene Aufträge`: Wortlaut, Seite, Grund und mögliche Ziele. Frag den Nutzer
@@ -205,7 +210,8 @@ Was dabei leicht untergeht:
   Quellenlage, **welche** Decks markiert sind, damit der Unterschied sichtbar ist.
 - **Ist kein einziges Deck markiert, frag zuerst nach der Auswahlregel** (Prüfung zuerst,
   ganzer Kurs oder erst markieren) und trag sie als `Auswahlregel:` in die Quellenlage ein.
-  Die 3 Wege stehen in `docs/markierungen.md`, Regel 5.
+  Die 3 Wege stehen in `docs/markierungen.md`, Regel 5. Kannst du nicht fragen, schreib die Liste
+  nach dem empfohlenen Weg und setz `Auswahlregel: offen, Vorschlag …` in die Quellenlage.
 
 ### 3. Klausur-Material ganz lesen (Signal 1)
 Lies **alle** `data/<Fach>/work/cache/text/KL_*.md` (meist klein). Die
@@ -220,10 +226,10 @@ nötigem Vorwissen in die Aufgaben-Liste. `lernblatt extract` ordnet diese Datei
 als `KL_*.md` ein, damit sie im Graphen als Klausurquelle zählt. Prüfe, dass sie
 unter `cache/text/KL_*.md` auftaucht.
 
-Schreib dabei eine **Aufgaben-Liste** mit, je Aufgabe:
+Schreib dabei eine **Aufgaben-Liste** nach `data/<Fach>/work/analyses/aufgaben.md`, je Aufgabe:
 `Art (Transfer/Wissen) | Form | gefragtes Thema | Vorwissen zum Lösen`.
 Formen: rechnen, Query schreiben, modellieren, Definition, erklären, Multiple
-Choice, Auflistung, Grafik beschriften. Die Spalte *Vorwissen* ist wichtiger als
+Choice, Auflistung, Grafik zeichnen oder beschriften. Die Spalte *Vorwissen* ist wichtiger als
 die Spalte *Thema* — sie liefert die Themen aus Signal 3.
 
 #### Die Begriffsliste des Dozenten ist die beste Einzelquelle
@@ -278,7 +284,8 @@ Konsequenz für Schritt 7 und 8:
 Das ist der Normalfall bei neuen Kursen. Dann:
 - Signal 1 entfällt, Signal 2 (Übungen) wird das stärkste. Übungsaufgaben sagen die
   Transferaufgaben am zuverlässigsten vorher.
-- Rang aus Kopplung (Signal 3) und Folien-Umfang je Thema ableiten.
+- Rang ohne Klausur: `Sehr hoch` für den Stoff einer Übungsaufgabe und was man zum Lösen
+  braucht, `Hoch` für markierte Themen mit hohem Grad, sonst `Mittel`. Die Spalte `KL` entfällt.
 - Nach Aufgabenformen im Vorlesungsmaterial suchen: Folien mit „Aufgabe",
   „Beispiel", „Übung", durchgerechnete Beispiele, Klausurhinweis-Folien.
 - **Schreib in die Ausgabe, dass Signal 1 fehlt.** Der Nutzer soll wissen, worauf
@@ -300,13 +307,15 @@ Starter erzeugen, dann von Hand verdichten:
 uv run lernblatt graph "<Fach>" --init
 ```
 Das schreibt `data/<Fach>/work/planning/terms.txt` mit den Roh-Titeln (in einem Testkurs
-326, davon ist der Großteil Müll). Kürze auf ~20–50 echte Themen und gib je Thema die
+326, davon ist der Großteil Müll). Kürze auf ~20–50 echte Themen, bei einem durchgehend
+markierten Kurs auch mehr, und gib je Thema die
 **Suchwörter** an — Synonyme, englische Begriffe, Abkürzungen, typische
 Code-Schnipsel:
 ```
 Gradientenabstieg: gradient descent, gradientenabstieg, lernrate
 Datenqualität-Metriken: metrik, completeness, accuracy, vollständigkeit
 ```
+Der letzte Doppelpunkt trennt Thema und Suchwörter. `Beispiel: Kiva: lager, regal` ist erlaubt.
 Ohne Suchwörter findet der Abgleich nur wörtliche Titel-Treffer. Nimm die Begriffe
 aus Schritt 3 und 4 mit auf — auch Themen, die nur in der Klausur einen Namen haben.
 
@@ -335,6 +344,7 @@ in Schritt 8 gebraucht werden:
 - **Umfangs-Budget** — Folien-Themen gesamt, Ziel-Seitenzahl und daraus „rund N
   Themen mit `rein`". Die Seitenzahl kommt aus dem eigenen Beispiel-Lernblatt
   (`Lernblatt*.pdf` unter `data/<Fach>/sources/`), sonst aus einer Schätzung (1 Blattseite je 10 Folien-Themen).
+  Unter rund 20 Themen sagen Budget und Grad nichts aus. Dann entscheiden Markierungen und Aufgaben.
 - **stumme Decks** — Foliensätze, in denen kein einziges Thema aus `terms.txt`
   trifft. Fast immer fehlen Suchwörter oder ein ganzer Foliensatz wurde beim
   Verdichten übersehen. Reine Orga-Dateien (z.B. `00_Infos`) dürfen stumm bleiben.
@@ -381,19 +391,31 @@ fachfremdes Bild oder Beispiel-Datensatz) und gib das Ergebnis als eigenen Block
 mit Rang `Bonus` aus — zuletzt lernen, Aufwand klein halten.
 
 ### 8. Relevanz-Tabelle ausgeben
-Schreibe `data/<Fach>/work/planning/themenliste.md` und lege sie dem Nutzer vor:
+Schreibe `data/<Fach>/work/planning/themenliste.md` und lege sie dem Nutzer vor. Aufbau der Datei:
+
+1. `Freigabe: offen`. Nach der Freigabe steht dort, wer sie wann erteilt hat.
+2. `## Quellenlage` und die Rechnung zum Budget.
+3. `## Aufgaben`, getrennt nach Transfer und Wissensabfrage, mit Folien je Aufgabe.
+4. `## Offene Aufträge`: Notizen und Textmarker auf `review`, mit Wortlaut, Grund und Vorschlag.
+5. `## Themen` mit der Tabelle, danach `## Optional` und `## Offene Punkte`.
+
 ```markdown
 | # | Thema | Folien | KL | UE | Grad | Rolle | Aufgabentyp | Rang | Empfehlung |
 |---|-------|--------|----|----|------|-------|-------------|------|-----------|
 ```
-Zwei Spalten kommen nur dazu, wenn es sie zu füllen gibt — eine leere Spalte kostet
+`KL` und `UE` sind die Seitentreffer aus `graph.md`. Welche Aufgabe das Thema braucht, steht in der
+Aufgaben-Liste. Zwei Spalten kommen nur dazu, wenn es sie zu füllen gibt — eine leere Spalte kostet
 Breite und sagt nichts:
 - **`Mark`** wenn Signal 0 etwas gefunden hat: `★` für ein markiertes Thema, dazu
   Seite und Typ in der Folien-Spalte.
 - **`Δ`** im Fortschreib-Modus: `neu`, `↑ Hoch→Sehr hoch (Übung 9)`, sonst leer.
 
 - **Folien:** Deck + finale Seite(n), z.B. `03 p12, p18`. Stufe 2 rendert daraus.
-  Bei einer Kasten-Markierung das Rechteck dazu: `03 p12 (Kasten 72,200–300,320)`.
+  Bei einer Kasten-Markierung die Kennung aus `markierungen.md` dazu: `03 p12 m1`. Text oder
+  Bild und das Crop-Rechteck stehen dort und müssen nicht abgeschrieben werden. Weichst du von
+  der Empfehlung ab, schreib dein Rechteck und den Grund dazu.
+- **Layout-Notizen** („nebeneinander“, „Bild daneben“) sind kein Thema. Ihr Wortlaut steht in der
+  Empfehlung des Themas, zu dem sie gehören.
 - **Rang:** `Sehr hoch` (Klausur-Aufgabentyp oder Voraussetzung dafür) > `Hoch`
   (in Klausur/Übung genannt, in der Begriffsliste des Dozenten, oder hoher Grad) >
   `Mittel` (nur Folien, aber Wissensabfrage-Kandidat) > `Niedrig`.
@@ -424,6 +446,8 @@ Klausurbezug hat:**
 - Rang `Niedrig`.
 - Rang `Mittel`, bei dem Schritt 7 **kein** Wissensabfrage-Potenzial gefunden hat.
 - `Hintergrund` oder `Ausreißer` ohne Wissensabfrage-Potenzial.
+
+Sind alle Decks markiert, bleibt `optional` meist leer. Das ist richtig so.
 
 **Nie auf `optional`, egal wie die Zahl steht:**
 - Rang `Sehr hoch` und `Hoch` — ohne Ausnahme.
@@ -478,7 +502,8 @@ hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
   in `data/README.md`.
 - **PowerShell-Variablen überleben nicht** zwischen Tool-Aufrufen → jedes Skript
   macht alles in einem Lauf.
-- Der pdf-inspector-Erstpass bleibt schnell. OCR kostet nur auf Problemseiten Zeit;
+- Der pdf-inspector-Erstpass bleibt schnell. OCR kostet nur auf Problemseiten und bei Bildern Zeit.
+  Text aus Bildern steht am Seitenende zwischen `Start of picture text` und `End of picture text`;
   `lernblatt graph` bleibt bei etwa 1 s.
 - **Der Graph ist ein Hinweis, kein Urteil.** Er zählt nur Ko-Vorkommen auf einer
   Seite. Ein hoher Grad kann auch heißen, dass ein Wort einfach überall steht
@@ -486,7 +511,7 @@ hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
 - **Token-Bewusstsein:** Extraktion bleibt lokal. In den Context kommen nur
   `KL_*`/`UE_*`, `slide_titles.txt` und `graph.md` — nie die Folien-PDFs und nie
   die `VL_*.md` am Stück.
-- Parser liefern Kandidaten. Das aktuelle OpenAI-Modell entscheidet weiterhin,
+- Parser liefern Kandidaten. Das Sprachmodell entscheidet weiterhin,
   was relevant ist, welcher Ausschnitt passt und ob der fertige Crop verständlich ist.
 - **`data/<Fach>/work/cache/` ist wegwerfbar.** `work/planning/`, `work/analyses/` und `work/build/`
   bleiben erhalten. Das vollständige Layout steht in `data/README.md`.
@@ -497,7 +522,7 @@ hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
   Fortschreib-Modus (Schritt 1). Ein Rang, den der Nutzer gesetzt hat, überlebt
   jeden neuen Lauf, solange kein neuer Beleg dagegen spricht.
 - Der Textpass von `pdf-inspector` gibt echte Markierungen nicht aus, `lernblatt annots`
-  liest sie. Auf OCR-Seiten und bei eingebrannten Markierungen kann Notiztext aber im
+  liest sie. Auf OCR-Seiten, im Bildtext und bei eingebrannten Markierungen kann Notiztext aber im
   Extrakt stehen. Er ist eine Anweisung, keine Fachaussage.
 - Selbsttests: `uv run lernblatt selftest` (alle) oder einzeln
   `uv run lernblatt extract|graph|annots --selftest`.

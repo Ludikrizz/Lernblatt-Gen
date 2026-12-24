@@ -107,11 +107,13 @@ def test_clean_page_needs_no_review_if_the_deck_has_native_marks(tmp_path):
     assert len(marks) == 2 and hinweise == ["", ""]
 
 
-def test_clean_page_needs_review_if_the_deck_has_no_native_marks(tmp_path):
+def test_a_deck_without_native_marks_gets_one_hint(tmp_path):
     def bauen(doc):
-        doc.new_page(width=600, height=400).insert_text((70, 60), "Nicht markiert")
+        for _ in range(3):
+            doc.new_page(width=600, height=400).insert_text((70, 60), "Nicht markiert")
 
-    assert "Eingebrannte" in _hinweise(tmp_path, bauen)[1][0]
+    hinweise = _hinweise(tmp_path, bauen)[1]
+    assert "Eingebrannte" in hinweise[0] and hinweise[1:] == ["", ""]
 
 
 def test_baked_frame_next_to_native_marks_is_named(tmp_path):
@@ -149,3 +151,23 @@ def test_open_or_touching_frames_are_reported_as_lines(rahmen):
             page.draw_rect(rect, color=ROT, width=2)
         funde, _ = kandidaten(page)
     assert [art for art, _ in funde] == ["Rote Linien"]
+
+
+@pytest.mark.parametrize("farbe", [(1, 0.6, 0), (1, 0.8, 0.2), (0.6, 0.8, 0), (1, 1, 0.6)])
+def test_orange_and_pale_slide_shapes_are_no_marker(farbe):
+    with fitz.open() as doc:
+        page = _seite(doc, rahmen=None, marker=False)
+        page.draw_rect((100, 200, 220, 230), fill=farbe, color=None)
+        assert kandidaten(page) == ([], True)
+
+
+@pytest.mark.parametrize("deckkraft", [1, 0.7, 0.5])
+def test_a_transparent_marker_is_still_found(deckkraft):
+    with fitz.open() as doc:
+        page = _seite(doc, rahmen=None, marker=False)
+        an = page.add_highlight_annot(page.search_for("TF-IDF")[0])
+        an.set_colors(stroke=GELB)
+        an.set_opacity(deckkraft)
+        an.update()
+        doc.bake()
+        assert [art for art, _ in kandidaten(doc[0])[0]] == ["Textmarker"]
