@@ -36,8 +36,9 @@ import pymupdf as fitz
 from lernblatt.analysis.prompts import Action, LinkableMark, Rect, actions_for
 from lernblatt.analysis.visuell import kandidaten
 from lernblatt.paths import cache, pdfs
-from lernblatt.sheet.slides import anteil_drin, textbloecke
+from lernblatt.sheet.slides import TEMPLATE_ANTEIL, anteil_drin, template_pfade, textbloecke
 from lernblatt.sheet.slides import huelle as umhuelle
+from lernblatt.sheet.slides import rkey as _rkey
 
 # Rolle je Annotationstyp. Der Nutzer denkt in diesen drei Kategorien, nicht in
 # PDF-Typnamen — die Uebersetzung gehoert hierher, nicht in den Skill-Text.
@@ -54,7 +55,6 @@ ROLLE = {
     "FreeText": "Notiz",
     "Text": "Notiz",
 }
-TEMPLATE_ANTEIL = 0.8  # Pfad auf >= 80 % der Seiten an gleicher Stelle = Master
 MAX_FORMEL = 45.0  # pt; hoeher ist keine Klammer einer Formel mehr
 MIN_PFAD = 200.0  # pt^2; kleiner ist ein Strich, keine Grafik
 MIN_LINIE = 20.0  # pt; kuerzere Striche gehoeren zu Zeichen oder Pfeilspitzen
@@ -95,10 +95,6 @@ class Seite(TypedDict):
     review: NotRequired[str]
 
 
-def _rkey(r) -> Rect:
-    return (round(r.x0), round(r.y0), round(r.x1), round(r.y1))
-
-
 def _crop_rect(r) -> Rect:
     """Nach aussen gerundet, damit der Crop keine Zeile um einen Bruchteil kappt."""
     return (math.floor(r.x0), math.floor(r.y0), math.ceil(r.x1), math.ceil(r.y1))
@@ -119,24 +115,6 @@ def farbe(an):
     if not rgb or len(rgb) != 3:
         return ""
     return FARBEN.get(tuple(round(v) for v in rgb), "")
-
-
-def template_pfade(doc):
-    """Vektorpfade und Bilder, die auf fast jeder Seite gleich liegen — Master, kein Inhalt.
-
-    Ein Bild zählt nur, wenn auch sein Inhalt gleich ist. Gescannte Seiten sind gleich groß,
-    aber verschieden.
-    """
-    pfade, bilder = Counter(), Counter()
-    for page in doc.pages():
-        pfade.update({_rkey(d["rect"]) for d in page.get_drawings()})
-        bilder.update(
-            {(_rkey(fitz.Rect(i["bbox"])), i["digest"]) for i in page.get_image_info(hashes=True)}
-        )
-    grenze = max(2, TEMPLATE_ANTEIL * doc.page_count)
-    return {k for k, n in pfade.items() if n >= grenze} | {
-        k for (k, _), n in bilder.items() if n >= grenze
-    }
 
 
 def _eigen(page):

@@ -32,6 +32,7 @@ from lernblatt.sheet.slides import (
     huelle,
     page_title,
     render,
+    template_pfade,
     textbloecke,
     title_cut,
 )
@@ -101,6 +102,7 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
 
     doc = pymupdf.open(a.pdf)
+    template = frozenset() if a.rect or a.full or a.figuren else template_pfade(doc)
     for s in [x.strip() for x in a.pages.split(",") if x.strip()]:
         p = int(s)
         if not 1 <= p <= doc.page_count:
@@ -132,7 +134,7 @@ def main(argv=None):
         elif a.full:
             r = page.rect
         else:
-            r = content_rect(page, cut_title=not a.keep_title, pad=a.pad)
+            r = content_rect(page, cut_title=not a.keep_title, pad=a.pad, template=template)
         if any((a.top, a.bottom, a.left, a.right)):  # manuelle Nachkorrektur
             w, h = r.width, r.height
             r = pymupdf.Rect(
@@ -147,7 +149,7 @@ def main(argv=None):
         anteil = r.width / page.rect.width
         drin = (
             ""
-            if (a.full or a.rect or a.keep_title or title_cut(page))
+            if (a.full or a.rect or a.keep_title or title_cut(page, template))
             else "  ACHTUNG Titel bleibt im Bild (Inhalt steht daneben)"
         )
         print(

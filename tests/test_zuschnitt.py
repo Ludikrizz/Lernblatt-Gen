@@ -3,9 +3,9 @@
 import pymupdf as fitz
 import pytest
 
-from lernblatt.analysis.annotations import inhalt, template_pfade
+from lernblatt.analysis.annotations import inhalt
 from lernblatt.sheet.render import zerschnitten
-from lernblatt.sheet.slides import textbloecke
+from lernblatt.sheet.slides import content_rect, template_pfade, textbloecke
 
 
 @pytest.fixture
@@ -271,3 +271,18 @@ def test_labels_at_both_ends_of_an_arrow_stay_with_it():
     page.insert_text((180, 232), "Dienst")
     crop = _crop_oder_huelle(page, (100, 100, 600, 300))
     assert crop.y0 <= 132 and crop.y1 >= 232
+
+
+def test_auto_crop_leaves_the_slide_master_out():
+    with fitz.open() as doc:
+        for nr in range(5):
+            page = doc.new_page(width=720, height=540)
+            page.draw_rect((0, 510, 720, 540), fill=(0.4, 0.6, 0.8), color=None)
+            page.draw_rect((0, 100, 12, 480), fill=(0.4, 0.6, 0.8), color=None)
+            page.insert_text((200, 530), f"Dr. Beispiel, Folie {nr}", fontsize=10)
+            page.insert_text((40, 60), f"Titel {nr}", fontsize=28)
+            page.insert_text((60, 200), "Inhalt der Folie", fontsize=14)
+        ohne = content_rect(doc[2])
+        crop = content_rect(doc[2], template=template_pfade(doc))
+    assert ohne.y1 > 510
+    assert crop.y1 < 230 and crop.x0 > 40 and crop.y0 > 150

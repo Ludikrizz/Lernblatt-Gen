@@ -12,6 +12,8 @@ Bounding-Box je Zeile. Daraus folgen die zwei Qualitaets-Hebel:
 Selbsttest:  python slides.py --selftest
 """
 
+from collections import Counter
+
 import pymupdf
 
 # find_tables() empfiehlt sonst in jedem Lauf das Zusatzpaket pymupdf_layout.
@@ -21,6 +23,8 @@ pymupdf.no_recommend_layout()
 TOP = 0.35  # Titel steht im oberen Drittel der Folie
 SIZE_TOL = 0.6  # pt Toleranz, damit mehrzeilige Titel zusammenbleiben
 GAP = 2.2  # Zeilenabstand > GAP * Schriftgroesse => nicht mehr Titel
+
+TEMPLATE_ANTEIL = 0.8  # Pfad auf >= 80 % der Seiten an gleicher Stelle = Master
 
 
 def _lines(page):
@@ -84,6 +88,28 @@ def anteil_drin(bb, r):
     return (bb & r).get_area() / flaeche if flaeche and bb.intersects(r) else 0.0
 
 
+def rkey(r) -> tuple[int, int, int, int]:
+    return (round(r.x0), round(r.y0), round(r.x1), round(r.y1))
+
+
+def template_pfade(doc):
+    """Vektorpfade und Bilder, die auf fast jeder Seite gleich liegen — Master, kein Inhalt.
+
+    Ein Bild zählt nur, wenn auch sein Inhalt gleich ist. Gescannte Seiten sind gleich groß,
+    aber verschieden.
+    """
+    pfade, bilder = Counter(), Counter()
+    for page in doc.pages():
+        pfade.update({rkey(d["rect"]) for d in page.get_drawings()})
+        bilder.update(
+            {(rkey(pymupdf.Rect(i["bbox"])), i["digest"]) for i in page.get_image_info(hashes=True)}
+        )
+    grenze = max(2, TEMPLATE_ANTEIL * doc.page_count)
+    return frozenset(k for k, n in pfade.items() if n >= grenze) | {
+        k for (k, _), n in bilder.items() if n >= grenze
+    }
+
+
 def title_band(page):
     """(Zeilen des Titelbands, Titeltext). Leer, wenn die Seite keinen Text hat."""
     ls = _lines(page)
@@ -113,9 +139,10 @@ def _is_pagenum(block, pr):
     return 0 < len(t) <= 4 and t.strip("0123456789 .|/-") == ""
 
 
-def content_rect(page, cut_title=True, pad=6):
+def content_rect(page, cut_title=True, pad=6, template=frozenset()):
     """Bbox des echten Inhalts. Raus fallen: Vollflaechen-Hintergruende, weisse
-    Fuellungen, Seitenzahlen und (bei cut_title) das Titelband selbst.
+    Fuellungen, Seitenzahlen, Master-Elemente aus `template_pfade` mit dem Text darauf
+    und (bei cut_title) das Titelband selbst.
 
     Der Clip ist ein Rechteck. Steht neben dem Titel noch Inhalt (Bild oben
     rechts), laesst sich das Titelband nicht wegschneiden, ohne den Inhalt zu
@@ -127,9 +154,12 @@ def content_rect(page, cut_title=True, pad=6):
     if cut_title:
         for l in band:
             br |= pymupdf.Rect(l[1])
+    leisten = [k for k in map(pymupdf.Rect, template) if k.get_area() < pr.get_area() * 0.2]
     r = pymupdf.Rect()
     for b in page.get_text("dict")["blocks"]:  # Text UND Bilder
         bb = pymupdf.Rect(b["bbox"])
+        if rkey(bb) in template or any(anteil_drin(bb, k) > 0.5 for k in leisten):
+            continue
         if bb.get_area() >= full or _is_pagenum(b, pr):  # Hintergrundbild, Seitenzahl
             continue
         if not br.is_empty and bb in br + (-1, -1, 1, 1):  # Titelzeile
@@ -137,13 +167,13 @@ def content_rect(page, cut_title=True, pad=6):
         r |= bb
     for d in page.get_drawings():
         bb = d["rect"]
-        if bb.get_area() >= full:
+        if bb.get_area() >= full or rkey(bb) in template:
             continue
         if d.get("fill") == (1.0, 1.0, 1.0) and d.get("color") is None:
             continue
         r |= bb
     if r.is_empty:  # z.B. reine Titelfolie
-        return pr if not cut_title else content_rect(page, False, pad)
+        return pr if not cut_title else content_rect(page, False, pad, template)
     if not br.is_empty and r.intersects(br):
         r |= br  # Titel ganz drin statt halb angeschnitten
     return pymupdf.Rect(
@@ -215,13 +245,15 @@ def figures(page, tol=25, snap=8, min_area=0.03, max_label=0.04):
     return [(art, r & pr) for art, r in out]  # nie ueber die Seite hinaus
 
 
-def title_cut(page):
+def title_cut(page, template=frozenset()):
     """True, wenn der Titel beim Crop wirklich verschwindet (nichts steht neben
     ihm). Sonst muss die eigene Ueberschrift den doppelten Titel vermeiden."""
     band, _ = title_band(page)
     if not band:
         return True
-    return content_rect(page, cut_title=True).y0 >= max(l[1][3] for l in band) - 1
+    return (
+        content_rect(page, cut_title=True, template=template).y0 >= max(l[1][3] for l in band) - 1
+    )
 
 
 def render(page, out_path, dpi=150, clip=None, annots=False):

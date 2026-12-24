@@ -58,7 +58,7 @@ def befunde(pfad, streng=False):
     w, h = im.size
     # Tinte-Maske: alles Dunkle wird weiss, der Rest schwarz. getbbox() liefert
     # dann die Ausdehnung des Inhalts — daran haengen die ersten beiden Tests.
-    maske = im.point(lambda v: 255 if v < HELL else 0)
+    maske = im.point([255 if v < HELL else 0 for v in range(256)])
     kasten = maske.getbbox()
     out = []
 

@@ -11,7 +11,8 @@ from itertools import groupby
 
 import pymupdf as fitz
 
-from lernblatt.analysis.annotations import grafik_teile, template_pfade
+from lernblatt.analysis.annotations import grafik_teile
+from lernblatt.sheet.slides import template_pfade
 
 _PAGE = re.compile(r"^<!-- Seite (\d+) -->\r?\n", re.M)
 # Tabellenstriche und Tags wie <u> trennen Wörter auch ohne Leerzeichen.
