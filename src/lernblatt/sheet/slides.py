@@ -24,6 +24,7 @@ TOP = 0.35  # Titel steht im oberen Drittel der Folie
 SIZE_TOL = 0.6  # pt Toleranz, damit mehrzeilige Titel zusammenbleiben
 GAP = 2.2  # Zeilenabstand > GAP * Schriftgroesse => nicht mehr Titel
 
+HELLER_GRUND = 180  # mittlere Helligkeit 0-255, ab der ein Folienhintergrund entfällt
 TEMPLATE_ANTEIL = 0.8  # Pfad auf >= 80 % der Seiten an gleicher Stelle = Master
 
 
@@ -254,6 +255,21 @@ def title_cut(page, template=frozenset()):
     return (
         content_rect(page, cut_title=True, template=template).y0 >= max(l[1][3] for l in band) - 1
     )
+
+
+def ohne_hintergrund(page, template):
+    """Nimmt helle Hintergrundbilder der Vorlage aus der Seite, nur im Speicher.
+
+    Sie bringen kein Wissen und kosten beim Druck Farbe und Kontrast. Ein dunkler
+    Hintergrund bleibt, sonst wäre weiße Schrift darauf nicht mehr lesbar.
+    """
+    for bild in page.get_image_info(xrefs=True):
+        r = pymupdf.Rect(bild["bbox"])
+        if not bild["xref"] or rkey(r) not in template or r.width < 0.5 * page.rect.width:
+            continue
+        pix = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.Pixmap(page.parent, bild["xref"]))
+        if sum(pix.samples) / len(pix.samples) >= HELLER_GRUND:
+            page.delete_image(bild["xref"])
 
 
 def render(page, out_path, dpi=150, clip=None, annots=False):

@@ -21,6 +21,7 @@ import argparse
 import io
 import os
 import sys
+from functools import cache
 
 import pymupdf
 
@@ -30,15 +31,17 @@ from lernblatt.sheet.slides import (
     content_rect,
     figures,
     huelle,
+    ohne_hintergrund,
     page_title,
     render,
+    rkey,
     template_pfade,
     textbloecke,
     title_cut,
 )
 
 
-def zerschnitten(page, r, mindest=0.02):
+def zerschnitten(page, r, mindest=0.02, template=frozenset()):
     """[Meldung] fuer Textbloecke und Bilder, die das Rechteck durchtrennt.
 
     Das ist die exakte Antwort auf die Frage, die man dem fertigen PNG nicht mehr
@@ -56,10 +59,19 @@ def zerschnitten(page, r, mindest=0.02):
         if mindest < drin < 0.98:
             out.append(f"Textblock nur zu {drin * 100:.0f}% drin: {txt[:60]!r}")
     for i in page.get_image_info():
+        if rkey(pymupdf.Rect(i["bbox"])) in template:
+            continue
         drin = anteil_drin(pymupdf.Rect(i["bbox"]) & page.rect, r)
         if mindest < drin < 0.98:
             out.append(f"Bild nur zu {drin * 100:.0f}% drin")
     return out
+
+
+@cache
+def _template(pdf, _stand):
+    """Merkt sich die Vorlage je PDF, denn ein Build rendert viele Crops aus einem Deck."""
+    with pymupdf.open(pdf) as doc:
+        return template_pfade(doc)
 
 
 def main(argv=None):
@@ -102,13 +114,15 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
 
     doc = pymupdf.open(a.pdf)
-    template = frozenset() if a.rect or a.full or a.figuren else template_pfade(doc)
+    template = _template(a.pdf, os.path.getmtime(a.pdf))
     for s in [x.strip() for x in a.pages.split(",") if x.strip()]:
         p = int(s)
         if not 1 <= p <= doc.page_count:
             print(f"WARN Seite {p}: Deck hat {doc.page_count} Seiten")
             continue
         page = doc[p - 1]
+        if not a.full:
+            ohne_hintergrund(page, template)
         if a.figuren:
             figs = figures(page, tol=a.tol)
             if not figs:
@@ -157,7 +171,7 @@ def main(argv=None):
             f"| anteil={anteil:.2f} (so breit wie auf der Folie) "
             f"| Titel: {page_title(page, 60)!r}{drin}"
         )
-        for m in zerschnitten(page, r):
+        for m in zerschnitten(page, r, template=template):
             print(f"   WARN {m}")
     doc.close()
 

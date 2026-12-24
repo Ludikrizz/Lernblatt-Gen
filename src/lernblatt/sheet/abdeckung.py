@@ -39,7 +39,8 @@ class Luecke(TypedDict):
 
 def _woerter(text):
     # Einzelne Formelbuchstaben setzt das HTML anders als die PDF. Zahlen bleiben.
-    text = unicodedata.normalize("NFKC", text).casefold()
+    # NFKC macht aus der Fußnote "Systems¹⁾" ein "Systems1)". Beides ist kein eigenes Wort.
+    text = re.sub(r"(?<=[^\W\d_]{3})\d\)", "", unicodedata.normalize("NFKC", text)).casefold()
     return [w for w in re.findall(r"[^\W_]+", text) if len(w) > 2 or w.isdecimal()]
 
 

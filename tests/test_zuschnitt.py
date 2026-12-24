@@ -2,8 +2,10 @@
 
 import pymupdf as fitz
 import pytest
+from PIL import Image
 
 from lernblatt.analysis.annotations import inhalt
+from lernblatt.sheet import render
 from lernblatt.sheet.render import zerschnitten
 from lernblatt.sheet.slides import content_rect, template_pfade, textbloecke
 
@@ -286,3 +288,23 @@ def test_auto_crop_leaves_the_slide_master_out():
         crop = content_rect(doc[2], template=template_pfade(doc))
     assert ohne.y1 > 510
     assert crop.y1 < 230 and crop.x0 > 40 and crop.y0 > 150
+
+
+@pytest.mark.parametrize(("grau", "bleibt"), [(230, False), (40, True)])
+def test_a_light_slide_background_is_left_out_of_the_crop(tmp_path, grau, bleibt):
+    grund = fitz.Pixmap(fitz.csRGB, (0, 0, 72, 54))
+    grund.set_rect(grund.irect, (grau, grau, grau))
+    foto = fitz.Pixmap(fitz.csRGB, (0, 0, 20, 20))
+    foto.set_rect(foto.irect, (200, 30, 30))
+    with fitz.open() as doc:
+        for nr in range(4):
+            page = doc.new_page(width=720, height=540)
+            page.insert_image(page.rect, pixmap=grund)
+            if nr == 1:
+                page.insert_image((300, 200, 400, 300), pixmap=foto)
+        doc.save(tmp_path / "a.pdf")
+    args = ["--pdf", str(tmp_path / "a.pdf"), "--pages", "2", "--out", str(tmp_path)]
+    render.main([*args, "--prefix", "x", "--rect", "200,100,500,400"])
+    with Image.open(tmp_path / "x-2.png") as bild:
+        assert bild.getpixel((5, 5)) == ((grau,) * 3 if bleibt else (255, 255, 255))
+        assert bild.getpixel((bild.width // 2, bild.height // 2)) == (200, 30, 30)
