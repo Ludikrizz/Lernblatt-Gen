@@ -174,6 +174,12 @@ h2,h3{ scroll-margin-top:.6rem; }
   .kurz .inhalt{ columns:2; column-gap:1.6em; column-rule:1px solid #ccc; }
 }
 
+/* Selbst abrufen: nur am Bildschirm, gedruckt steht immer alles da. */
+@media screen{
+  .abfrage .def{ cursor:pointer; }
+  .abfrage .def:not(.offen){ background:#d5dbe3; border-radius:4px; user-select:none; }
+  .abfrage .def:not(.offen),.abfrage .def:not(.offen) *{ color:transparent !important; }
+}
 @media screen and (max-width:640px){
   body{ font-size:18px; }
   .page{ padding:1rem 1rem 2rem; }
@@ -236,6 +242,20 @@ function lbDruck(){ window.print(); }
 # Bildschirmhoehe, die etwa einer gedruckten A4-Seite entspricht. Gemessen, denn der
 # Druck nutzt eine kleinere Schrift und andere Breite. Nur eine Orientierung.
 A4_PX = {"kurz": 1520, "standard": 1400, "ausfuehrlich": 1400}
+# Verdeckt die Definitionen. Ein Klick oder Enter deckt eine auf. Nichts wird gespeichert.
+ABFRAGE_JS = """
+function lbAbfrage(knopf){
+  var an=document.body.classList.toggle('abfrage');
+  knopf.setAttribute('aria-pressed',an);
+  document.querySelectorAll('.def').forEach(function(d){
+    d.classList.remove('offen');
+    if(an) d.tabIndex=0; else d.removeAttribute('tabindex');
+    d.onclick=an?function(){ d.classList.toggle('offen'); }:null;
+    d.onkeydown=an?function(e){ if(e.key==='Enter') d.classList.toggle('offen'); }:null;
+  });
+}
+"""
+
 RAIL_JS = """
 (function(){
   var rail=document.getElementById('rail'), A4=+rail.dataset.a4,
@@ -515,8 +535,14 @@ class LernblattHTML:
         menue = (
             f'<details><summary>Inhalt</summary><nav aria-label="Inhalt">{links}</nav></details>'
         )
+        abfrage = (
+            '<button onclick="lbAbfrage(this)" aria-pressed="false" '
+            'title="Definitionen verdecken und selbst abrufen">Abfragen</button>'
+            if any('class="def"' in b for b in self.body)
+            else ""
+        )
         knopf = (
-            f'<div class="knopf">{menue if links else ""}'
+            f'<div class="knopf">{menue if links else ""}{abfrage}'
             '<button onclick="lbDruck()" title="Druckdialog für A4 öffnen">A4</button></div>'
         )
         fonts = (
@@ -534,7 +560,7 @@ class LernblattHTML:
             f'<div id="rail" data-a4="{A4_PX[self.profil]}"></div>\n'
             f'<h1>{self.titel}</h1>\n<div class="inhalt">\n'
             + "\n".join(self.body)
-            + f"\n</div>\n</main>\n<script>{DRUCK_JS}{RAIL_JS}</script>\n</body></html>"
+            + f"\n</div>\n</main>\n<script>{DRUCK_JS}{RAIL_JS}{ABFRAGE_JS}</script>\n</body></html>"
         )
 
         def src(m):

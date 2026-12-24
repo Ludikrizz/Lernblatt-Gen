@@ -117,3 +117,11 @@ def test_accent_makes_only_its_label_bold():
     lb.akzent("Kurzer Merksatz")
     assert '<p class="akzent"><b>Klausur 1a:</b> Bedingung nennen</p>' in lb.body[0]
     assert '<p class="akzent"><b>Kurzer Merksatz</b></p>' in lb.body[1]
+
+
+def test_the_recall_switch_appears_only_with_definitions():
+    lb = LernblattHTML("T")
+    lb.bullet("nur ein Punkt")
+    assert "lbAbfrage(this)" not in lb.html()
+    lb.glossar("a", "1")
+    assert lb.html().count("lbAbfrage(this)") == 1

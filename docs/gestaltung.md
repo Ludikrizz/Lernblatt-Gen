@@ -70,9 +70,11 @@ einem eigenen Kasten. Das ist eine Entscheidung des Nutzers, kein Befund aus ein
 
 ## Bewusst nicht enthalten
 
-**Fragen zum Selbsttest** stehen nicht im Lernblatt. Dabei ist der Testeffekt gut belegt:
-Selbst abrufen festigt mehr als nochmal lesen, *g* = 0,50 [9]. Deck beim Lernen deshalb
-die Definition unter dem Begriff ab und sag sie auf.
+**Eigene Fragen zum Selbsttest** stehen nicht im Lernblatt, weil sie kein Folientext sind.
+Der Testeffekt ist aber gut belegt: Selbst abrufen festigt mehr als nochmal lesen,
+*g* = 0,50 [9]. Der Knopf „Abfragen“ verdeckt deshalb am Bildschirm alle Definitionen. Sag
+eine auf und deck sie dann mit einem Klick auf. Der Druck zeigt immer alles. Das Blatt
+speichert nichts und bewertet nichts, damit es eine einfache Datei bleibt.
 
 ## Quellen
 
