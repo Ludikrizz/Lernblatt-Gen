@@ -52,3 +52,22 @@ def test_without_chrome_the_check_says_so(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(druckbild, "chrome", lambda: None)
     druckbild.main(tmp_path / "a.html")
     assert "nicht geprüft" in capsys.readouterr().out
+
+
+def test_shrunk_print_is_reported():
+    with pymupdf.open() as doc:
+        s = doc.new_page(width=595, height=842)
+        for y in range(40, 800, 10):
+            s.insert_text((30, y), "Kleiner Text auf der Seite", fontsize=7)
+        [(_, art, text)] = druckbild.pruefe(doc)
+    assert art == "KLEIN" and "7.0 statt 10.5" in text
+
+
+def test_the_short_sheet_measures_against_its_column(bild):
+    with pymupdf.open() as doc:
+        s = doc.new_page(width=595, height=842)
+        s.insert_image(pymupdf.Rect(30, 210, 280, 400), stream=bild)
+        for y in range(40, 200, 20):
+            s.insert_text((30, y), "Text", fontsize=9.5)
+        assert druckbild.pruefe(doc, kurz=True) == []
+        assert "NEBEN" in [a for _, a, _ in druckbild.pruefe(doc)]

@@ -199,3 +199,16 @@ def test_print_uses_the_full_page_and_continues_decks_and_boxes(drucke):
 def doc_voll(unten):
     """Keine Seite vor der letzten endet mit mehr als rund 3 cm Leere."""
     return len(unten) >= 1 and min(unten) > 842 - 40 - 85
+
+
+def test_a_wide_image_does_not_shrink_the_sheet(drucke, tmp_path):
+    Image.new("RGB", (2400, 900), "gray").save(tmp_path / "breit.png")
+    lb = LernblattHTML("T", img_dir=str(tmp_path))
+    lb.h_topic("Thema")
+    with lb.neben("breit.png", 0.45):
+        lb.para("Text neben einem Bild mit vielen Pixeln. " * 6)
+    lb.tabelle(["Bild", "Text"], [[lb.img_tag("breit.png"), "Text in der Tabelle " * 8]])
+    with drucke(lb) as doc:
+        assert not [f for f in druckbild.pruefe(doc) if f[1] == "KLEIN"]
+        breite = doc[0].rect.width
+        assert all(b["bbox"][2] <= breite - 20 for b in doc[0].get_image_info())

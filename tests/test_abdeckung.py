@@ -140,3 +140,47 @@ def test_references_never_reach_the_learner(kurs, capsys):
     _pruefe(capsys, _voll)
     doc = open(ausgabe("Probe", "Lernblatt_Probe.html"), encoding="utf-8").read()
     assert "p1 m" not in doc and "Deck p" not in doc
+
+
+def test_an_omission_with_a_reason_is_no_gap(kurs, capsys):
+    def inhalt(lb):
+        _voll(lb, bild=False)
+        lb.weggelassen("Deck p1 m1", "Diagramm steht schon in Kapitel 2")
+
+    zeilen, aus = _pruefe(capsys, inhalt)
+    assert zeilen == [] and "1 Kästen fehlen teilweise mit Grund" in aus
+    assert (
+        "Kapitel 2" not in open(ausgabe("Probe", "Lernblatt_Probe.html"), encoding="utf-8").read()
+    )
+
+
+def test_a_needless_reason_is_named(kurs, capsys):
+    def inhalt(lb):
+        _voll(lb)
+        lb.weggelassen("Deck p1 m1", "stimmt nicht mehr")
+
+    assert "ist überflüssig" in _pruefe(capsys, inhalt)[1]
+
+
+def test_a_real_hyphen_at_the_line_end_and_a_label_beside_the_text(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
+    folien = tmp_path / "data" / "Probe" / "sources" / "slides"
+    folien.mkdir(parents=True)
+    with fitz.open() as doc:
+        page = doc.new_page(width=600, height=400)
+        page.insert_text((60, 120), "Das Protokoll hilft beim run-time knowledge-")
+        page.insert_text((60, 135), "sharing zwischen Agenten")
+        page.insert_text((60, 160), "Spezialisierte Teilaufgaben")
+        page.insert_text((400, 160), "Koordinator")
+        page.add_rect_annot((50, 100, 550, 180)).update()
+        doc.save(folien / "Deck.pdf")
+    assert main(["extract", "Probe"]) == 0
+
+    def inhalt(lb):
+        lb.h_topic("Protokoll")
+        lb.para("Das Protokoll hilft beim run-time knowledge-sharing zwischen Agenten")
+        lb.bullet("Koordinator")
+        lb.bullet("Spezialisierte Teilaufgaben")
+
+    zeilen, aus = _pruefe(capsys, inhalt)
+    assert zeilen == [] and "EIGENTEXT" not in aus

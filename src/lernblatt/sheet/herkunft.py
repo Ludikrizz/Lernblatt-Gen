@@ -27,9 +27,12 @@ _ABSATZ = {"p", "li", "td", "th", "h1", "h2", "h3", "div", "table", "figure"}
 _STUMM = {"style", "script", "math", "svg", "button", "figcaption", "title", "nav"}
 
 
+_TRENNUNG = re.compile(r"(?<=\w)-\s*\n\s*(?=[a-zäöü])")
+
+
 def _woerter(text):
     # Silbentrennung am Zeilenende der Folie ("Kunden-\nservice") gehoert zu einem Wort.
-    text = re.sub(r"(?<=\w)-\s*\n\s*(?=[a-zäöü])", "", text).casefold()
+    text = _TRENNUNG.sub("", text).casefold()
     # Formelzeichen wie x₁ oder h t trennt die PDF anders als das HTML. Zahlen bleiben.
     return [w for w in re.findall(r"\w+", text) if len(w) > 2 or w.isdecimal()]
 
@@ -40,8 +43,12 @@ def _folien(fach):
     for prefix, _, pfad in pdfs(fach):
         if prefix == "VL":
             with pymupdf.open(pfad) as doc:
-                seiten += [tuple(_woerter(str(s.get_text(sort=True)))) for s in doc.pages()]
-                seiten += [tuple(_woerter(str(s.get_text()))) for s in doc.pages()]
+                for s in doc.pages():
+                    for text in (str(s.get_text(sort=True)), str(s.get_text())):
+                        seiten.append(tuple(_woerter(text)))
+                        # "knowledge-\nsharing" kann auch ein echter Bindestrich sein.
+                        if _TRENNUNG.search(text):
+                            seiten.append(tuple(_woerter(_TRENNUNG.sub("- ", text))))
     return [s for s in seiten if s]
 
 

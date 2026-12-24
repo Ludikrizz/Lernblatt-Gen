@@ -201,6 +201,8 @@ h2,h3{ scroll-margin-top:.6rem; }
   /* Kaesten laufen auf der naechsten Seite weiter, sonst bleibt unten viel leer. */
   figure,img.shot,table.lb tr,ul.text li,.neben{ break-inside:avoid; }
   img.shot{ width:auto; max-height:85mm; }
+  /* Ragt ein Bild über den Rand, verkleinert Chrome das ganze Blatt. */
+  .neben img.shot,table.lb img{ max-width:100% !important; }
   h1,h2,h3,.akzent,.sublabel{ break-after:avoid; }
   /* Kein einzelner Listenpunkt, keine einzelne Zeile, kein Bild ohne seinen Vorspann. */
   ul.text li:first-child:not(:last-child),ul.text li:nth-last-child(2),
@@ -312,6 +314,7 @@ class LernblattHTML:
         self.abschnitte = {}  # id -> (Ebene, Titel) in Lesereihenfolge
         self.doppelt = []  # IDs mit Nummer, weil der Titel schon vorkam
         self.auftraege = {}  # Markierung -> Abschnitt, nur fuer die Pruefung
+        self.luecken = {}  # Kasten -> Grund, warum etwas davon fehlt
         self._deck = ""  # ID des laufenden Foliensatzes
         self._li = []  # offene Liste puffern
         self._li_def = False  # die offene Liste sammelt Definitionen
@@ -391,6 +394,16 @@ class LernblattHTML:
             raise ValueError("auftrag() gehört unter eine Überschrift")
         if not self._aus:
             self.auftraege |= dict.fromkeys(orte, list(self.abschnitte)[-1])
+
+    def weggelassen(self, ort, grund):
+        """Haelt fest, warum ein Teil eines Kastens mit Absicht fehlt.
+
+        `lb.weggelassen("07a_mas p15 m1", "Fußzeile liegt im Kasten")`. Der Grund steht nur
+        im Build-Skript und in der Ausgabe von `lernblatt check`, nie im Lernblatt.
+        """
+        if len(grund.split()) < 2:
+            raise ValueError(f"weggelassen({ort!r}) braucht einen Grund")
+        self.luecken[ort] = grund
 
     @contextmanager
     def neben(self, fname, anteil=0.4, alt=""):
@@ -664,6 +677,9 @@ def baue(fach, inhalt, profile=None):
 
     Path(cache_pfad(fach, "auftraege.json")).write_text(
         json.dumps(blaetter["standard"].auftraege, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    Path(cache_pfad(fach, "weggelassen.json")).write_text(
+        json.dumps(blaetter["standard"].luecken, ensure_ascii=False, indent=1), encoding="utf-8"
     )
     worte = {p: lb.woerter() for p, lb in blaetter.items()}
     print("Länge: " + ", ".join(f"{p} {n} Wörter" for p, n in worte.items()))

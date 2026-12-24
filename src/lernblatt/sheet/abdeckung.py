@@ -69,7 +69,11 @@ def _abschnitte(html_pfad):
 
 
 def _zeilen(spans):
-    """[(Span-IDs, Wörter)] je sichtbarer Zeile. Getrennte Wörter gehören zur ersten Zeile."""
+    """[(Span-IDs, [Lesarten als Wörter])] je sichtbarer Zeile.
+
+    Getrennte Wörter gehören zur ersten Zeile. "knowledge-/sharing" kann eine Trennung oder
+    ein echter Bindestrich sein, dann gibt es zwei Lesarten.
+    """
     zeilen = []
     for span in spans:
         x0, y0, _, y1 = span["rect"]
@@ -77,6 +81,8 @@ def _zeilen(spans):
             zeilen
             and x0 >= zeilen[-1][-1]["rect"][0]
             and y0 < zeilen[-1][-1]["rect"][3] - ((y1 - y0) / 2)
+            # Eine breite Lücke trennt Spalten oder den Text vom Label einer Grafik daneben.
+            and x0 - zeilen[-1][-1]["rect"][2] < 3 * (y1 - y0)
         ):
             zeilen[-1].append(span)
         else:
@@ -87,12 +93,13 @@ def _zeilen(spans):
         if rest:
             texte = texte[1:]
         folgt = zeilen[nr + 1][0]["text"] if nr + 1 < len(zeilen) else ""
-        rest = ""
+        rest, lesarten = "", []
         if texte and re.search(r"\w-$", texte[-1]) and folgt[:1].islower():
             rest = texte[-1]
+            lesarten = [_woerter(" ".join([*texte, folgt]))]
             texte[-1] = rest[:-1] + folgt
-        out.append(([s["id"] for s in zeile], _woerter(" ".join(texte))))
-    return [(ids, worte) for ids, worte in out if worte]
+        out.append(([s["id"] for s in zeile], [_woerter(" ".join(texte)), *lesarten]))
+    return [(ids, lesarten) for ids, lesarten in out if lesarten[0]]
 
 
 def _fundort(worte, abschnitt, frei=False, label=False):
@@ -133,19 +140,27 @@ def _kasten(fach, pdf, seite, mark, spans, abschnitte):
     """(Spur, Gründe, ganz) für einen Inhaltskasten."""
     grafik = pymupdf.Rect(mark["crop"]) if mark["crop"] else pymupdf.Rect()
     zeilen = [
-        (ids, worte, all(pymupdf.Rect(spans[i]["rect"]) in grafik for i in ids) and len(worte) < 3)
-        for ids, worte in _zeilen([spans[i] for i in mark["span_ids"]])
+        (
+            ids,
+            arten,
+            all(pymupdf.Rect(spans[i]["rect"]) in grafik for i in ids) and len(arten[0]) < 3,
+        )
+        for ids, arten in _zeilen([spans[i] for i in mark["span_ids"]])
     ]
+
+    def ort_in(abschnitt, arten, label, frei=False):
+        return next((o for w in arten if (o := _fundort(w, abschnitt, frei, label))), None)
+
     treffer = Counter(
-        a["id"] for _, w, label in zeilen for a in abschnitte if _fundort(w, a, label=label)
+        a["id"] for _, arten, label in zeilen for a in abschnitte if ort_in(a, arten, label)
     )
     haupt = treffer.most_common(1)[0][0] if treffer else None
     # Der Abschnitt mit den meisten Zeilen gilt. Erst danach zählen die anderen.
     sortiert = sorted(abschnitte, key=lambda a: a["id"] != haupt)
     woerter, fehlt = {}, []
-    for ids, worte, label in zeilen:
+    for ids, arten, label in zeilen:
         for abschnitt in sortiert:
-            if ort := _fundort(worte, abschnitt, frei=abschnitt["id"] == haupt, label=label):
+            if ort := ort_in(abschnitt, arten, label, frei=abschnitt["id"] == haupt):
                 woerter |= dict.fromkeys(ids, [abschnitt["id"], ort])
                 break
         else:
@@ -179,6 +194,10 @@ def pruefe(html_pfad) -> tuple[Counter, list[Luecke], list[str]] | None:
     auftraege = (
         json.loads(auftraege_pfad.read_text(encoding="utf-8")) if auftraege_pfad.is_file() else {}
     )
+    gruende_pfad = Path(cache(fach, "weggelassen.json"))
+    begruendet = (
+        json.loads(gruende_pfad.read_text(encoding="utf-8")) if gruende_pfad.is_file() else {}
+    )
     zahl, luecken, hinweise, spur, bekannt = Counter(), [], [], {}, set()
     for prefix, name, pfad in pdfs(fach):
         stamm = os.path.splitext(name)[0]
@@ -211,7 +230,10 @@ def pruefe(html_pfad) -> tuple[Counter, list[Luecke], list[str]] | None:
                     gruende = [] if da else [f"{rolle} ohne lb.auftrag(): „{text[:70]}“"]
                     ganz = not da
                 spur[ort] = {"rolle": rolle, **eintrag}
-                if gruende:
+                if gruende and rolle == "Kasten" and ort in begruendet:
+                    spur[ort]["weggelassen"] = begruendet[ort]
+                    zahl["begründet"] += 1
+                elif gruende:
                     luecken.append({"ort": ort, "grund": ", ".join(gruende), "ganz": ganz})
                 else:
                     zahl[f"{rolle} ok"] += 1
@@ -219,6 +241,11 @@ def pruefe(html_pfad) -> tuple[Counter, list[Luecke], list[str]] | None:
         return None if not hinweise else (zahl, luecken, hinweise)
     hinweise += [
         f"lb.auftrag({ort!r}) trifft keine Markierung" for ort in auftraege if ort not in bekannt
+    ]
+    hinweise += [
+        f"lb.weggelassen({ort!r}) ist überflüssig, im Blatt fehlt nichts davon"
+        for ort in begruendet
+        if "weggelassen" not in spur.get(ort, {}) and not _ist_kurz(html_pfad)
     ]
     if not _ist_kurz(html_pfad):  # dort fehlen Stichpunkte mit Absicht
         Path(cache(fach, "spur.json")).write_text(
@@ -242,3 +269,5 @@ def main(html_pfad):
         f"{zahl[f'{r} ok']} von {zahl[r]} {r}" for r in ("Kasten", "Textmarker", "Notiz") if zahl[r]
     ]
     print(f"Markierungen vollständig im Blatt: {', '.join(teile) or 'keine geprüft'}.")
+    if zahl["begründet"]:
+        print(f"{zahl['begründet']} Kästen fehlen teilweise mit Grund im Build-Skript.")

@@ -1,4 +1,4 @@
-"""Findet leere Flächen im A4-Druck eines Lernblatts.
+"""Findet leere Flächen und verkleinerte Schrift im A4-Druck eines Lernblatts.
 
     lernblatt check "data/<Fach>/output/Lernblatt_<Fach>.html"
 
@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 import pymupdf
@@ -16,6 +17,7 @@ import pymupdf
 RAND_OBEN, RAND_UNTEN = 28, 37  # pt, wie @page in html.py; unten steht die Seitenzahl
 MAX_LEER = 0.2  # Anteil der Seitenhöhe, der am Ende frei bleiben darf
 MAX_BREITE = 0.55  # schmalere Bilder brauchen Text daneben
+SCHRIFT = {False: 10.5, True: 9.5}  # pt im Druck, wie in html.py; True = kurz
 MIN_HOEHE = 90  # pt; neben flacheren Bildern lohnt kein Text
 
 
@@ -44,9 +46,25 @@ def drucke(html, pdf, profil):
     return Path(pdf).is_file()
 
 
-def pruefe(doc):
-    """[(Seite, "LEER" | "NEBEN", Hinweis)]. Die letzte Seite darf kurz sein."""
+def _schriftgrad(doc):
+    """Die Schriftgröße, in der die meisten Zeichen gedruckt sind."""
+    zeichen = Counter()
+    for seite in doc.pages():
+        for block in seite.get_text("dict")["blocks"]:
+            for zeile in block.get("lines", []):
+                for span in zeile["spans"]:
+                    zeichen[round(span["size"], 1)] += len(span["text"].strip())
+    return zeichen.most_common(1)[0][0] if zeichen else 0
+
+
+def pruefe(doc, kurz=False):
+    """[(Seite, "KLEIN" | "LEER" | "NEBEN", Hinweis)]. Die letzte Seite darf kurz sein."""
     funde = []
+    grad, soll = _schriftgrad(doc), SCHRIFT[kurz]
+    if 0 < grad < 0.95 * soll:
+        text = f"{grad:.1f} statt {soll} pt, ein Bild oder eine Tabelle ragt über den Rand"
+        funde.append((1, "KLEIN", text))
+    spalten = 2 if kurz else 1
     for nr, seite in enumerate(doc.pages(), 1):
         ende = seite.rect.height - RAND_UNTEN
         texte = [pymupdf.Rect(w[:4]) for w in seite.get_text("words") if w[1] < ende]
@@ -56,7 +74,7 @@ def pruefe(doc):
         if nr < len(doc) and frei > MAX_LEER:
             funde.append((nr, "LEER", f"unten sind {frei:.0%} der Seite leer"))
         for b in bilder:
-            if b.width > MAX_BREITE * seite.rect.width or b.height < MIN_HOEHE:
+            if b.width > MAX_BREITE * seite.rect.width / spalten or b.height < MIN_HOEHE:
                 continue
             if not any(
                 b.y0 < (r.y0 + r.y1) / 2 < b.y1 and (r.x1 <= b.x0 or r.x0 >= b.x1) for r in inhalt
@@ -72,10 +90,10 @@ def main(html_pfad):
             print("Leerraum nicht geprüft: Chrome fehlt oder druckt nicht.")
             return
         with pymupdf.open(pdf) as doc:
-            funde, seiten = pruefe(doc), len(doc)
+            funde, seiten = pruefe(doc, Path(html_pfad).stem.endswith("_kurz")), len(doc)
     for nr, art, text in funde:
         print(f"  {art} Seite {nr}: {text}")
-    print(f"{seiten} A4-Seiten, {len(funde)} leere Flächen.")
+    print(f"{seiten} A4-Seiten, {len(funde)} Meldungen zum Druck.")
     if funde:
         print("Schmale Bilder mit neben() neben ihren Text setzen. Bei LEER das Bild am Anfang")
         print("der nächsten Seite kleiner setzen oder einen Folientext davor ziehen.")
