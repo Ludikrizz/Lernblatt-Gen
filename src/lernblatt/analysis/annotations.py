@@ -480,8 +480,8 @@ def _eingebrannt(doc) -> list[tuple[list, bool]]:
     return [([f for f in funde if zaehler[f] < grenze], alle) for funde, alle in seiten]
 
 
-def _pruefhinweis(page: fitz.Page, eingebrannt, nativ: bool) -> str | None:
-    """nativ sagt, ob irgendeine Seite des PDFs echte Markierungen hat."""
+def _pruefhinweis(page: fitz.Page, eingebrannt, unmarkiert: bool) -> str | None:
+    """unmarkiert gilt nur für Seite 1 eines PDFs ohne echte Markierungen: 1 Hinweis je PDF."""
     funde, vollstaendig = eingebrannt
     hinweise = []
     if funde:
@@ -489,8 +489,7 @@ def _pruefhinweis(page: fitz.Page, eingebrannt, nativ: bool) -> str | None:
         hinweise.append(f"Eingebrannte Markierungen oder farbige Folienelemente: {liste}.")
     if not vollstaendig:
         hinweise.append("Zu viele farbige Flächen. Eingebrannte Markierungen visuell prüfen.")
-    # Wer im selben PDF nativ markiert, hat eine leere Seite sehr wahrscheinlich nicht markiert.
-    if not nativ and not hinweise:
+    if unmarkiert:
         hinweise.append(
             "Keine nativen Markierungen im PDF. Eingebrannte Markierungen visuell prüfen."
         )
@@ -523,7 +522,7 @@ def lies(pfad) -> tuple[list[Mark], list[Seite]]:
             seiten.append(seite)
         nativ = any(m["rolle"] in {"Kasten", "Textmarker", "Notiz"} for m in marks)
         for page, seite, funde in zip(doc.pages(), seiten, eingebrannt, strict=True):
-            if hinweis := _pruefhinweis(page, funde, nativ):
+            if hinweis := _pruefhinweis(page, funde, not nativ and seite["seite"] == 1):
                 seite["review"] = hinweis
     return marks, seiten
 

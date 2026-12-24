@@ -107,11 +107,13 @@ def test_clean_page_needs_no_review_if_the_deck_has_native_marks(tmp_path):
     assert len(marks) == 2 and hinweise == ["", ""]
 
 
-def test_clean_page_needs_review_if_the_deck_has_no_native_marks(tmp_path):
+def test_a_deck_without_native_marks_gets_one_hint(tmp_path):
     def bauen(doc):
-        doc.new_page(width=600, height=400).insert_text((70, 60), "Nicht markiert")
+        for _ in range(3):
+            doc.new_page(width=600, height=400).insert_text((70, 60), "Nicht markiert")
 
-    assert "Eingebrannte" in _hinweise(tmp_path, bauen)[1][0]
+    hinweise = _hinweise(tmp_path, bauen)[1]
+    assert "Eingebrannte" in hinweise[0] and hinweise[1:] == ["", ""]
 
 
 def test_baked_frame_next_to_native_marks_is_named(tmp_path):
