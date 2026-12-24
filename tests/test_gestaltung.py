@@ -132,3 +132,11 @@ def test_an_example_without_a_title_has_only_its_label():
     with lb.beispiel():
         lb.para("K = 2")
     assert "sublabel" not in body(lb) and body(lb).count("Beispiel") == 1
+
+
+def test_spaces_around_words_in_a_formula_stay():
+    lb = LernblattHTML("T")
+    lb.formel("<mi>x</mi><mtext> mit </mtext><mi>b</mi><mtext>max</mtext>")
+    seite = lb.html()
+    assert "<mtext>&nbsp;mit&nbsp;</mtext>" in seite
+    assert "<mtext>max</mtext>" in seite

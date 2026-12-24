@@ -199,11 +199,13 @@ h2,h3{ scroll-margin-top:.6rem; }
   #rail,.knopf{ display:none; }
   .formel{ overflow:visible; }
   /* Kaesten laufen auf der naechsten Seite weiter, sonst bleibt unten viel leer. */
-  figure,img.shot,table.lb tr,ul.text li,.neben{ break-inside:avoid; }
+  h1,h2,h3,.sublabel,figure,img.shot,table.lb tr,ul.text li,.neben{ break-inside:avoid; }
   img.shot{ width:auto; max-height:85mm; }
   /* Ragt ein Bild über den Rand, verkleinert Chrome das ganze Blatt. */
   .neben img.shot,table.lb img{ max-width:100% !important; }
-  h1,h2,h3,.akzent,.sublabel{ break-after:avoid; }
+  h1,h2,h3,.akzent,.sublabel,.etikett{ break-after:avoid; }
+  /* Über beide Spalten gesetzt, stünde ein Kapiteltitel allein am Seitenende. */
+  .kurz h2.deck{ column-span:none; }
   /* Kein einzelner Listenpunkt, keine einzelne Zeile, kein Bild ohne seinen Vorspann. */
   ul.text li:first-child:not(:last-child),ul.text li:nth-last-child(2),
   table.lb tr:first-child:not(:last-child),table.lb tr:nth-last-child(2),
@@ -461,6 +463,12 @@ class LernblattHTML:
 
     def formel(self, mathml, aria="Formel"):
         """MathML als gesetzte Formel. Browser rendern es offline ohne JS-Bibliothek."""
+        # Leerzeichen am Rand von <mtext> verschluckt der Browser: aus „mit b" wird „mitb".
+        mathml = re.sub(
+            r"<mtext>( *)([^<]*?)( *)</mtext>",
+            lambda m: f"<mtext>{'&nbsp;' * len(m[1])}{m[2]}{'&nbsp;' * len(m[3])}</mtext>",
+            mathml,
+        )
         self._add(
             '<div class="formel"><math xmlns="http://www.w3.org/1998/Math/MathML" '
             f'display="block" aria-label="{html.escape(aria)}">{mathml}</math></div>'

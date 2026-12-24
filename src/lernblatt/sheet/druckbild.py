@@ -57,14 +57,29 @@ def _schriftgrad(doc):
     return zeichen.most_common(1)[0][0] if zeichen else 0
 
 
+def _ueberlauf(doc, spalten):
+    """[(Seite, Text)] für das erste Wort je Seite im Steg der 2 Spalten oder über dem Rand."""
+    for nr, seite in enumerate(doc.pages(), 1):
+        mitte = seite.rect.width / 2
+        for x0, y0, x1, y1, wort, *_ in seite.get_text("words"):
+            if y0 > seite.rect.height - RAND_UNTEN:  # Seitenzahl
+                continue
+            titel = nr == 1 and y1 < RAND_OBEN + 25
+            im_steg = spalten == 2 and not titel and x0 < mitte + 3 and x1 > mitte - 3
+            if im_steg or x1 > seite.rect.width:
+                yield nr, wort
+                break
+
+
 def pruefe(doc, kurz=False):
-    """[(Seite, "KLEIN" | "LEER" | "NEBEN", Hinweis)]. Die letzte Seite darf kurz sein."""
+    """[(Seite, "KLEIN" | "BREIT" | "LEER" | "NEBEN", Hinweis)]. Die letzte Seite darf kurz sein."""
     funde = []
     grad, soll = _schriftgrad(doc), SCHRIFT[kurz]
     if 0 < grad < 0.95 * soll:
         text = f"{grad:.1f} statt {soll} pt, ein Bild oder eine Tabelle ragt über den Rand"
         funde.append((1, "KLEIN", text))
     spalten = 2 if kurz else 1
+    funde += [(nr, "BREIT", f"„{t}“ ragt aus der Spalte") for nr, t in _ueberlauf(doc, spalten)]
     for nr, seite in enumerate(doc.pages(), 1):
         ende = seite.rect.height - RAND_UNTEN
         texte = [pymupdf.Rect(w[:4]) for w in seite.get_text("words") if w[1] < ende]

@@ -33,7 +33,7 @@ import sys
 
 from PIL import Image
 
-from lernblatt.sheet import abdeckung, druckbild, dubletten, herkunft
+from lernblatt.sheet import abdeckung, druckbild, dubletten, herkunft, offen
 
 MIN_KANTE = 120  # px; darunter ist es ein Fragment, keine Aussage
 MIN_STRICH = 6  # px; duenner ist die Tinte eine Linie, kein Inhalt
@@ -185,6 +185,7 @@ def cli(argv):
         dubletten.main(a[0])
         herkunft.main(a[0])
         abdeckung.main(a[0])
+        offen.main(a[0])
         druckbild.main(a[0])
     else:
         main(a[0], "--streng" in argv)
