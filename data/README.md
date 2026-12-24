@@ -26,6 +26,8 @@ data/<Fach>/
     cache/                 vollständig wegwerfbar
       text/                PDF-Extrakte (lernblatt extract)
       regions/             privater Seitenindex je PDF (lernblatt extract)
+      auftraege.json       Einbauort je Textmarker und Notiz (Build)
+      spur.json            markiertes Wort -> Abschnitt und Bild (lernblatt check)
       crops/               private Nachweise je Folien-Crop (lernblatt crop)
       slide_titles.txt     Folientitel (lernblatt extract)
       markierungen.md      PDF-Markierungen (lernblatt annots)
@@ -43,9 +45,7 @@ data/<Fach>/
 4. Speichere ausführbare Generatorquellen unter `work/build/`.
 5. Speichere nur reproduzierbare Zwischenstände unter `work/cache/`.
 
-Fertige Lernblätter und Probeklausuren liegen unter `output/`, nie
-unter `work/`. Neue Produkte nutzen dasselbe Muster, zum Beispiel
-`work/build/build_quiz.py` und `work/build/build_probeklausur.py`.
+Fertige Lernblätter liegen unter `output/`, nie unter `work/`.
 
 Liegen unter `sources/` nur PDFs ohne Unterordner, gelten sie als Folien. Das
 hilft bei einem laufenden Kurs, dessen Material noch nicht sortiert ist.

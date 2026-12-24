@@ -199,6 +199,7 @@ nur für Grafiken gedacht, die **nicht** von den Folien stammen.
 | `FEHLT` | Markierte Zeile, Grafik oder ein Auftrag ist nicht im Blatt angekommen |
 | `DOPPELT` | Text steht im Bild und noch einmal im HTML |
 | `EIGENTEXT` | Satz steht nicht auf den Folien und nicht in `ergaenzt()` |
+| `GEÄNDERT` | Der Satz weicht in einer Zahl oder einer Verneinung von der Folie ab |
 | `LEER` | mehr als 20 % der gedruckten Seite sind unten leer |
 | `NEBEN` | neben einem schmalen Bild steht kein Text |
 
