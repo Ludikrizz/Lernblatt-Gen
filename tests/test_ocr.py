@@ -5,8 +5,9 @@ from types import ModuleType, SimpleNamespace
 
 import pymupdf
 import pytest
+from PIL import Image, ImageDraw
 
-from lernblatt.analysis import extract
+from lernblatt.analysis import extract, regions
 
 
 @pytest.fixture
@@ -60,3 +61,43 @@ def test_a_failed_engine_is_reported(lies):
     text, fehler, _ = lies(None, {0, 1}, daten=None)
     assert text == {}
     assert fehler == ["RapidOCR: fehlt"]
+
+
+def test_picture_text_is_added_only_when_the_page_lacks_it():
+    seite = "Der Agent hat Sensorik und Aktorik"
+    assert extract.mit_bildtext(seite, ["Sensorik\nAktorik", ""]) == seite
+    neu = extract.mit_bildtext(seite, ["Beobachten\nHandeln", "Beobachten\nHandeln"])
+    assert neu.count("Beobachten") == 1
+    assert extract.BILDTEXT.sub("", neu).strip() == seite
+
+
+def test_text_in_a_picture_is_read_on_a_page_with_much_text(tmp_path):
+    bild = Image.new("RGB", (700, 160), "white")
+    ImageDraw.Draw(bild).text((20, 40), "Beobachten Handeln", fill="black", font_size=60)
+    bild.save(tmp_path / "bild.png")
+    bild.crop((0, 0, 100, 160)).save(tmp_path / "logo.png")
+    with pymupdf.open() as doc:
+        for _ in range(6):
+            page = doc.new_page()
+            for i in range(10):
+                page.insert_text((50, 60 + i * 15), "Hier steht viel normaler Text auf der Folie")
+            page.insert_image((400, 700, 500, 860), filename=tmp_path / "logo.png")
+        doc[2].insert_image((50, 300, 500, 400), filename=tmp_path / "bild.png")
+        doc.save(tmp_path / "a.pdf")
+    # Das Logo steht auf jeder Seite und wird nicht gelesen.
+    assert {s: len(r) for s, r in extract._bilder(tmp_path / "a.pdf").items()} == {2: 1}
+    _, _, fehler = extract.write_markdown(str(tmp_path / "a.pdf"), tmp_path / "a.md")
+    seiten = (tmp_path / "a.md").read_text(encoding="utf-8").split("<!-- Seite ")
+    assert fehler == []
+    assert "Beobachten Handeln" in " ".join(seiten[3].split())
+    assert "Beobachten" not in seiten[2]
+
+
+def test_a_word_in_a_picture_does_not_hide_the_same_word_on_the_slide(tmp_path):
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((50, 60), "Der Agent beobachtet")
+        doc.save(tmp_path / "a.pdf")
+    kopf = "<!-- Seite 1 -->\n"
+    text = extract.mit_bildtext(f"{kopf}Der Agent beobachtet", ["Agent\nUmwelt\nSensorik"])
+    [seite] = regions.build_index(str(tmp_path / "a.pdf"), "VL_a", text, set(), [])["pages"]
+    assert [s["markdown"]["status"] for s in seite["spans"]] == ["exact"] * 3

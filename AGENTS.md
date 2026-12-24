@@ -49,7 +49,8 @@ uv add <paket>             # neue Abhängigkeit, aktualisiert uv.lock
 - `pdf-inspector` (PyPI, Quelle: https://github.com/firecrawl/pdf-inspector)
   liefert den schnellen Text-Erstpass und die Folientitel.
 - `pymupdf` liest Markierungen und rendert Crops.
-- `pymupdf4llm` ist der OCR-Fallback. Er liest mit RapidOCR. Tesseract übernimmt Seiten ohne
+- `pymupdf4llm` ist der OCR-Fallback. Er liest mit RapidOCR, ebenso den
+  Text in Bildern. Tesseract übernimmt Seiten ohne
   Ergebnis und liest für `lernblatt check` den Text in Bildern. Es braucht Sprachdaten
   für `eng` (und möglichst `deu`) unter `TESSDATA_PREFIX`,
   `%LOCALAPPDATA%/Tesseract-OCR/tessdata` oder

@@ -160,7 +160,8 @@ Der Titel ist die **größte Schrift oben** auf der Folie, nicht die erste Textz
 
 **Achte auf die `WARN`-Zeilen am Ende:**
 - `OCR=N` — PyMuPDF4LLM und Tesseract oder RapidOCR haben N Seiten ergänzt.
-- `OCR-Fallback ...` — ein OCR-Motor fiel aus. Der zweite Motor übernimmt.
+- `OCR-Fallback ...` — ein OCR-Motor fiel aus. Der zweite Motor übernimmt. Bei `Bildtext` fehlt
+  der Text in Bildern, denn dafür gibt es keinen Ersatz.
 - `mixed` — Deck mischt Text- und Bildseiten. Bei Folien normal, kein Fehler.
 - `regions/... prüfen (Seiten [...])` — Text, Rolle oder Auftrag ist dort nicht
   eindeutig. Sieh dir diese Seiten im PDF an, bevor du ihren Text als Fachinhalt nutzt.
@@ -501,7 +502,8 @@ hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
   in `data/README.md`.
 - **PowerShell-Variablen überleben nicht** zwischen Tool-Aufrufen → jedes Skript
   macht alles in einem Lauf.
-- Der pdf-inspector-Erstpass bleibt schnell. OCR kostet nur auf Problemseiten Zeit;
+- Der pdf-inspector-Erstpass bleibt schnell. OCR kostet nur auf Problemseiten und bei Bildern Zeit.
+  Text aus Bildern steht am Seitenende zwischen `Start of picture text` und `End of picture text`;
   `lernblatt graph` bleibt bei etwa 1 s.
 - **Der Graph ist ein Hinweis, kein Urteil.** Er zählt nur Ko-Vorkommen auf einer
   Seite. Ein hoher Grad kann auch heißen, dass ein Wort einfach überall steht
@@ -520,7 +522,7 @@ hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
   Fortschreib-Modus (Schritt 1). Ein Rang, den der Nutzer gesetzt hat, überlebt
   jeden neuen Lauf, solange kein neuer Beleg dagegen spricht.
 - Der Textpass von `pdf-inspector` gibt echte Markierungen nicht aus, `lernblatt annots`
-  liest sie. Auf OCR-Seiten und bei eingebrannten Markierungen kann Notiztext aber im
+  liest sie. Auf OCR-Seiten, im Bildtext und bei eingebrannten Markierungen kann Notiztext aber im
   Extrakt stehen. Er ist eine Anweisung, keine Fachaussage.
 - Selbsttests: `uv run lernblatt selftest` (alle) oder einzeln
   `uv run lernblatt extract|graph|annots --selftest`.

@@ -302,5 +302,5 @@ Thema. Passt der Index nicht mehr zum Markdown, bricht der Befehl ab. Führe dan
 Bildsuche kennt nur rote Rahmen und gelbe Textmarker. Andere Farben, Handschrift und
 eingebrannte Notizen findet sie nicht. Markierst du in einem PDF mal nativ und mal
 eingebrannt in einer anderen Farbe, sieh die Seiten ohne Markierung selbst durch. Auf
-OCR-Seiten kann Notiztext in die Themenzählung geraten. Beides meldet `review`. Sieh
+OCR-Seiten und aus Bildern kann Notiztext in die Themenzählung geraten. Beides meldet `review`. Sieh
 dir diese Seiten im PDF an, bevor du sie auswertest.

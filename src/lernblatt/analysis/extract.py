@@ -213,13 +213,72 @@ def _ocr_markdown(pdf, page_numbers):
     return recovered, errors
 
 
+def _wortmenge(text):
+    return Counter(w for w in re.findall(r"[^\W_]+", text.casefold()) if len(w) > 1)
+
+
+def _bilder(pdf):
+    """{Seite (0-basiert): [Rechteck]} für Bilder über 2 % der Seite, ohne Logos."""
+    import pymupdf
+
+    funde, haeufig = {}, Counter()
+    with pymupdf.open(pdf) as doc:
+        for page in doc.pages():
+            for bild in page.get_image_info(hashes=True):
+                haeufig[bild["digest"]] += 1
+                r = pymupdf.Rect(bild["bbox"]) & page.rect
+                if r.get_area() > 0.02 * page.rect.get_area():
+                    funde.setdefault(page.number, {})[tuple(r)] = bild["digest"]
+    return {
+        seite: rechtecke
+        for seite, bilder in funde.items()
+        if (rechtecke := [r for r, digest in bilder.items() if haeufig[digest] < 6])
+    }
+
+
+def _lies_bilder(pdf, bilder):
+    """{Seite: [Text je Bild]} mit RapidOCR. 100 dpi liest im Test am besten."""
+    import pymupdf
+    from rapidocr import RapidOCR
+
+    motor = RapidOCR(params={"Global.log_level": "error"})
+    texte = {}
+    with pymupdf.open(pdf) as doc:
+        for seite, rechtecke in bilder.items():
+            for r in rechtecke:
+                pix = doc[seite].get_pixmap(dpi=100, clip=pymupdf.Rect(r), annots=False)
+                zeilen = getattr(motor(pix.tobytes("png")), "txts", None) or []
+                texte.setdefault(seite, []).append("\n".join(zeilen))
+    return texte
+
+
+def mit_bildtext(markdown, texte):
+    """Hängt den Text eines Bilds an, wenn mehr als 30 % seiner Wörter auf der Seite fehlen.
+
+    Sonst stünde Text doppelt da, den die PDF oder der OCR-Fallback schon liefert.
+    """
+    vorhanden = _wortmenge(markdown)
+    for text in texte:
+        worte = _wortmenge(text)
+        if (worte - vorhanden).total() > 0.3 * worte.total():
+            markdown += f"\n\n<!-- Start of picture text -->\n{text}\n<!-- End of picture text -->"
+            vorhanden += worte
+    return markdown
+
+
 def write_markdown(pdf, dest):
-    """pdf-inspector zuerst; PyMuPDF4LLM-OCR nur fuer Problemseiten."""
+    """pdf-inspector zuerst; PyMuPDF4LLM-OCR nur für Problemseiten, Bildtext auf jeder Seite."""
     res = pi.extract_pages_markdown(pdf)
     required = {page - 1 for page in res.pages_needing_ocr}
     visual = _visual_pages(pdf, res.pages)
     candidates = required | visual
     ocr, errors = _ocr_markdown(pdf, candidates)
+    bildtexte, bilder = {}, _bilder(pdf)
+    if bilder:
+        try:
+            bildtexte = _lies_bilder(pdf, bilder)
+        except Exception as exc:
+            errors.append(f"Bildtext: {exc}")
     recovered, parts = set(), []
     for page in res.pages:
         fast = (page.markdown or "").strip()
@@ -227,6 +286,7 @@ def write_markdown(pdf, dest):
         if _fliesstext_woerter(fallback) > _fliesstext_woerter(fast):
             fast = fallback
             recovered.add(page.page)
+        fast = mit_bildtext(fast, bildtexte.get(page.page, []))
         parts.append(f"<!-- Seite {page.page + 1} -->\n{fast}\n")
     with open(dest, "w", encoding="utf-8") as fh:
         fh.write("\n".join(parts))
