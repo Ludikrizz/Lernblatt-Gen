@@ -131,7 +131,7 @@ def _bild_gezeigt(fach, pdf, seite, mark, abschnitte):
 
 def _kasten(fach, pdf, seite, mark, spans, abschnitte):
     """(Spur, Gründe, ganz) für einen Inhaltskasten."""
-    grafik = pymupdf.Rect(mark["crop"] or ())
+    grafik = pymupdf.Rect(mark["crop"]) if mark["crop"] else pymupdf.Rect()
     zeilen = [
         (ids, worte, all(pymupdf.Rect(spans[i]["rect"]) in grafik for i in ids) and len(worte) < 3)
         for ids, worte in _zeilen([spans[i] for i in mark["span_ids"]])

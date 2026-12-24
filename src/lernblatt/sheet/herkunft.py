@@ -4,12 +4,14 @@
 
 Die Folien sind die einzige Quelle des Lernblatts. Eigener oder recherchierter Text darf
 nur in einem Kasten `ergaenzt()` stehen, und den verlangt ein Textmarker oder eine Notiz.
+`GEÄNDERT` heißt: Der Satz steht auf einer Folie, aber mit anderer Zahl oder Verneinung.
 Der Vergleich nutzt die Textebene der Folien-PDFs. Text aus Bildern kennt er nicht.
 """
 
 import re
 from difflib import SequenceMatcher
 from html.parser import HTMLParser
+from itertools import pairwise
 from pathlib import Path
 
 import pymupdf
@@ -19,6 +21,8 @@ from lernblatt.paths import fach_von, pdfs
 MIN_WORTE = 4  # kürzere Zeilen sind Labels, kein eigener Satz
 MIN_FOLGE = 3  # so viele gleiche Wörter in Folge gelten als übernommen
 MIN_ANTEIL = 0.7  # ab diesem Anteil übernommener Wörter ist der Satz Folientext
+# Ein Satz mit diesen Abweichungen bleibt fast gleich und sagt etwas anderes.
+_NEIN = re.compile(r"nicht|nie|niemals|kein(e|er|es|en|em)?|not|no|never|without|ohne")
 _ABSATZ = {"p", "li", "td", "th", "h1", "h2", "h3", "div", "table", "figure"}
 _STUMM = {"style", "script", "math", "svg", "button", "figcaption", "title", "nav"}
 
@@ -81,31 +85,53 @@ class _Absaetze(HTMLParser):
             self._puffer.append(data)
 
 
-def _anteil(worte, seiten):
-    """Größter Anteil von `worte`, der auf einer Folie in Folgen vorkommt."""
+def _vergleich(worte, seiten):
+    """(größter Anteil von `worte` auf einer Folie, geänderte Zahlen und Verneinungen).
+
+    Die Änderungen sind leer, sobald eine der passenden Folien den Satz unverändert enthält.
+    """
     folgen = {tuple(worte[i : i + MIN_FOLGE]) for i in range(len(worte) - MIN_FOLGE + 1)}
-    bester = 0.0
+    bester, geaendert = 0.0, None
     for seite in seiten:
         if not any(seite[i : i + MIN_FOLGE] in folgen for i in range(len(seite))):
             continue
         bloecke = SequenceMatcher(None, worte, seite, False).get_matching_blocks()
-        bester = max(bester, sum(b.size for b in bloecke if b.size >= MIN_FOLGE) / len(worte))
-    return bester
+        treffer = [b for b in bloecke if b.size >= MIN_FOLGE]
+        anteil = sum(b.size for b in treffer) / len(worte)
+        bester = max(bester, anteil)
+        if anteil < MIN_ANTEIL:
+            continue
+        neu = [w for w in worte if (w.isdecimal() or _NEIN.fullmatch(w)) and w not in seite]
+        for x, y in pairwise(treffer):
+            # Nur kurze Lücken: Ein ausgelassener Stichpunkt dazwischen ist erlaubt.
+            luecke = seite[x.b + x.size : y.b]
+            if len(luecke) <= 2:
+                ersatz = worte[x.a + x.size : y.a]
+                neu += [f"ohne {w}" for w in luecke if _NEIN.fullmatch(w) and w not in ersatz]
+        if geaendert is None or len(neu) < len(geaendert):
+            geaendert = neu
+    return bester, geaendert or []
 
 
 def pruefe(html_pfad):
-    """[(Thema, Satz)] für jeden Text, der weder Folientext noch ergänzt ist."""
+    """[(Thema, Satz, Änderungen)] für Text, der nicht oder nur verändert auf einer Folie steht.
+
+    Ohne Änderungen ist der ganze Satz eigener Text.
+    """
     fach = fach_von(html_pfad)
     if fach is None or not (seiten := _folien(fach)):
         return None
     parser = _Absaetze()
     parser.feed(Path(html_pfad).read_text(encoding="utf-8"))
     parser.close()
-    return [
-        (thema, text)
-        for thema, text in parser.funde
-        if len(worte := _woerter(text)) >= MIN_WORTE and _anteil(worte, seiten) < MIN_ANTEIL
-    ]
+    funde = []
+    for thema, text in parser.funde:
+        if len(worte := _woerter(text)) < MIN_WORTE:
+            continue
+        anteil, geaendert = _vergleich(worte, seiten)
+        if anteil < MIN_ANTEIL or geaendert:
+            funde.append((thema, text, geaendert if anteil >= MIN_ANTEIL else []))
+    return funde
 
 
 def main(html_pfad):
@@ -113,9 +139,12 @@ def main(html_pfad):
     if funde is None:
         print("Herkunft nicht geprüft: Das Blatt liegt in keinem Kursordner mit Folien.")
         return
-    for thema, satz in funde:
-        print(f"  EIGENTEXT {thema}: „{satz}“")
-    print(f"{len(funde)} Texte stehen nicht auf den Folien.")
+    for thema, satz, geaendert in funde:
+        if geaendert:
+            print(f"  GEÄNDERT  {thema}: „{satz}“ (Folie anders: {', '.join(geaendert)})")
+        else:
+            print(f"  EIGENTEXT {thema}: „{satz}“")
+    print(f"{len(funde)} Texte stehen nicht so auf den Folien.")
     if funde:
         print("Durch den Wortlaut der Folie ersetzen oder streichen. Ein Textmarker oder eine")
         print("Notiz verlangt mehr? Dann mit Websuche belegen und in ergaenzt() setzen.")
