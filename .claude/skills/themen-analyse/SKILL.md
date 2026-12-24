@@ -172,7 +172,7 @@ Selbsttest: `uv run lernblatt extract --selftest`
 uv run lernblatt annots "<Fach>"
 ```
 Schreibt `data/<Fach>/work/cache/markierungen.md`. Läuft in unter einer Sekunde und meldet
-`0 Markierungen`, wenn es keine gibt — dann entfällt Signal 0 und du gehst weiter.
+`0 Markierungen`, wenn es keine gibt — dann entfallen Signal 0 und `analyses/markierungen.md`.
 
 Findet das Skript etwas, **lies die Datei ganz und dazu `docs/markierungen.md`**.
 Dort steht, was jede Markierungsart bedeutet; hier steht nur, was daraus für die
@@ -209,7 +209,8 @@ Was dabei leicht untergeht:
   Quellenlage, **welche** Decks markiert sind, damit der Unterschied sichtbar ist.
 - **Ist kein einziges Deck markiert, frag zuerst nach der Auswahlregel** (Prüfung zuerst,
   ganzer Kurs oder erst markieren) und trag sie als `Auswahlregel:` in die Quellenlage ein.
-  Die 3 Wege stehen in `docs/markierungen.md`, Regel 5.
+  Die 3 Wege stehen in `docs/markierungen.md`, Regel 5. Kannst du nicht fragen, schreib die Liste
+  nach dem empfohlenen Weg und setz `Auswahlregel: offen, Vorschlag …` in die Quellenlage.
 
 ### 3. Klausur-Material ganz lesen (Signal 1)
 Lies **alle** `data/<Fach>/work/cache/text/KL_*.md` (meist klein). Die
@@ -227,7 +228,7 @@ unter `cache/text/KL_*.md` auftaucht.
 Schreib dabei eine **Aufgaben-Liste** nach `data/<Fach>/work/analyses/aufgaben.md`, je Aufgabe:
 `Art (Transfer/Wissen) | Form | gefragtes Thema | Vorwissen zum Lösen`.
 Formen: rechnen, Query schreiben, modellieren, Definition, erklären, Multiple
-Choice, Auflistung, Grafik beschriften. Die Spalte *Vorwissen* ist wichtiger als
+Choice, Auflistung, Grafik zeichnen oder beschriften. Die Spalte *Vorwissen* ist wichtiger als
 die Spalte *Thema* — sie liefert die Themen aus Signal 3.
 
 #### Die Begriffsliste des Dozenten ist die beste Einzelquelle
@@ -342,6 +343,7 @@ in Schritt 8 gebraucht werden:
 - **Umfangs-Budget** — Folien-Themen gesamt, Ziel-Seitenzahl und daraus „rund N
   Themen mit `rein`". Die Seitenzahl kommt aus dem eigenen Beispiel-Lernblatt
   (`Lernblatt*.pdf` unter `data/<Fach>/sources/`), sonst aus einer Schätzung (1 Blattseite je 10 Folien-Themen).
+  Unter rund 20 Themen sagen Budget und Grad nichts aus. Dann entscheiden Markierungen und Aufgaben.
 - **stumme Decks** — Foliensätze, in denen kein einziges Thema aus `terms.txt`
   trifft. Fast immer fehlen Suchwörter oder ein ganzer Foliensatz wurde beim
   Verdichten übersehen. Reine Orga-Dateien (z.B. `00_Infos`) dürfen stumm bleiben.
