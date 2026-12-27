@@ -11,7 +11,7 @@ Projekt: automatische Lernblatt-Generierung pro Studienfach aus Vorlesungsfolien
   Beleg und Belegstärke je Gestaltungsregel.
 - [skill-design.md](skill-design.md) — festgelegte Entscheidungen für die drei
   Skills `themen-analyse`, `lernblatt-erweiterung` und `lernblatt-generator`.
-- `../.claude/skills/lernblatt-erweiterung/SKILL.md` — beantwortet
+- `../.agents/skills/lernblatt-erweiterung/SKILL.md` — beantwortet
   gelbe Textmarker und Notizen mit belegten Ergänzungen aus dem Web.
 - [bild-zuschnitt.md](bild-zuschnitt.md) — **welcher Ausschnitt ins Blatt kommt**.
   Text, der zur Grafik gehört, wird mitfotografiert statt abgeschrieben; fünf
@@ -20,4 +20,4 @@ Projekt: automatische Lernblatt-Generierung pro Studienfach aus Vorlesungsfolien
   Kasten = Inhalt übernehmen, Textmarker = Begriff erklären, Notiz = Anweisung
   befolgen, unmarkierte Folienseite = weglassen. Gilt für alle drei Skills.
 
-Siehe auch `../CLAUDE.md` (Projekt-Überblick) und `../.claude/skills/` (Skills).
+Siehe auch `../AGENTS.md` (Projekt-Überblick) und `../.agents/skills/` (Skills).

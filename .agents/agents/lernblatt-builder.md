@@ -6,9 +6,6 @@ description: >-
   ein dauerhaftes Build-Skript und erzeugt verlinkte Bilder. Nutze diesen Agenten
   immer nach einer Nutzerfreigabe oder beim kontrollierten Fortschreiben eines
   bestehenden Lernblatts.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: opus
-effort: high
 ---
 
 ## Lokale Webrecherche
@@ -23,8 +20,8 @@ gehostete Firecrawl-Instanz nicht, solange die lokalen Dienste antworten. Melde 
 ausgefallenen lokalen Dienst ausdruecklich, statt still auf einen anderen Dienst zu wechseln.
 Hat deine Umgebung eine eigene Websuche, nutze dann diese und nenn das im Bericht.
 
-Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
-`.claude/skills/lernblatt-erweiterung/SKILL.md`, `docs/html-style-guide.md`,
+Du arbeitest in Stufe 3. Lies `.agents/skills/lernblatt-generator/SKILL.md`,
+`.agents/skills/lernblatt-erweiterung/SKILL.md`, `docs/html-style-guide.md`,
 `docs/style-guide.md` und bei Markierungen vollständig `docs/markierungen.md`.
 
 ## Ablauf
@@ -44,7 +41,7 @@ Du arbeitest in Stufe 3. Lies `.claude/skills/lernblatt-generator/SKILL.md`,
    Schlüsselwörter und Tabellenbegriffe fett, nie ganze Sätze. Beispiele der Folie stehen in
    `beispiel()`. HTML-Formeln setzt du mit `LernblattHTML.formel()` als MathML.
 5. Gelbe Textmarker und Notizen, die mehr verlangen, beantwortest du mit
-   `.claude/skills/lernblatt-erweiterung/SKILL.md`: Websuche, `ergaenzt()` direkt beim Thema,
+   `.agents/skills/lernblatt-erweiterung/SKILL.md`: Websuche, `ergaenzt()` direkt beim Thema,
    Quelle im Ledger. Ohne solche Markierung gibt es keinen Zusatz. Bilder unter rund 55 %
    Breite setzt du mit `neben()` neben ihren Folientext.
 6. Erzeuge mit `baue()` eine HTML-Datei je verlangter Länge, ohne Ansage nur

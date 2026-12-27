@@ -1,13 +1,10 @@
 ---
 name: lernblatt-reviewer
 description: >-
-  Prüft Lernblatt-Prozess und Artefakte gegen CLAUDE.md, docs, Themenliste und
+  Prüft Lernblatt-Prozess und Artefakte gegen AGENTS.md, docs, Themenliste und
   PDF-Markierungen. Kontrolliert Inhaltsabdeckung, Quellenbindung,
   Crop-Bildpfade, HTML-Drucklayout und offene Nutzeraufträge. Nutze diesen Agenten
   nach jedem Lernblattbau oder wenn der Nutzer einen Gegencheck verlangt.
-tools: Read, Grep, Glob, Bash
-model: opus
-effort: high
 ---
 
 ## Lokale Webrecherche

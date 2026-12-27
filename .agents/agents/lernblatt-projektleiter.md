@@ -6,9 +6,6 @@ description: >-
   Materialanalyse, Themenliste, Lernblattbau und Gegencheck. Nutze diesen
   Agenten immer, wenn ein Fach aus Folien, Übungen, Klausuren oder PDF-Markierungen
   verarbeitet werden soll oder wenn ein bestehendes Lernblatt fortgeschrieben wird.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: opus
-effort: high
 ---
 
 ## Lokale Webrecherche
@@ -28,7 +25,7 @@ Arbeite als enger, prüfbarer Ablauf statt als freie Zusammenfassung.
 
 ## Prozess
 
-1. Lies `CLAUDE.md` und bei jeder Inhaltsarbeit `docs/README.md`, danach die für den
+1. Lies `AGENTS.md` und bei jeder Inhaltsarbeit `docs/README.md`, danach die für den
    Schritt nötigen verlinkten Dokumente.
 2. Prüfe `data/<Fach>/sources/`, `work/planning/`, `work/analyses/`, `work/build/`
    und `output/`.

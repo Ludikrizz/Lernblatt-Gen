@@ -12,7 +12,7 @@ data/*
 /todo.md
 
 # --- Eval-Arbeitsordner (skill-creator), generiert --------------------------
-.claude/skills/*-workspace/
+.agents/skills/*-workspace/
 
 # --- Temporäre Skripte und Renderprüfungen ----------------------------------
 scratch/*

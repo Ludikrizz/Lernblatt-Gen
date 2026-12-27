@@ -11,6 +11,27 @@ gelber Textmarker oder eine Notiz des Nutzers es verlangt. Dieser Zusatz kommt a
 Websuche, steht in `ergaenzt()` und hat eine Quelle in
 `work/analyses/erweiterungen_quellen.md`. Verbindlich: `docs/style-guide.md`, Abschnitt 1.
 
+## Skills und Rollen für jeden Agenten
+
+Alles für Agenten liegt in `.agents/`, unabhängig vom Modell und vom Werkzeug. Das gilt auch für
+Claude Code, das diesen Ordner nicht selbst durchsucht. Es gibt keine Kopien in `.claude/` oder
+`.pi/`.
+
+| Skill | Wann |
+|---|---|
+| `lernblatt` | **Start.** Der Nutzer nennt einen Ordner mit Kursmaterial oder ein Fach |
+| `themen-analyse` | Stufe 1: Themenliste zur Freigabe |
+| `lernblatt-erweiterung` | Stufe 2: Textmarker und Notizen beantworten |
+| `lernblatt-generator` | Stufe 3: Lernblatt bauen, fortschreiben, korrigieren |
+| `moodle-kurs-material` | Material aus Moodle oder OLAT holen |
+
+1. Nennt der Nutzer einen Skill, mit oder ohne `/`, oder passt die Aufgabe zu einem, lies zuerst
+   `.agents/skills/<skill>/SKILL.md` ganz und folge der Anleitung. Der Rest seiner Nachricht ist
+   die Eingabe. Beispiel: `lernblatt C:/Uni/Datenbanken`.
+2. `.agents/agents/<rolle>.md` beschreibt Rollen wie `lernblatt-reviewer`. Startest du einen
+   Subagenten, gib ihm den Auftrag, zuerst seine Rollendatei zu lesen. Ohne Subagenten übernimmst
+   du die Rolle in einem eigenen Durchgang.
+
 ## Verzeichnisstruktur
 
 ```text
@@ -26,8 +47,8 @@ data/<Fach>/              Kursdaten, nicht im Git (Layout: data/README.md)
   work/                   planning/, analyses/, build/, cache/
   output/                 fertige Lernblätter, Bilder unter output/bilder/
 docs/                     Design-, Inhalts- und Prozessdokumentation
-.claude/skills/           Projekt-Skills (Anleitungen für Agenten)
-.claude/agents/           Projekt-Agenten, gespiegelt nach .pi/agents/
+.agents/skills/           Projekt-Skills, Start: lernblatt
+.agents/agents/           Rollen für Subagenten
 scratch/                  temporäre Skripte und Renderprüfungen, nicht im Git
 ```
 
@@ -63,7 +84,8 @@ bleiben erhalten.
 
 ## Arbeitsablauf
 
-Arbeite in drei Stufen:
+Nennt der Nutzer einen Ordner mit Kursmaterial, folge `.agents/skills/lernblatt/SKILL.md`. Der
+Skill sortiert das Material ein und führt durch die drei Stufen:
 
 1. **Themenanalyse:** Extrakte, PDF-Markierungen, Übungen und Klausuren auswerten.
 2. **Ergänzung:** Gelbe Textmarker und Notizen, die mehr verlangen, per Websuche
@@ -209,7 +231,7 @@ Server nach der Prüfung.
 5. Merge mit „Squash and merge“.
 
 Der Check `checks` prüft: kein Kursmaterial im Commit, keine festen Projektpfade,
-Spiegelung `.claude/agents/` und `.pi/agents/`, Ruff (Lint und Format), `pytest`
+Ruff (Lint und Format), `pytest`
 und `lernblatt selftest`. Vor dem Push lokal: `uv run ruff format .` und
 `uv run ruff check --fix .`.
 
@@ -231,5 +253,7 @@ zusätzlich `docs/bild-zuschnitt.md`.
 
 Neuer Code gehört in `src/lernblatt/`. Ein neuer Befehl bekommt einen Eintrag in
 `BEFEHLE` in `src/lernblatt/cli.py`, ein Modul mit `_selftest()` einen Eintrag in
-`SELBSTTESTS`. Kopiere eine geänderte Datei aus `.claude/agents/` nach `.pi/agents/`.
-Pi liest die Skills direkt aus `.claude/skills/`.
+`SELBSTTESTS`.
+
+Ein neuer Skill bekommt einen Ordner in `.agents/skills/` und eine Zeile in der Skill-Tabelle
+oben. `tests/test_skills.py` prüft das und die Grenze von 1024 Zeichen je `description`.

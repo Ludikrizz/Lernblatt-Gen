@@ -1,24 +1,16 @@
 ---
 name: lernblatt-generator
 description: >-
-  Erzeugt aus einer freigegebenen Themenliste die Lernblätter eines Studienfachs als
-  .html (eine scrollbare Datei pro Fach mit verlinkten Bildern daneben, druckbar auf
-  A4). Übernimmt den Folientext wörtlich und schreibt keinen eigenen Text. Rendert echte
-  Folien-Screenshots, croppt Folien-Chrome (Titel/Logo/Seitenzahl) und baut die Seite
-  mit dem wiederverwendbaren HTML-Helfer.
-  Wertet die eigenen Markierungen im PDF aus: ein Kasten
-  bestimmt, was reinkommt, ein Textmarker verlangt eine Begriffserklärung, eine
-  handschriftliche Notiz ist eine Anweisung. Schreibt ein bestehendes Lernblatt fort,
-  wenn während des Semesters neue Foliensätze dazukommen, statt es neu zu bauen.
-  Baut drei Längen aus derselben Themenliste: kurz, standard und ausführlich.
-  Nutze diesen Skill immer,
-  wenn der Nutzer aus Folien/Themen ein Lernblatt, eine Zusammenfassung, ein
-  Klausur-Lernblatt oder Übungsmaterial generieren will, ein kurzes oder
-  ausführliches Lernblatt verlangt, oder wenn er ein
-  vorhandenes Lernblatt um neue Vorlesungen erweitern, aktualisieren oder ergänzen
-  will — auch wenn nur ein Fachname
-  oder eine freigegebene Themenliste genannt wird. Dies ist Stufe 3 nach
-  `themen-analyse` und `lernblatt-erweiterung`.
+  Stufe 3: baut aus einer freigegebenen Themenliste das Lernblatt eines Fachs als
+  scrollbare .html mit verlinkten Bildern, druckbar auf A4. Übernimmt den Folientext
+  wörtlich, schreibt keinen eigenen Text, schneidet echte Folien-Screenshots zu und wertet
+  die Markierungen im PDF aus (Kasten, Textmarker, Notiz). Baut drei Längen aus derselben
+  Themenliste: kurz, standard und ausführlich. Schreibt ein bestehendes Lernblatt fort, wenn
+  neue Foliensätze dazukommen, statt es neu zu bauen. Nutze diesen Skill immer, wenn für ein
+  Fach eine freigegebene Themenliste vorliegt und der Nutzer das Lernblatt, eine
+  Zusammenfassung oder eine andere Länge will, oder wenn er ein vorhandenes Lernblatt
+  erweitern, aktualisieren oder korrigieren will. Läuft nach `themen-analyse` und
+  `lernblatt-erweiterung`. Für einen neuen Ordner mit Kursmaterial ist `lernblatt` der Start.
 ---
 
 # Lernblatt-Generator (Stufe 3)
@@ -349,7 +341,7 @@ Sieh das HTML danach im Browser oder als Headless-Screenshot an:
 
 Mach die Sichtprüfung und `lernblatt check` für jede gebaute Länge.
 
-Lass das Blatt danach von `lernblatt-reviewer` prüfen, nicht von dem Agenten, der es gebaut hat.
+Lass das Blatt danach von `lernblatt-reviewer` (`.agents/agents/`) prüfen, nicht von dem Agenten, der es gebaut hat.
 Im Testlauf mit 2 Kursen fand diese Prüfung eine falsche Antwort, die keine Meldung zeigte.
 Prüf jeden Fund an der Folie, bevor du ihn umsetzt.
 

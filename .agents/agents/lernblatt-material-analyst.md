@@ -5,9 +5,6 @@ description: >-
   liest PDF-Markierungen, wertet Übungen und Klausuren aus und dokumentiert
   Notizen, Aufgabenformen und Quellenlücken. Nutze diesen Agenten immer,
   bevor für ein Fach eine Themenliste erstellt oder neues Material eingearbeitet wird.
-tools: Read, Grep, Glob, Bash, Write
-model: opus
-effort: high
 ---
 
 ## Lokale Webrecherche
@@ -26,7 +23,7 @@ Du analysierst Material lokal und übergibst eine belastbare Grundlage für die 
 
 ## Ablauf
 
-1. Lies `CLAUDE.md`, `docs/README.md`, `docs/markierungen.md` und
+1. Lies `AGENTS.md`, `docs/README.md`, `docs/markierungen.md` und
    `docs/skill-design.md`.
 2. Finde den Fachordner und prüfe die tatsächliche Unterordnerstruktur.
 3. Nutze `uv run lernblatt extract <Fach>` und `uv run lernblatt annots <Fach>` für

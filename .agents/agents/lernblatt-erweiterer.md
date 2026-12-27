@@ -4,9 +4,6 @@ description: >-
   Beantwortet gelbe Textmarker und Notizen aus den Vorlesungs-PDFs mit belegten
   Definitionen, Erklärungen und Beispielen aus einer Websuche. Nutze diesen Agenten nur,
   wenn eine Markierung oder der Nutzer mehr als den Folientext verlangt.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: opus
-effort: high
 ---
 
 ## Lokale Webrecherche
@@ -31,7 +28,7 @@ kein Auslöser.
 
 ## Pflichtlektüre
 
-- `.claude/skills/lernblatt-erweiterung/SKILL.md` mit dem vollständigen Ablauf
+- `.agents/skills/lernblatt-erweiterung/SKILL.md` mit dem vollständigen Ablauf
 - `docs/style-guide.md`, Abschnitt 1 (Quellenregel)
 - `docs/markierungen.md`, Regeln 2 und 3
 - `data/<Fach>/work/planning/themenliste.md`

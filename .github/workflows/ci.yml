@@ -57,23 +57,12 @@ jobs:
       # 2. Keine festen Pfade auf einen einzelnen Rechner.
       - name: Keine lokalen Projektpfade
         run: |
-          if git ls-files 'src/*' 'scripts/*' 'tests/*' '.claude/*' '.pi/*' \
+          if git ls-files 'src/*' 'scripts/*' 'tests/*' '.agents/*' \
                           'AGENTS.md' 'docs/*' 'data/*' \
              | xargs grep -nE '[A-Za-z]:/Studium|[A-Za-z]:\\Studium'; then
             echo "::error::Fester Projektpfad gefunden. lernblatt.paths oder relative Pfade nutzen."
             exit 1
           fi
-
-      # 3. .pi/agents/ spiegelt .claude/agents/. Die Skills liest Pi direkt aus
-      #    .claude/skills/ (siehe .pi/settings.json).
-      - name: Spiegelung der Agenten
-        run: |
-          for f in .claude/agents/*.md; do
-            diff -q "$f" ".pi/agents/$(basename "$f")"
-          done
-          for f in .pi/agents/*.md; do
-            diff -q "$f" ".claude/agents/$(basename "$f")"
-          done
 
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
@@ -85,13 +74,13 @@ jobs:
           sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng
           uv sync --locked
 
-      # 4. Lint und Format (Regeln in pyproject.toml).
+      # 3. Lint und Format (Regeln in pyproject.toml).
       - name: Ruff
         run: |
           uv run ruff check .
           uv run ruff format --check .
 
-      # 5. Selbsttests und CLI-Tests (laufen ohne Kursmaterial), siehe tests/.
+      # 4. Selbsttests und CLI-Tests (laufen ohne Kursmaterial), siehe tests/.
       - name: Tests
         run: uv run pytest -v
 

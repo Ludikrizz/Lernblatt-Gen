@@ -1,21 +1,16 @@
 ---
 name: themen-analyse
 description: >-
-  Erstellt für ein Studienfach eine kursweite Themen-Relevanz-Liste zur Freigabe,
-  bevor Lernblätter gebaut werden. Extrahiert lokal (token-sparsam) die Titel aus
-  Vorlesungsfolien, gleicht sie mit Übungen und Klausuren ab und rechnet einen
-  Kopplungs-Graph, der zeigt, welche Themen den Prüfungsstoff tragen. Ausgabe: die
-  Klausur-Aufgabentypen (Transfer und Wissensabfrage) plus eine Tabelle (Thema |
-  Folien | KL | UE | Grad | Rolle | Aufgabentyp | Rang | Empfehlung). Liest auch die
-  eigenen Markierungen aus den PDFs (Textmarker, Kästen, Notizen) und behandelt sie
-  als stärkstes Signal, und schreibt eine vorhandene Themenliste fort, wenn während
-  des Semesters neue Foliensätze oder Übungen dazukommen.
-  Nutze diesen Skill immer, wenn der Nutzer für
-  ein Fach eine Themenliste, Relevanz-Analyse, Klausur-Schwerpunkte oder eine
-  Vorbereitung auf die Lernblatt-Erstellung will, oder wenn er eine bestehende
-  Themenliste um neues Kursmaterial erweitern, aktualisieren oder neu bewerten will
-  — auch wenn nur ein Fachname oder data/<Fach>-Ordner genannt wird. Dies ist
-  Stufe 1 vor `lernblatt-generator`.
+  Stufe 1: erstellt für ein Studienfach eine kursweite Themen-Relevanz-Liste zur Freigabe,
+  bevor Lernblätter gebaut werden. Extrahiert lokal die Titel aus den Vorlesungsfolien,
+  gleicht sie mit Übungen und Klausuren ab, liest die eigenen Markierungen aus den PDFs
+  (Textmarker, Kästen, Notizen) als stärkstes Signal und rechnet einen Kopplungs-Graph, der
+  zeigt, welche Themen den Prüfungsstoff tragen. Ausgabe: die Aufgabentypen der Klausur und
+  eine Tabelle mit Folien, Rang und Empfehlung je Thema. Schreibt eine vorhandene Liste fort,
+  wenn neue Foliensätze oder Übungen dazukommen. Nutze diesen Skill immer, wenn der Nutzer
+  eine Themenliste, Relevanz-Analyse, Klausur-Schwerpunkte oder die Vorbereitung eines
+  Lernblatts will, oder eine Themenliste erweitern oder neu bewerten will, auch wenn er nur
+  ein Fach unter data/ nennt. Läuft vor `lernblatt-generator`.
 ---
 
 # Themen-Analyse (Stufe 1)
@@ -130,12 +125,15 @@ der Quellenlage fest: welche Decks da sind (`01`–`07` von vermutlich 14), ob
   sich beim Fortschreiben von selbst.
 
 ### 2. Text lokal extrahieren + Folien-Titel mappen
-Installiere die lokalen Parser einmal und starte dann den Lauf:
 ```bash
 uv sync
-winget install --id UB-Mannheim.TesseractOCR -e
 uv run lernblatt extract "<Fach>"
 ```
+Tesseract ist optional. Es ersetzt RapidOCR bei einem Fehler und liest in `lernblatt check` den
+Text in Bildern. Ohne Tesseract meldet `check` diese Bilder als `UNGEPRÜFT`. Unter Windows
+installiert es `winget install --id UB-Mannheim.TesseractOCR -e`. Unter macOS und Linux muss
+`TESSDATA_PREFIX` auf den Ordner mit den Sprachdaten zeigen.
+
 **pdf-inspector** bleibt der schnelle Erstpass. Nur gemeldete Problemseiten und
 Seiten mit weniger als 30 Wörtern plus großer Grafik gehen an PyMuPDF4LLM.
 RapidOCR läuft zuerst. Tesseract mit `deu+eng` übernimmt lokal bei einem Fehler.

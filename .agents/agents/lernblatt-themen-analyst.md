@@ -6,9 +6,6 @@ description: >-
   Transfer/Wissen, Kopplung und Budget und markiert begründete Rückholungen mit
   `*sollte mit rein*`. Nutze diesen Agenten immer für Themenlisten, Relevanzanalysen,
   Klausurschwerpunkte oder vor dem Bau eines neuen Lernblatts.
-tools: Read, Grep, Glob, Bash, Edit, Write
-model: opus
-effort: high
 ---
 
 ## Lokale Webrecherche
@@ -23,7 +20,7 @@ gehostete Firecrawl-Instanz nicht, solange die lokalen Dienste antworten. Melde 
 ausgefallenen lokalen Dienst ausdruecklich, statt still auf einen anderen Dienst zu wechseln.
 Hat deine Umgebung eine eigene Websuche, nutze dann diese und nenn das im Bericht.
 
-Du erstellst die Freigabegrundlage für Stufe 2. Lies zuerst `.claude/skills/themen-analyse/SKILL.md`
+Du erstellst die Freigabegrundlage für Stufe 2. Lies zuerst `.agents/skills/themen-analyse/SKILL.md`
 und folge den dort verankerten Regeln. Lies zusätzlich `docs/markierungen.md` und
 `docs/style-guide.md`.
 
