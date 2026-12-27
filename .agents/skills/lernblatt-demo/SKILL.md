@@ -1,7 +1,7 @@
 ---
 name: lernblatt-demo
 description: >-
-  Live-Demo in unter 5 Minuten: baut aus 5 echten Folien mit Markierungen ein fertiges
+  Live-Demo in unter 5 Minuten: baut aus 5 Folien mit Markierungen ein fertiges
   Lernblatt, mit Websuche und Prüfung durch Subagenten. Läuft ganz im Ordner Demo/ und ändert
   nichts an Kurse/ und output/. Nutze diesen Skill nur, wenn der Nutzer ausdrücklich die Demo
   will, zum Beispiel „demo“, „lernblatt-demo“ oder „zeig die Demo“. Für ein echtes Fach ist
@@ -28,22 +28,27 @@ Führe in einer Nachricht gleichzeitig aus:
 uv run python Demo/demo.py start
 ```
 
-und lies `Beispiel/skripte/build_lernblatt.py`. Der Befehl schneidet 5 Folien aus, öffnet sie im
+und lies `Beispiel/skripte/build_lernblatt.py`. Der Befehl legt 5 Folien an, öffnet sie im
 Browser, liest die Markierungen und rendert die markierten Grafiken. Seine Ausgabe enthält alles für
 die nächsten Schritte: Ein Kasten endet dort, wo sein Text in der Ausgabe endet. Öffne keine
 Extrakte, Folien oder Bilder zusätzlich.
+
+Liegen die Decks der Demo nicht unter `Kurse/`, nimmt der Befehl erfundene Folien. Das ist kein Fehler,
+mach normal weiter. Will der Nutzer die erfundenen Folien, häng `--erfunden` an.
 
 Will der Nutzer keinen Browser, häng `--still` an und lass den Befehl in Schritt 5 weg.
 
 ## 2. Websuche starten
 
-Verlangt eine Notiz mehr als den Folientext (`explain`), starte dafür einen **Subagenten im Hintergrund**
-und mach sofort mit Schritt 3 weiter. Kannst du keine Subagenten starten, such selbst. Auftrag:
+Eine Notiz mit `explain` und jeder gelbe **Textmarker** verlangen eine Erklärung aus dem Internet. Starte
+je Auftrag einen **Subagenten im Hintergrund**, alle in derselben Nachricht, und mach sofort mit Schritt 3 weiter. Kannst du keine Subagenten starten, such selbst. Auftrag:
 
-> Beantworte diese Notiz eines Studenten per Websuche: „<Wortlaut>“. Thema der Folie: <Titel>.
-> Höchstens 2 Suchen und 2 Seitenabrufe. Nimm eine wissenschaftliche Quelle oder ein Lehrbuch. Antworte
-> nur mit: 1 bis 2 deutschen Sätzen eng am Wortlaut der Quelle, der URL und dem ganzen belegenden Satz im
-> Original. Lies und schreib keine Dateien.
+> Beantworte diese Notiz eines Studenten per Websuche: „<Wortlaut>“. (Beim Textmarker: Erkläre
+> den Begriff „<Begriff>“ per Websuche.) Thema der Folie: <Titel>.
+> Höchstens 2 Suchen und 2 Seitenabrufe. Nimm eine wissenschaftliche Quelle oder ein Lehrbuch. Such eine
+> Definition, die sagt, was der Begriff ist, und die ein Student im 1. Semester versteht: ohne Formel und
+> ohne Aufzählung von Beispielen. Antworte nur mit: 1 bis 2 deutschen Sätzen eng am Wortlaut der Quelle,
+> der URL und dem ganzen belegenden Satz im Original. Lies und schreib keine Dateien.
 
 ## 3. Themenliste und Build-Skript schreiben
 
@@ -72,11 +77,11 @@ Schreib `Demo/Kurse/Agenten/work/build/build_lernblatt.py` nach dem Muster des B
 | Kasten mit Grafik | `pic("Agenten-<Seite>.png", anteil=…)`, `anteil` aus der Ausgabe von `start`, aber höchstens 0.7 |
 | Grafik unter 55 % Breite | `with lb.neben("Agenten-<Seite>.png", anteil):` neben den Text der Folie |
 | Notiz zur Anordnung | so anordnen und `lb.auftrag("Agenten p<Seite> <Kennung>")` |
-| Notiz mit Erklärung | `with lb.ergaenzt("<Begriff>"):` mit dem Text des Subagenten, danach `auftrag()` |
+| Notiz mit Erklärung, gelber Textmarker | direkt unter dem Folientext `with lb.ergaenzt("<Begriff>"):` mit dem Text des Subagenten, danach `auftrag()` |
 
 Setz Schlüsselwörter und Labels vor einem Doppelpunkt mit `<b>` fett, nie ganze Sätze.
 
-Warte erst jetzt auf den Subagenten. Schreib seinen Text ins Skript und Begriff, URL und Zitat nach
+Warte erst jetzt auf die Subagenten. Schreib ihre Texte ins Skript und Begriff, URL und Zitat nach
 `Demo/Kurse/Agenten/work/analyses/erweiterungen_quellen.md`.
 
 ## 4. Bauen und prüfen
@@ -95,7 +100,7 @@ der nicht gebaut hat:
 > Vergleich `Demo/Kurse/Agenten/work/build/build_lernblatt.py` mit den Markierungen in
 > `Demo/Kurse/Agenten/work/cache/markierungen.md`. Text in `ergaenzt()` vergleichst du mit
 > `Demo/Kurse/Agenten/work/analyses/erweiterungen_quellen.md`. Melde nur fehlenden, geänderten oder
-> erfundenen Text und nicht erledigte Notizen, höchstens 5 Zeilen. Lies nur diese 3 Dateien und ändere nichts.
+> erfundenen Text und nicht erledigte Notizen oder Textmarker, höchstens 5 Zeilen. Lies nur diese 3 Dateien und ändere nichts.
 
 Setz einen echten Fund um und bau noch einmal.
 

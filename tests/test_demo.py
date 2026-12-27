@@ -3,12 +3,14 @@
 import sys
 from pathlib import Path
 
+import pymupdf
 import pytest
 
 WURZEL = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(WURZEL / "Demo"), str(WURZEL / "Beispiel/skripte")]
 import demo  # noqa: E402
 import erzeugen  # noqa: E402
+import folien  # noqa: E402
 
 SKRIPT = """
 import sys
@@ -45,12 +47,10 @@ def test_the_demo_builds_in_its_own_root_and_keeps_the_last_sheet(quelle, tmp_pa
     assert "Dirty Bit erklären" in aus, "Die Notiz der ausgeschnittenen Folie fehlt"
 
     skript = tmp_path / "Demo/Kurse/Agenten/work/build/build_lernblatt.py"
-    skript.parent.mkdir(parents=True)
     skript.write_text(SKRIPT, encoding="utf-8")
     with pytest.raises(SystemExit, match="themenliste.md"):
         demo.main(["bau"])
     liste = tmp_path / "Demo/Kurse/Agenten/work/planning/themenliste.md"
-    liste.parent.mkdir()
     liste.write_text("# Themenliste Agenten", encoding="utf-8")
     demo.main(["bau"])
     assert "Demo läuft seit" in capsys.readouterr().out
@@ -64,7 +64,30 @@ def test_the_demo_builds_in_its_own_root_and_keeps_the_last_sheet(quelle, tmp_pa
     assert {p.name for p in tmp_path.iterdir()} == {"Demo", "echt"}
 
 
-def test_missing_slides_stop_the_demo_with_their_names(quelle, monkeypatch):
-    monkeypatch.setattr(demo, "FOLIEN", [("X", "fehlt.pdf", (1,))])
-    with pytest.raises(SystemExit, match="fehlt.pdf"):
+@pytest.mark.parametrize("fall", ["nach dem Clone", "verlangt"])
+def test_invented_slides_replace_the_real_ones(quelle, monkeypatch, capsys, fall):
+    if fall == "nach dem Clone":
+        monkeypatch.setattr(demo, "QUELLE", quelle / "fehlt")
         demo.main(["start", "--still"])
+    else:
+        demo.main(["start", "--still", "--erfunden"])
+    aus = capsys.readouterr().out
+    assert "erfundene Folien" in aus
+    assert "Problem: Langsame Entscheidungen" in aus
+    assert "`explain` · linked" in aus, "Die Notiz muss die Websuche auslösen"
+    assert "**Textmarker**" in aus and "Neuronale Netze" in aus
+    assert "5 Seiten" in aus and "WARN Textblock" not in aus
+
+
+def test_the_pdf_of_the_invented_slides_is_current():
+    def inhalt(doc):
+        return [
+            (
+                seite.get_text(),
+                [(m.type[1], m.info["content"], *map(round, m.rect)) for m in seite.annots()],
+            )
+            for seite in doc
+        ]
+
+    with pymupdf.open(folien.ZIEL) as alt, folien.erzeuge() as neu:
+        assert inhalt(alt) == inhalt(neu), "uv run python Demo/folien.py"

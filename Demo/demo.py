@@ -5,7 +5,8 @@
     uv run python Demo/demo.py zeigen    # fertiges Blatt im Browser öffnen
 
 Demo/ ist eine eigene Wurzel mit Kurse/ und output/. Der Ordner Kurse/ des Projekts wird nur
-gelesen. `start --still` öffnet die Folien nicht.
+gelesen. Fehlen dort die Decks aus FOLIEN, nimmt die Demo Folien_erfunden.pdf.
+`start --erfunden` nimmt immer die erfundenen, `start --still` öffnet die Folien nicht.
 """
 
 import os
@@ -33,6 +34,12 @@ FOLIEN = [
     ("02b Reaktive Agenten", "02b_reaktiveAgenten.pdf", (4, 6)),
 ]
 
+ERFUNDEN = Path(__file__).with_name("Folien_erfunden.pdf")
+KAPITEL_ERFUNDEN = [("01 Agentenbegriff", 3), ("02 Reaktive Agenten", 2)]
+# Auf den echten Folien ist nichts gelb. Diesen Begriff markiert die Demo in ihrer Kopie,
+# damit auch dort eine Erklärung per Websuche entsteht.
+GELB = "Neuronale Netze"
+
 
 def _kurs(*teile):
     return WURZEL.joinpath("Kurse", FACH, *teile)
@@ -57,17 +64,35 @@ def _zeit():
         print(f"\nDemo läuft seit {sekunden // 60}:{sekunden % 60:02d} Minuten.")
 
 
-def _schneide_folien(ziel):
-    fehlt = [name for _, name, _ in FOLIEN if not (QUELLE / name).is_file()]
-    if fehlt:
-        raise SystemExit(f"Folien fehlen in {QUELLE}: {', '.join(fehlt)}")
-    with pymupdf.open() as neu:
-        for _, name, seiten in FOLIEN:
-            with pymupdf.open(QUELLE / name) as deck:
-                for seite in seiten:
-                    neu.insert_pdf(deck, from_page=seite - 1, to_page=seite - 1)
-        ziel.parent.mkdir(parents=True)
-        neu.save(ziel, garbage=3, deflate=True)
+def _echte_folien():
+    neu = pymupdf.open()
+    for _, name, seiten in FOLIEN:
+        with pymupdf.open(QUELLE / name) as deck:
+            for seite in seiten:
+                neu.insert_pdf(deck, from_page=seite - 1, to_page=seite - 1)
+    _markiere_gelb(neu)
+    return neu
+
+
+def _markiere_gelb(deck):
+    for seite in deck:
+        if treffer := seite.search_for(GELB):
+            seite.add_highlight_annot(treffer[0])
+            return
+
+
+def _lege_folien_an(ziel, erfunden):
+    """Speichert das Deck der Demo. Gibt je Kapitel den Titel und die Zahl der Folien zurück."""
+    if erfunden or not all((QUELLE / name).is_file() for _, name, _ in FOLIEN):
+        print(f"Quelle: erfundene Folien, {ERFUNDEN}")
+        deck, kapitel = pymupdf.open(ERFUNDEN), KAPITEL_ERFUNDEN
+    else:
+        print(f"Quelle: echte Folien aus {QUELLE}")
+        deck, kapitel = _echte_folien(), [(titel, len(seiten)) for titel, _, seiten in FOLIEN]
+    ziel.parent.mkdir(parents=True)
+    with deck:
+        deck.save(ziel, garbage=3, deflate=True)
+    return kapitel
 
 
 def _raeume_auf():
@@ -81,11 +106,13 @@ def _raeume_auf():
             shutil.rmtree(ordner)
 
 
-def start(still=False):
+def start(still=False, erfunden=False):
     beginn = time.time()
     pdf = _kurs("Vorlesung", f"{FACH}.pdf")
     _raeume_auf()
-    _schneide_folien(pdf)
+    kapitel = _lege_folien_an(pdf, erfunden)
+    for ordner in ("planning", "analyses", "build"):
+        _kurs("work", ordner).mkdir(parents=True)
     if not still:
         _oeffne(pdf)
     lernblatt(["extract", FACH])
@@ -102,8 +129,8 @@ def start(still=False):
     print("\n=== Kapitel und Folientitel ===")
     titel = _kurs("work/cache/slide_titles.txt").read_text(encoding="utf-8").splitlines()
     titel = [zeile for zeile in titel if zeile.startswith("p")]
-    for kapitel, _, seiten in FOLIEN:
-        print(kapitel, *(f"  {titel.pop(0)}" for _ in seiten), sep="\n")
+    for name, anzahl in kapitel:
+        print(name, *(f"  {titel.pop(0)}" for _ in range(anzahl)), sep="\n")
     print()
     print("=== Markierungen ===")
     bericht = _kurs("work/cache/markierungen.md").read_text(encoding="utf-8")
@@ -148,7 +175,7 @@ def main(argv):
     os.environ["LERNBLATT_ROOT"] = str(WURZEL)
     try:
         if befehl == "start":
-            start("--still" in argv)
+            start("--still" in argv, "--erfunden" in argv)
         else:
             {"bau": bau, "zeigen": zeigen}[befehl]()
         _zeit()

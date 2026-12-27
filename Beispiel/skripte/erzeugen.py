@@ -29,15 +29,15 @@ ROT, BLAU, GRAU = (0.85, 0, 0), (0.1, 0.25, 0.55), (0.86, 0.9, 0.95)
 
 
 class Folien:
-    def __init__(self):
-        self.doc = pymupdf.open()
+    def __init__(self, fusszeile="Vorlesung Rechnerarchitektur", kapitel="4"):
+        self.doc, self.fusszeile, self.kapitel = pymupdf.open(), fusszeile, kapitel
 
     def neu(self, titel, zeilen=()):
         """Folie mit Titel und Zeilen. Eine Zeile mit führendem Leerraum ist ein Unterpunkt."""
         seite = self.doc.new_page(width=720, height=405)
         seite.draw_rect((0, 383, 720, 405), fill=(0.55, 0.65, 0.75), color=None)
-        seite.insert_text((30, 398), "Vorlesung Rechnerarchitektur", fontsize=9)
-        seite.insert_text((670, 398), f"4 - {self.doc.page_count}", fontsize=9)
+        seite.insert_text((30, 398), self.fusszeile, fontsize=9)
+        seite.insert_text((670, 398), f"{self.kapitel} - {self.doc.page_count}", fontsize=9)
         seite.insert_text((30, 42), titel, fontsize=24, fontname="hebo", color=BLAU)
         for i, zeile in enumerate(zeilen):
             x = 40 + 26 * (len(zeile) - len(zeile.lstrip()) > 0)
@@ -67,6 +67,10 @@ def _kasten(seite, rect):
     marke = seite.add_rect_annot(rect)
     marke.set_colors(stroke=(1, 0, 0))
     marke.update()
+
+
+def _notiz(seite, rect, text):
+    seite.add_freetext_annot(rect, text, fontsize=14, text_color=(1, 0, 0))
 
 
 def folien():
@@ -146,12 +150,7 @@ def folien():
         ],
     )
     _kasten(s, (28, 70, 440, 292))
-    s.add_freetext_annot(
-        (480, 120, 690, 190),
-        "beide nebeneinander als Tabelle. Dirty Bit erklären",
-        fontsize=14,
-        text_color=(1, 0, 0),
-    )
+    _notiz(s, (480, 120, 690, 190), "beide nebeneinander als Tabelle. Dirty Bit erklären")
 
     f.neu(
         "Abbildungsverfahren",

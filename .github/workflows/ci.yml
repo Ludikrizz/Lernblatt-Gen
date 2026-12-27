@@ -47,7 +47,7 @@ jobs:
         run: |
           bad=$(git ls-files | grep -E '^((Demo/)?(Kurse|output)|data|scratch)/' \
                 | grep -vE '^Kurse/README\.md$|^Kurse/Beispielkurs/[A-Za-z]+/\.gitkeep$|^(output|scratch)/\.gitkeep$' || true)
-          pdfs=$(git ls-files '*.pdf' '*.PDF' | grep -v '^tools/' || true)
+          pdfs=$(git ls-files '*.pdf' '*.PDF' | grep -vE '^tools/|^Demo/Folien_erfunden\.pdf$' || true)
           if [ -n "$bad$pdfs" ]; then
             echo "::error::Kursmaterial oder generierte Dateien im Commit:"
             printf '%s\n' $bad $pdfs
