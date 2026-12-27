@@ -9,11 +9,17 @@ WURZEL = Path(__file__).resolve().parents[1]
 SKILLS = sorted(p.parent.name for p in WURZEL.glob(".agents/skills/*/SKILL.md"))
 
 
-def test_agents_md_lists_every_skill():
+def _tabelle(kopf):
+    """Namen in der ersten Spalte der Tabelle mit diesem Kopf in AGENTS.md."""
     text = (WURZEL / "AGENTS.md").read_text(encoding="utf-8")
-    tabelle = text.split("| Skill | Wann |")[1].split("\n\n")[0]
+    tabelle = text.split(f"\n| {kopf} |")[1].split("\n\n")[0]
+    return sorted(re.findall(r"^\| `([\w-]+)` \|", tabelle, re.M))
+
+
+def test_agents_md_lists_every_skill_and_role():
     assert "lernblatt" in SKILLS
-    assert sorted(re.findall(r"^\| `([\w-]+)` \|", tabelle, re.M)) == SKILLS
+    assert _tabelle("Skill") == SKILLS
+    assert _tabelle("Rolle") == sorted(p.stem for p in WURZEL.glob(".agents/agents/*.md"))
 
 
 @pytest.mark.parametrize("name", SKILLS)
