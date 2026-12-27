@@ -57,7 +57,7 @@ jobs:
       # 2. Keine festen Pfade auf einen einzelnen Rechner.
       - name: Keine lokalen Projektpfade
         run: |
-          if git ls-files 'src/*' 'tests/*' '.agents/*' \
+          if git ls-files 'src/*' 'scripts/*' 'tests/*' '.agents/*' \
                           'AGENTS.md' 'docs/*' 'Kurse/*' 'Beispiel/*' \
              | xargs grep -nE '[A-Za-z]:/Studium|[A-Za-z]:\\Studium'; then
             echo "::error::Fester Projektpfad gefunden. lernblatt.paths oder relative Pfade nutzen."

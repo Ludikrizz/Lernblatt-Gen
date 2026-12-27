@@ -73,6 +73,7 @@ def test_all_sheets_share_one_copy_of_the_fonts(tmp_path):
     lb = LernblattHTML("T")
     text = Path(lb.save(tmp_path / "a.html")).read_text(encoding="utf-8")
     assert len(re.findall(r'url\("[^"]+/schriften/[\w-]+\.woff2"\)', text)) == 4
+    assert text.count('src:local("') == 4, "eine installierte Schrift geht vor"
     assert "base64" not in text
     assert [p.name for p in tmp_path.iterdir()] == ["a.html"], "keine Kopien neben dem Blatt"
     paket = Path(lb.save(tmp_path / "b.html", bundle=True)).read_text(encoding="utf-8")

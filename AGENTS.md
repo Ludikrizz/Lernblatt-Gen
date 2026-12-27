@@ -77,6 +77,7 @@ src/lernblatt/            Python-Paket mit der Kommandozeile `lernblatt`
   paths.py                alle Pfade unter Kurse/<Fach>/
   analysis/               extract, annotations, prompts, regions, visuell, graph (Themenanalyse)
   sheet/                  slides, render, annotate, html (Bau), check, abdeckung, dubletten, herkunft, offen, druckbild (Prüfung)
+scripts/                  Schriften installieren, freiwillig
 tests/                    pytest: Selbsttests und CLI
 Kurse/<Fach>/             Kursdaten, nicht im Git (Layout: Kurse/README.md)
   Vorlesung/              Folien, legt der Nutzer ab
@@ -194,6 +195,8 @@ Die Builds schreiben die HTML-Dateien vollständig neu.
 - Die Schriften liegen genau einmal im Repo, unter `src/lernblatt/sheet/schriften/`. Jedes Blatt
   verlinkt sie. Kopiere sie in keinen Fachordner und leg dort keine Schrift-CSS an.
 - Neben dem HTML liegt nur `bilder/`, relativ verlinkt.
+- Zeigt Firefox eine Ersatzschrift, nenn dem Nutzer `uv run scripts/schriften_installieren.py`.
+  Installiere nichts ungefragt.
 - Einzige Ausnahme: Der Nutzer will ein Blatt verschicken und verlangt eine einzelne Datei. Dafür gibt
   es `save(bundle=True)`. Lies diese Datei nie.
 

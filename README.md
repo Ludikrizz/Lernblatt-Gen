@@ -41,6 +41,16 @@ Voraussetzungen: [uv](https://docs.astral.sh/uv/), ein Coding-Agent und optional
 Der Agent ändert dein Material nicht. Alle Skills und
 Rollen liegen in `.agents/`. `AGENTS.md` erklärt jedem Agenten, wie er sie findet.
 
+## Schriften installieren (freiwillig)
+
+Chrome und Edge zeigen die Schriften ohne Installation. Für Firefox und für Lernblätter außerhalb
+des Repos installierst du sie einmal, ohne Adminrechte:
+
+```bash
+uv run scripts/schriften_installieren.py              # Windows, macOS, Linux
+uv run scripts/schriften_installieren.py --entfernen
+```
+
 ## Ohne Agent
 
 ```bash

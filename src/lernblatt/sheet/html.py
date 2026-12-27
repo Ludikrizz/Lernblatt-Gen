@@ -66,7 +66,8 @@ def schriften_css(basis=None, bundle=False):
     """@font-face je Schrift. Alle Lernblätter verlinken dieselben Dateien im Paket.
 
     Nur `bundle=True` schreibt die Schriftdaten selbst in die Seite, zum Verschicken. Firefox
-    sperrt verlinkte Schriften bei lokal geoeffneten Seiten und zeigt eine Ersatzschrift.
+    sperrt verlinkte Schriften bei lokal geoeffneten Seiten. Deshalb steht local() davor: Es
+    nimmt die Schrift, die scripts/schriften_installieren.py installiert.
     """
 
     def quelle(datei):
@@ -75,7 +76,7 @@ def schriften_css(basis=None, bundle=False):
 
     return "".join(
         f'@font-face{{ font-family:"{name}"; font-weight:{gewicht}; '
-        f'src:url("{quelle(datei)}") format("woff2"); }}\n'
+        f'src:local("{datei}"),url("{quelle(datei)}") format("woff2"); }}\n'
         for name, datei, gewicht in SCHRIFTEN
     )
 
