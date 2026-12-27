@@ -17,10 +17,10 @@ def drucke(tmp_path_factory):
     if not druckbild.chrome():
         pytest.skip("Chrome fehlt")
 
-    def _drucke(lb):
+    def _drucke(lb, bundle=False):
         ordner = tmp_path_factory.mktemp("druck")
         pdf = ordner / "a.pdf"
-        if not druckbild.drucke(lb.save(ordner / "a.html"), pdf, ordner / "profil"):
+        if not druckbild.drucke(lb.save(ordner / "a.html", bundle), pdf, ordner / "profil"):
             pytest.skip("Chrome druckt in dieser Umgebung nicht")
         return fitz.open(pdf)
 
@@ -82,13 +82,14 @@ def test_kurz_adds_a_colon_only_after_the_defined_term(drucke):
 @pytest.mark.parametrize(
     "profil, schrift, spalten", [("standard", "Lexend", 1), ("kurz", "SourceSans3", 2)]
 )
-def test_each_length_prints_with_its_font_and_columns(drucke, profil, schrift, spalten):
+@pytest.mark.parametrize("bundle", [False, True])  # die Ein-Datei-Fassung verlor die Seitenzahl
+def test_each_length_prints_with_its_font_and_columns(drucke, profil, schrift, spalten, bundle):
     lb = LernblattHTML("T", profil=profil)
     lb.h_deck("Deck")
     for i in range(12):
         lb.h_topic(f"Thema{i}")
         lb.para("Ein Satz mit griechischem θ und genug Wörtern für mehrere Zeilen. " * 5)
-    with drucke(lb) as doc:
+    with drucke(lb, bundle) as doc:
         seite = doc[0]
         fonts = " ".join(f[3] for f in seite.get_fonts())
         kanten = {round(seite.search_for(f"Thema{i}")[0].x0) for i in range(3)}

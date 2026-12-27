@@ -11,28 +11,91 @@ gelber Textmarker oder eine Notiz des Nutzers es verlangt. Dieser Zusatz kommt a
 Websuche, steht in `ergaenzt()` und hat eine Quelle in
 `work/analyses/erweiterungen_quellen.md`. Verbindlich: `docs/style-guide.md`, Abschnitt 1.
 
+## Referenzbeispiel: zuerst lesen
+
+`Beispiel/` zeigt an 9 Folien den ganzen Weg: Folien mit Markierungen, Themenliste, Quellen,
+Build-Skript und die fertigen Seiten. Halte dich an diese Form und übernimm nie den Inhalt.
+
+1. **Lies `Beispiel/docs/README.md` vor jeder Arbeit an einem Fach.**
+2. Vor einer Themenliste: `Beispiel/docs/themenliste.md`.
+3. Vor einer Ergänzung, einem Bau oder einer Prüfung: `Beispiel/skripte/build_lernblatt.py`.
+4. Kannst du Bilder lesen: `Beispiel/folien.png` und `Beispiel/blatt-*.png`.
+
+Gib einem Subagenten diese Liste mit.
+
+## Skills und Rollen für jeden Agenten
+
+Alles für Agenten liegt in `.agents/`, unabhängig vom Modell und vom Werkzeug. Das gilt auch für
+Claude Code, das diesen Ordner nicht selbst durchsucht. Es gibt keine Kopien in `.claude/` oder
+`.pi/`.
+
+### Skills: `.agents/skills/<skill>/SKILL.md`
+
+| Skill | Wann | Eingabe | Ergebnis |
+|---|---|---|---|
+| `lernblatt` | **Start.** Neues Fach unter `Kurse/` oder ein Fach fortsetzen | Fach | führt durch alle Stufen bis zum fertigen Blatt |
+| `themen-analyse` | Stufe 1: neues Fach oder neues Material | Fach | `work/planning/themenliste.md` zur Freigabe |
+| `lernblatt-erweiterung` | Stufe 2: gelber Textmarker oder Notiz verlangt mehr als den Folientext | Fach | belegte Zusätze und `work/analyses/erweiterungen_quellen.md` |
+| `lernblatt-generator` | Stufe 3: Blatt bauen, fortschreiben, korrigieren, andere Länge | Fach, optional Länge | HTML und Bilder unter `output/<Fach>/` |
+
+So nutzt du einen Skill:
+
+1. Der Nutzer nennt ihn, mit oder ohne `/`, oder die Aufgabe passt zu ihm.
+2. Lies seine `SKILL.md` ganz, bevor du anfängst, und folge der Anleitung.
+3. Der Rest der Nachricht ist die Eingabe. Beispiel: `lernblatt Datenbanken`.
+
+Ist unklar, welcher Skill passt, nimm `lernblatt`. Er bestimmt den Stand des Fachs.
+
+### Rollen für Subagenten: `.agents/agents/<rolle>.md`
+
+| Rolle | Aufgabe | Wann |
+|---|---|---|
+| `lernblatt-projektleiter` | bestimmt den Stand und koordiniert die anderen Rollen | ganzes Fach in einem Auftrag |
+| `lernblatt-material-analyst` | wertet Extrakte, Markierungen, Übungen und Klausuren aus | vor der Themenliste |
+| `lernblatt-themen-analyst` | schreibt die Themenliste oder führt sie fort | Stufe 1 |
+| `lernblatt-erweiterer` | beantwortet Textmarker und Notizen per Websuche | Stufe 2, nur mit Auftrag |
+| `lernblatt-builder` | schreibt das Build-Skript und baut das HTML | Stufe 3, nur nach Freigabe |
+| `lernblatt-reviewer` | prüft das Blatt und meldet Funde, ändert nichts | nach jedem Bau |
+
+So nutzt du eine Rolle:
+
+1. Starte einen allgemeinen Subagenten mit einem Auftrag wie: „Lies zuerst
+   `.agents/agents/lernblatt-reviewer.md` und übernimm diese Rolle. Fach: Datenbanken.“
+2. Nenn im Auftrag das Fach, die Eingabedateien und das erwartete Ergebnis. Der Subagent kennt
+   das Gespräch mit dem Nutzer nicht.
+3. Fragen an den Nutzer und Freigaben laufen immer über dich, nie über den Subagenten.
+4. Kann deine Umgebung keine Subagenten starten, übernimm die Rolle selbst in einem eigenen
+   Durchgang. `lernblatt-reviewer` läuft nie im Durchgang des Baus.
+
+Für kleine Aufgaben brauchst du keinen Subagenten. Die Prüfung nach einem Bau ist die Ausnahme.
+
 ## Verzeichnisstruktur
 
 ```text
 src/lernblatt/            Python-Paket mit der Kommandozeile `lernblatt`
   cli.py                  Einstieg: uv run lernblatt <befehl>
-  paths.py                alle Pfade unter data/<Fach>/
+  paths.py                alle Pfade unter Kurse/<Fach>/
   analysis/               extract, annotations, prompts, regions, visuell, graph (Themenanalyse)
   sheet/                  slides, render, annotate, html (Bau), check, abdeckung, dubletten, herkunft, offen, druckbild (Prüfung)
+scripts/                  Schriften installieren, freiwillig
 tests/                    pytest: Selbsttests und CLI
-scripts/moodle/           PowerShell-Skripte für den Moodle-Download
-data/<Fach>/              Kursdaten, nicht im Git (Layout: data/README.md)
-  sources/                slides/, exercises/, exams/
+Kurse/<Fach>/             Kursdaten, nicht im Git (Layout: Kurse/README.md)
+  Vorlesung/              Folien, legt der Nutzer ab
+  Uebungen/               Übungen und Lösungen, legt der Nutzer ab
+  Klausuren/              Alt- und Probeklausuren, legt der Nutzer ab
   work/                   planning/, analyses/, build/, cache/
-  output/                 fertige Lernblätter, Bilder unter output/bilder/
+output/<Fach>/            fertige Lernblätter und bilder/, nicht im Git
 docs/                     Design-, Inhalts- und Prozessdokumentation
-.claude/skills/           Projekt-Skills (Anleitungen für Agenten)
-.claude/agents/           Projekt-Agenten, gespiegelt nach .pi/agents/
+Beispiel/                 Referenzbeispiel: Folien und fertige Blätter (PNG, HTML)
+  docs/                   Anleitung, Themenliste, Quellen
+  skripte/                Build-Skript und erzeugen.py
+.agents/skills/           Projekt-Skills, Start: lernblatt
+.agents/agents/           Rollen für Subagenten
 scratch/                  temporäre Skripte und Renderprüfungen, nicht im Git
 ```
 
 Die Pfadlogik steht nur in `src/lernblatt/paths.py`. Liegen unter
-`data/<Fach>/sources/` nur PDFs ohne Unterordner, gelten sie als Folien.
+`Kurse/<Fach>/` nur PDFs ohne Unterordner, gelten sie als Folien.
 
 ## Einrichtung
 
@@ -57,13 +120,15 @@ uv add <paket>             # neue Abhängigkeit, aktualisiert uv.lock
   `%PROGRAMFILES%/Tesseract-OCR/tessdata`.
 - Das Paket findet die Projektwurzel selbst über `pyproject.toml` und diese
   `AGENTS.md`. `LERNBLATT_ROOT` überschreibt sie, wenn die Kursdaten woanders liegen.
+  Sie wirkt auf `<Fach>`. Pfade für `crop`, `check` und das Build-Skript gibst du dann ganz an.
 
-`data/<Fach>/work/cache/` ist wegwerfbar. `planning/`, `analyses/` und `build/`
+`Kurse/<Fach>/work/cache/` ist wegwerfbar. `planning/`, `analyses/` und `build/`
 bleiben erhalten.
 
 ## Arbeitsablauf
 
-Arbeite in drei Stufen:
+Nennt der Nutzer ein Fach, folge `.agents/skills/lernblatt/SKILL.md`. Der Skill prüft das
+Material und führt durch die drei Stufen:
 
 1. **Themenanalyse:** Extrakte, PDF-Markierungen, Übungen und Klausuren auswerten.
 2. **Ergänzung:** Gelbe Textmarker und Notizen, die mehr verlangen, per Websuche
@@ -95,13 +160,13 @@ still zu überschreiben.
 ## Builds
 
 Alle Befehle laufen aus der Projektwurzel, dem Ordner mit dieser `AGENTS.md`.
-Ersetze `<Fach>` durch den Ordnernamen unter `data/`:
+Ersetze `<Fach>` durch den Ordnernamen unter `Kurse/`:
 
 ```bash
-uv run python "data/<Fach>/work/build/build_lernblatt.py"
+uv run python "Kurse/<Fach>/work/build/build_lernblatt.py"
 ```
 
-Ein Build-Skript importiert den HTML-Builder aus dem Paket und schreibt nach `output/`:
+Ein Build-Skript importiert den HTML-Builder aus dem Paket und schreibt nach `output/<Fach>/`:
 
 ```python
 import sys
@@ -122,9 +187,18 @@ baue("<Fach>", inhalt, sys.argv[1:])
 Ohne Argument entstehen `standard` und jede schon vorhandene Länge. Regeln je Länge:
 `docs/style-guide.md`, Abschnitt 2.
 
-Die Builds schreiben die HTML-Dateien vollständig neu. Bilder liegen neben dem
-HTML unter `output/bilder/` und werden relativ verlinkt, nicht als Base64
-eingebettet. Die Schriften stehen daneben in `output/schriften.css`.
+Die Builds schreiben die HTML-Dateien vollständig neu.
+
+**Keine eingebetteten Daten, keine Kopien.** Das spart Tokens und hält die Ordner klein:
+
+- Schreib nie Schrift- oder Bilddaten (Base64, `data:`) in eine HTML-, CSS- oder andere Textdatei.
+- Die Schriften liegen genau einmal im Repo, unter `src/lernblatt/sheet/schriften/`. Jedes Blatt
+  verlinkt sie. Kopiere sie in keinen Fachordner und leg dort keine Schrift-CSS an.
+- Neben dem HTML liegt nur `bilder/`, relativ verlinkt.
+- Zeigt Firefox eine Ersatzschrift, nenn dem Nutzer `uv run scripts/schriften_installieren.py`.
+  Installiere nichts ungefragt.
+- Einzige Ausnahme: Der Nutzer will ein Blatt verschicken und verlangt eine einzelne Datei. Dafür gibt
+  es `save(bundle=True)`. Lies diese Datei nie.
 
 Ein `<mark>` im fertigen HTML ist ein Änderungswunsch des Nutzers. Der Bau bricht ab, bis
 er eingearbeitet ist. Ablauf: `docs/html-style-guide.md`.
@@ -132,7 +206,7 @@ er eingearbeitet ist. Ablauf: `docs/html-style-guide.md`.
 ## Crop-Workflow
 
 1. Die finale Animationsstufe der Folie bestimmen.
-2. Mit `lernblatt crop` nach `output/bilder/` rendern.
+2. Mit `lernblatt crop` nach `output/<Fach>/bilder/` rendern.
 3. Rechteckwarnungen prüfen und jeden Crop allein verständlich machen.
 4. `lernblatt check` über den vollständigen Bilderordner ausführen.
 5. Das HTML neu bauen und im Browser prüfen.
@@ -140,9 +214,9 @@ er eingearbeitet ist. Ablauf: `docs/html-style-guide.md`.
 Beispiel mit Platzhaltern:
 
 ```bash
-uv run lernblatt crop --pdf "data/<Fach>/sources/slides/<datei>.pdf" \
-  --pages 1,2 --out "data/<Fach>/output/bilder" --prefix VL01
-uv run lernblatt check "data/<Fach>/output/bilder"
+uv run lernblatt crop --pdf "Kurse/<Fach>/Vorlesung/<datei>.pdf" \
+  --pages 1,2 --out "output/<Fach>/bilder" --prefix VL01
+uv run lernblatt check "output/<Fach>/bilder"
 ```
 
 ## Prüfungen
@@ -153,13 +227,13 @@ uv run ruff format --check .
 uv run pytest                  # Selbsttests aller Module und CLI-Tests
 uv run lernblatt selftest      # dieselben Selbsttests ohne pytest
 uv run lernblatt <befehl> --selftest   # ein Modul einzeln
-uv run python -m py_compile "data/<Fach>/work/build/build_lernblatt.py"
+uv run python -m py_compile "Kurse/<Fach>/work/build/build_lernblatt.py"
 ```
 
 Nach jedem Build zusätzlich prüfen:
 
 1. Alle referenzierten Bildpfade existieren.
-2. `uv run lernblatt check "data/<Fach>/output/<datei>.html"` ausführen. Jedes `EIGENTEXT` ist
+2. `uv run lernblatt check "output/<Fach>/<datei>.html"` ausführen. Jedes `EIGENTEXT` ist
    behoben oder steht auf der Folie in einem Bild oder als Formel. `LEER` und `NEBEN` sind
    behoben oder begründet. `FEHLT` nennt Markierungen, die nicht im Blatt angekommen sind.
 3. HTML-Formeln verwenden `LernblattHTML.formel()` und natives MathML.
@@ -172,7 +246,7 @@ Für eine Browserprüfung kann die Projektwurzel temporär dienen:
 uv run python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Öffne danach `http://127.0.0.1:8765/data/<Fach>/output/<datei>.html`. Beende den
+Öffne danach `http://127.0.0.1:8765/output/<Fach>/<datei>.html`. Beende den
 Server nach der Prüfung.
 
 ## Inhalts- und Stilregeln
@@ -209,7 +283,7 @@ Server nach der Prüfung.
 5. Merge mit „Squash and merge“.
 
 Der Check `checks` prüft: kein Kursmaterial im Commit, keine festen Projektpfade,
-Spiegelung `.claude/agents/` und `.pi/agents/`, Ruff (Lint und Format), `pytest`
+Ruff (Lint und Format), `pytest`
 und `lernblatt selftest`. Vor dem Push lokal: `uv run ruff format .` und
 `uv run ruff check --fix .`.
 
@@ -231,5 +305,7 @@ zusätzlich `docs/bild-zuschnitt.md`.
 
 Neuer Code gehört in `src/lernblatt/`. Ein neuer Befehl bekommt einen Eintrag in
 `BEFEHLE` in `src/lernblatt/cli.py`, ein Modul mit `_selftest()` einen Eintrag in
-`SELBSTTESTS`. Kopiere eine geänderte Datei aus `.claude/agents/` nach `.pi/agents/`.
-Pi liest die Skills direkt aus `.claude/skills/`.
+`SELBSTTESTS`.
+
+Ein neuer Skill oder eine neue Rolle kommt nach `.agents/` und bekommt eine Zeile in der Tabelle
+oben. `tests/test_skills.py` prüft das und die Grenze von 1024 Zeichen je `description`.

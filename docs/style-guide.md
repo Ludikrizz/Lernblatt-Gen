@@ -62,7 +62,8 @@ entsteht `standard`.
   darüber bleibt nur, wenn er allein eine Aussage ist. „Variante 1“ ist keine.
 - **Fällt in `kurz` ein Beispiel weg,** darf kein späterer Satz darauf zeigen („Dieses System“,
   „in unserem Beispiel“). Sonst bleiben Titel und Grundidee des Beispiels.
-- **Fehlt in `kurz` ein Bild,** muss seine Aussage im Folientext stehen. Sonst bleibt das Bild.
+- **Fehlt in `kurz` ein Bild,** muss seine Aussage im Folientext stehen. Sonst bleibt das
+  Bild. Es bleibt auch, wenn eine Übung oder Klausur verlangt, es zu zeichnen.
 - **Nicht auffüllen.** Geben die Folien nicht mehr her und verlangt keine Markierung mehr,
   ist `ausfuehrlich` bei diesem Thema gleich `standard`.
 - **Passt der Pflichtinhalt nicht in die gewünschte Länge,** nenn dem Nutzer die
@@ -96,7 +97,8 @@ entsteht `standard`.
   Bei Stichpunkten steht das entscheidende Keyword möglichst am Anfang. Das gilt auch
   im Wortlaut von Definitionen: Fettdruck ändert den Text nicht. Höchstens eine bis zwei
   Stellen je Satz. Begründung und Belege: [gestaltung.md](gestaltung.md).
-- **Tabellen:** Die erste Spalte und alle wichtigen Begriffe werden fett gesetzt.
+- **Tabellen:** Zeilentitel in der ersten Spalte und alle wichtigen Begriffe werden fett gesetzt.
+  Enthält die erste Spalte normalen Text: `tabelle(…, zeilentitel=False)`.
 - **Beispiel:** grüner Kasten, nur für ein Beispiel von der Folie. Ein recherchiertes
   Beispiel steht in `ergaenzt()`.
 - **Ergänzt:** ockerfarbener Kasten für verlangte Zusätze, siehe Abschnitt 1. Ein bis zwei

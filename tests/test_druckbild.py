@@ -71,3 +71,16 @@ def test_the_short_sheet_measures_against_its_column(bild):
             s.insert_text((30, y), "Text", fontsize=9.5)
         assert druckbild.pruefe(doc, kurz=True) == []
         assert "NEBEN" in [a for _, a, _ in druckbild.pruefe(doc)]
+
+
+def test_image_width_counts_against_the_text_column_like_anteil(bild):
+    spalte = 595 - 2 * druckbild.RAND_SEITE
+    for anteil, erwartet in ((0.5, ["NEBEN"]), (0.57, [])):
+        with pymupdf.open() as doc:
+            s = doc.new_page(width=595, height=842)
+            s.insert_image(
+                pymupdf.Rect(28, 210, 28 + anteil * spalte, 400), stream=bild, keep_proportion=False
+            )
+            for y in range(40, 200, 20):
+                s.insert_text((30, y), "Text")
+            assert [a for _, a, _ in druckbild.pruefe(doc)] == erwartet

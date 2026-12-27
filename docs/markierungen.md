@@ -6,7 +6,7 @@ einem Menschen, der in der Vorlesung saß, und nicht aus einer Wortzählung.
 Klausur, Übung und Kopplungs-Graph stehen dahinter.
 
 Gelesen werden sie mit
-`uv run lernblatt annots "<Fach>"` → `data/<Fach>/work/cache/markierungen.md`.
+`uv run lernblatt annots "<Fach>"` → `Kurse/<Fach>/work/cache/markierungen.md`.
 Echte Markierungen liegen in der Annotations-Ebene des PDFs. Der Textpass von
 `pdf-inspector` gibt sie nicht aus. **Verlass dich trotzdem nicht darauf, dass ein
 Extrakt frei von Notizen ist:** Der OCR-Fallback liest die gerenderte Seite, und bei
@@ -65,7 +65,8 @@ ein Screenshot ist nur dann die richtige Form, wenn die Aussage **im Bild** stec
 Steht Text bereits im verwendeten Crop, schreibe ihn nicht zusätzlich als HTML ab.
 
 **Der Kasten schneidet eine Liste oder Tabelle durch?** Halt dich an den Kasten und nenn die
-abgeschnittenen Zeilen in der Themenliste unter `Offene Punkte`.
+abgeschnittenen Zeilen in der Themenliste unter `Offene Punkte`. Dasselbe gilt für einen Satz
+außerhalb des Kastens, der zu dessen Thema gehört.
 
 **Ein Kasten allein verlangt keinen Zusatz.** Nennt der Folientext einen Begriff, den er nicht
 erklärt, bleibt das so. Der Nutzer markiert den Begriff gelb, wenn er mehr will. Es gilt die
@@ -86,7 +87,8 @@ So gehst du vor:
    nur, wenn die Quelle eins hat. Trag die Quelle in `erweiterungen_quellen.md` ein.
 
 Steht der Begriff auch in einem Kasten, kommt beides: der Kastentext als Inhalt und die
-Erklärung darunter. Ein Textmarker auf einer Quellenangabe oder einem ganzen Satz ist keine
+Erklärung darunter. Das gilt auch, wenn der Kasten den Begriff schon definiert: Der Nutzer hat die
+Definition gesehen und will trotzdem mehr. Ein Textmarker auf einer Quellenangabe oder einem ganzen Satz ist keine
 Frage nach einem Begriff. Frag im Zweifel den Nutzer.
 
 ### 3. Notiz (FreeText, Haftnotiz, oft rot umrandet) — Anweisung, befolgen
@@ -264,7 +266,7 @@ Drei Rechtecke je Kasten, und die Reihenfolge ist die Rangfolge:
 ## Der private Seitenindex
 
 `lernblatt extract` schreibt neben jedes Markdown einen Index nach
-`data/<Fach>/work/cache/regions/<Präfix>_<Datei>.json`. Er belegt, woher ein Wort
+`Kurse/<Fach>/work/cache/regions/<Präfix>_<Datei>.json`. Er belegt, woher ein Wort
 stammt. Das Markdown selbst bleibt unverändert. **Der Index ist nur für die Prüfung
 durch den Agenten da. Nichts daraus kommt ins Lernblatt**, auch keine Seitenzahl,
 kein Dateiname und keine Kennung.

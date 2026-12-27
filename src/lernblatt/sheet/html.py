@@ -49,17 +49,34 @@ SCHRIFTEN = (
 )
 
 
-@cache
-def schriften_css():
-    """@font-face mit eingebetteten Schriften.
+SCHRIFTORDNER = Path(__file__).with_name("schriften")
 
-    Als eigene Stildatei neben dem Lernblatt bleibt die .html klein. Direkt verlinkte
-    Schriftdateien sperrt Firefox bei lokal geoeffneten Seiten, data:-URIs nicht.
+
+def _verweis(pfad, basis):
+    """Relativer Verweis von `basis` auf eine Datei. Auf einem anderen Laufwerk gibt es
+    keinen, dann absolut: hässlich, aber die Seite bleibt vollständig."""
+    try:
+        return os.path.relpath(pfad, basis or ".").replace(os.sep, "/")
+    except ValueError:
+        return Path(pfad).resolve().as_uri()
+
+
+@cache
+def schriften_css(basis=None, bundle=False):
+    """@font-face je Schrift. Alle Lernblätter verlinken dieselben Dateien im Paket.
+
+    Nur `bundle=True` schreibt die Schriftdaten selbst in die Seite, zum Verschicken. Firefox
+    sperrt verlinkte Schriften bei lokal geoeffneten Seiten. Deshalb steht local() davor: Es
+    nimmt die Schrift, die scripts/schriften_installieren.py installiert.
     """
-    ordner = Path(__file__).with_name("schriften")
+
+    def quelle(datei):
+        pfad = SCHRIFTORDNER / f"{datei}.woff2"
+        return f"data:font/woff2;base64,{b64_of(pfad)}" if bundle else _verweis(pfad, basis)
+
     return "".join(
-        f'@font-face{{ font-family:"{name}"; font-weight:{gewicht}; src:url(data:font/woff2;'
-        f'base64,{b64_of(ordner / f"{datei}.woff2")}) format("woff2"); }}\n'
+        f'@font-face{{ font-family:"{name}"; font-weight:{gewicht}; '
+        f'src:local("{datei}"),url("{quelle(datei)}") format("woff2"); }}\n'
         for name, datei, gewicht in SCHRIFTEN
     )
 
@@ -128,7 +145,7 @@ table.lb{ border-collapse:collapse; width:100%; margin:.3em 0 .5em; font-size:.9
 table.lb th{ color:var(--blau); font-weight:600; text-align:left; padding:.25em .5em;
              border-bottom:2px solid var(--blau); }
 table.lb td{ border-bottom:1px solid #cfd4dc; padding:.25em .5em; vertical-align:top; }
-table.lb td:first-child{ font-weight:600; }
+table.lb.titel td:first-child{ font-weight:600; }
 table.lb img{ display:block; max-width:100%; height:auto; }
 .knopf{ position:fixed; top:12px; right:12px; z-index:9; display:flex; gap:8px; }
 .knopf summary{ list-style:none; }
@@ -204,6 +221,8 @@ h2,h3{ scroll-margin-top:.6rem; }
   /* Ragt ein Bild über den Rand, verkleinert Chrome das ganze Blatt. */
   .neben img.shot,table.lb img{ max-width:100% !important; }
   h1,h2,h3,.akzent,.sublabel,.etikett{ break-after:avoid; }
+  /* Ein Hinweis am Ende eines Themas gehört zu seinem Thema, nicht zum nächsten. */
+  .akzent:has(+ h2),.akzent:has(+ h3){ break-after:auto; }
   /* Über beide Spalten gesetzt, stünde ein Kapiteltitel allein am Seitenende. */
   .kurz h2.deck{ column-span:none; }
   /* Kein einzelner Listenpunkt, keine einzelne Zeile, kein Bild ohne seinen Vorspann. */
@@ -214,12 +233,16 @@ h2,h3{ scroll-margin-top:.6rem; }
 """
 
 
-def _seite():
+def _seite(profil):
     """Schmaler Rand, damit der Text die ganze A4-Breite nutzt, und die Seitenzahl.
-    Andere Browser als Chrome und Edge lassen die Seitenzahl weg."""
+    Andere Browser als Chrome und Edge lassen die Seitenzahl weg.
+
+    Sie nutzt die Schrift des Blatts. Eine Schrift, die nur hier vorkommt, lädt Chrome in
+    der Ein-Datei-Fassung zu spät, und die Seitenzahl fehlt."""
+    schrift = "Source Sans 3" if profil == "kurz" else "Lexend"
     return (
         "@page{ size:A4; margin:10mm 10mm 13mm; @bottom-center{ content:counter(page); "
-        'font:9pt "Source Sans 3",sans-serif; color:#555; } }\n'
+        f'font:9pt "{schrift}",sans-serif; color:#555; }} }}\n'
     )
 
 
@@ -288,6 +311,15 @@ NUMMER = re.compile(r"(?:<b>)?\d+\.\s")
 def _mit_label(text):
     """Setzt das Label vor dem Doppelpunkt fett. Labels sind Anker beim Lernen."""
     return LABEL.sub(r"<b>\1</b>", text)
+
+
+def _unterliste(punkte):
+    """Eingerückte Liste unter einem Stichpunkt, beliebig tief."""
+    if not punkte:
+        return ""
+    paare = [(p, ()) if isinstance(p, str) else p for p in punkte]
+    inhalt = "".join(f"<li>{_mit_label(t)}{_unterliste(u)}</li>" for t, u in paare)
+    return f'<ul class="text">{inhalt}</ul>'
 
 
 def _klartext(markup):
@@ -507,12 +539,13 @@ class LernblattHTML:
         self._pflicht("glossar")
         self._punkt(f'<li><b>{term}</b><span class="def">{definition}</span></li>', True)
 
-    def bullet(self, text, color=None):
+    def bullet(self, text, color=None, unter=()):
+        """Stichpunkt. `unter` sind seine Unterpunkte: Text oder (Text, [Unterpunkte])."""
         text = _mit_label(text)
         # Ein Schritt "1. ..." traegt seine Nummer selbst und braucht keinen Punkt davor.
         arten = [a for a, ja in (("red", color == "red"), ("nr", NUMMER.match(text))) if ja]
         cls = f' class="{" ".join(arten)}"' if arten else ""
-        self._punkt(f"<li{cls}>{text}</li>")
+        self._punkt(f"<li{cls}>{text}{_unterliste(unter)}</li>")
 
     def img_tag(self, fname, width=None, alt="", anteil=None):
         """<img> mit Platzhalter statt Bilddaten — auch fuer eine Tabellenzelle.
@@ -555,15 +588,17 @@ class LernblattHTML:
         cap = f"<figcaption>{html.escape(hinweis)}</figcaption>" if hinweis else ""
         self._add(f"<figure>{self.img_tag(fname, width, alt, anteil)}{cap}</figure>")
 
-    def tabelle(self, kopf, zeilen):
+    def tabelle(self, kopf, zeilen, zeilentitel=True):
         """Tabelle aus Kopfzeile und Zeilen. Zellen duerfen HTML enthalten —
         `img_tag()` setzt ein Bild hinein. Eine Zuordnung (Verfahren -> Paradigma
         -> Beispiel -> Grafik) liest sich als Tabelle deutlich schneller als als
         Fliesstext, und genau danach fragen die Notizen im PDF meistens.
+        Die erste Spalte ist fett. Stehen dort keine Zeilentitel: `zeilentitel=False`.
         """
+        art = "lb titel" if zeilentitel else "lb"
         k = "".join(f"<th>{c}</th>" for c in kopf)
         z = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in zeilen)
-        self._add(f'<table class="lb"><thead><tr>{k}</tr></thead><tbody>{z}</tbody></table>')
+        self._add(f'<table class="{art}"><thead><tr>{k}</tr></thead><tbody>{z}</tbody></table>')
 
     def raw(self, markup):
         """Roh-HTML, z.B. ein inline-SVG. Sparsam nutzen — alles, wofuer es oben
@@ -591,16 +626,11 @@ class LernblattHTML:
             f'<div class="knopf">{menue if links else ""}{abfrage}'
             '<button onclick="lbDruck()" title="Druckdialog für A4 öffnen">A4</button></div>'
         )
-        fonts = (
-            f"<style>{schriften_css()}</style>"
-            if bundle
-            else '<link rel="stylesheet" href="schriften.css">'
-        )
         doc = (
             f'<!doctype html>\n<html lang="de"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n{fonts}\n"
-            f"<style>{CSS}{_seite()}</style>\n"
+            f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n"
+            f"<style>{schriften_css(basis, bundle)}{CSS}{_seite(self.profil)}</style>\n"
             f"</head>\n"
             f'<body class="{self.profil}">\n{knopf}\n<main class="page">\n'
             f'<div id="rail" data-a4="{A4_PX[self.profil]}"></div>\n'
@@ -613,14 +643,7 @@ class LernblattHTML:
             p = m.group(1)
             if bundle:
                 return f"data:image/png;base64,{b64_of(p)}"
-            try:
-                ziel = os.path.relpath(p, basis or ".").replace(os.sep, "/")
-            except ValueError:
-                # Bild und .html auf verschiedenen Laufwerken — dann gibt es keinen
-                # relativen Pfad. Absolut verlinken ist haesslich, aber die Seite
-                # zeigt Bilder statt kaputter Icons.
-                ziel = "file:///" + os.path.abspath(p).replace(os.sep, "/")
-            return html.escape(ziel)
+            return html.escape(_verweis(p, basis))
 
         return re.sub(f"{IMG_MARKE}(.*?){IMG_MARKE}", src, doc, flags=re.S)
 
@@ -636,8 +659,6 @@ class LernblattHTML:
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         doc = self.html(os.path.dirname(out_path), bundle)
         open(out_path, "w", encoding="utf-8").write(doc)
-        if not bundle:
-            Path(out_path).with_name("schriften.css").write_text(schriften_css(), encoding="utf-8")
         kb = len(doc.encode()) / 1024
         art = "eingebettet" if bundle else f"{len(self.bilder)} Bilder verlinkt"
         print(f"{out_path}  {kb:.0f} KB  ({art})")

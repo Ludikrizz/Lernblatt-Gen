@@ -221,4 +221,4 @@ def test_crop_outside_a_course_still_works(kurs, tmp_path):
     args = ["--pdf", str(kurs), "--pages", "1", "--out", str(ziel), "--prefix", "X"]
     assert main(["crop", *args]) == 0
     assert (ziel / "X-1.png").is_file()
-    assert not list(tmp_path.glob("data/*/work/cache/crops"))
+    assert not list(tmp_path.glob("Kurse/*/work/cache/crops"))

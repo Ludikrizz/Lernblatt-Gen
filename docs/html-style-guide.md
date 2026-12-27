@@ -40,8 +40,10 @@ Gründe und Belege: [gestaltung.md](gestaltung.md).
 
 ### Schriften
 Lexend und Source Sans 3 liegen mit ihrer Lizenz (SIL OFL 1.1) unter
-`src/lernblatt/sheet/schriften/`. `save()` schreibt sie als `schriften.css` neben das
-Lernblatt. **Verschicke diese Datei mit**, sonst zeigt der Browser eine Ersatzschrift. Mit
+`src/lernblatt/sheet/schriften/`. Jedes Lernblatt verlinkt diese eine Kopie, im
+Fachordner liegen keine Schriften. Chrome und Edge laden sie direkt. Firefox sperrt
+sie bei lokal geöffneten Seiten und zeigt eine Ersatzschrift, bis der Nutzer sie einmal installiert:
+`uv run scripts/schriften_installieren.py`. **Zum Verschicken nimm die Ein-Datei-Fassung:** Mit
 `save(bundle=True)` stecken Schriften und Bilder in der einen `.html`.
 
 ## Drei Überschriften-Ebenen
@@ -76,7 +78,7 @@ Er geht auch ohne Maus: Enter oder Leertaste öffnet, Tab wandert durch die Link
 
 Sag dem Agenten danach, dass er die Marks einarbeiten soll. Er geht so vor:
 
-1. Alle `<mark>` in `output/` lesen. Der Text ist ein Wunsch zum Inhalt. Ist er unklar oder
+1. Alle `<mark>` im HTML unter `output/<Fach>/` lesen. Der Text ist ein Wunsch zum Inhalt. Ist er unklar oder
    widerspricht er der Folie, frag nach.
 2. Nur die Build- oder Kapitelquelle ändern, nie die Korrektur in der `.html` ausführen.
 3. Das erledigte `<mark>` samt Text aus der `.html` löschen und neu bauen.
@@ -100,33 +102,10 @@ und Edge), `break-inside:avoid` auf Bildern, Tabellenzeilen und Listenpunkten. �
 weiter. Ein Bild ist im Druck höchstens 85 mm hoch.
 
 ## Bau-Muster
-```python
-import sys
+Das vollständige Muster mit jedem üblichen Baustein ist
+[Beispiel/skripte/build_lernblatt.py](../Beispiel/skripte/build_lernblatt.py). Welche Folie zu welchem Baustein führt,
+steht in [Beispiel/docs/README.md](../Beispiel/docs/README.md).
 
-from lernblatt.sheet.html import LernblattHTML
-
-lb = LernblattHTML("Lernblatt <Fach>", img_dir="<Ausgabeordner>/bilder")
-
-lb.h_deck("03 Lineare Regression")  # Foliensatz-Trenner
-lb.h_topic("Kleinste Quadrate")  # Folientitel 1:1
-lb.para("Gesucht ist die Gerade mit der kleinsten <b>Summe der quadrierten Residuen</b>.")
-lb.formel("<mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow>", "x gleich 1")
-lb.sublabel("Modellannahmen:")
-lb.glossar("Residuum", "Abstand zwischen Messwert und Vorhersage.")
-lb.bullet("offenes Format (CSV statt Excel).", color="red")
-with lb.beispiel("Gerade durch drei Punkte"):  # grüner Kasten
-    lb.pic("VL03-11.png", anteil=0.62)  # so breit wie auf der Folie
-with lb.neben("VL03-12.png", 0.35):  # Text links, schmales Bild rechts
-    lb.bullet("Folientext, der zum Bild gehört")
-with lb.ergaenzt("Residuum"):  # nur für einen Textmarker oder eine Notiz, mit Websuche
-    lb.para("Belegte Definition aus der Quelle im Ledger.")
-lb.tabelle(
-    ["Verfahren", "Paradigma"],  # Zellen duerfen HTML enthalten
-    [["Klassifikation", "überwacht"]],
-)  #   lb.img_tag(...) setzt ein Bild rein
-lb.pic("VL03-17_annot.png", anteil=0.8)
-lb.save("data/<Fach>/output/Lernblatt_<Fach>.html")
-```
 ### Drei Längen aus einem Skript
 Was die Längen inhaltlich unterscheidet, steht in `style-guide.md`, Abschnitt 2.
 
@@ -170,11 +149,12 @@ LaTeX-Quelltext; eine zusätzliche JavaScript-Bibliothek ist nicht nötig.
 vor einem Doppelpunkt automatisch fett. Weitere Schlüsselwörter werden im Quelltext
 mit `<b>...</b>` oder sparsam mit `<u>...</u>` ausgezeichnet. So bleibt die
 Hervorhebung eine Leseführung und wird nicht zur Vollfettung. Die erste
-Tabellenspalte wird automatisch fett gesetzt.
+Tabellenspalte wird automatisch fett gesetzt, außer mit `tabelle(…, zeilentitel=False)`.
 
 `glossar(t, d)` setzt den fetten Begriff und dahinter die Definition in einen blauen
 Kasten. Aufeinanderfolgende Definitionen teilen sich einen Kasten, jeder andere Aufruf
 schließt ihn. Aufeinanderfolgende `bullet` bilden ebenso eine Liste.
+`bullet("Label: Text", unter=["Unterpunkt", ("Unterpunkt", ["noch tiefer"])])` rückt Unterpunkte ein.
 
 `with beispiel(titel):` rahmt ein Beispiel der Folie grün ein, etwa Bild, Tabelle und Rechnung.
 Heißt es auf der Folie nur „Beispiel:“, lass den Titel weg. Das Wort steht schon am Kasten.
@@ -200,7 +180,7 @@ sonst driftet der Stil auseinander. `pic(hinweis="…")` setzt eine Caption und 
 nur für Grafiken gedacht, die **nicht** von den Folien stammen.
 
 ## Sichtprüfung
-`uv run lernblatt check "data/<Fach>/output/Lernblatt_<Fach>.html"` meldet:
+`uv run lernblatt check "output/<Fach>/Lernblatt_<Fach>.html"` meldet:
 
 | Meldung | Bedeutung |
 |---|---|

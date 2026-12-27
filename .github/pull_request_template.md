@@ -4,6 +4,6 @@
 
 ## Checkliste
 
-- [ ] Kein Kursmaterial, keine Lernblätter, kein Inhalt aus `data/` im Commit.
-- [ ] Änderungen an `.claude/agents/` sind nach `.pi/agents/` kopiert (und umgekehrt).
+- [ ] Kein Kursmaterial, keine Lernblätter, kein Inhalt aus `Kurse/` im Commit.
+- [ ] Skills und Rollen liegen nur in `.agents/`. Ein neuer Skill steht in der Tabelle in `AGENTS.md`.
 - [ ] `uv run ruff format .`, `uv run ruff check .` und `uv run pytest` laufen lokal.

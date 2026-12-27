@@ -79,9 +79,9 @@ def begriffe(quellen):
     _kasten(p, (30, 95, 640, 195))
     _notiz(p, (430, 220, 700, 260), "Formalkatalog und Sachkatalog nebeneinander als Tabelle")
     d.folie("Fernleihe", ["Fernleihe: Bestellung aus einer anderen Bibliothek", "Dauer: 5 Tage"])
-    d.speichere(quellen / "slides" / "01_Bibliothek.pdf")
+    d.speichere(quellen / "Vorlesung" / "01_Bibliothek.pdf")
     _blatt(
-        quellen / "exercises" / "blatt01.pdf",
+        quellen / "Uebungen" / "blatt01.pdf",
         "Übungsblatt 1",
         ["Definieren Sie Signatur und Bestand.", "Wie lange dauert eine Fernleihe?"],
     )
@@ -106,14 +106,14 @@ def zinsen(quellen):
         ],
     )
     d.folie("Geschichte der Banken", ["Die ersten Banken entstanden in Italien"])
-    d.speichere(quellen / "slides" / "01_Zinsen.pdf")
+    d.speichere(quellen / "Vorlesung" / "01_Zinsen.pdf")
     _blatt(
-        quellen / "exercises" / "blatt01.pdf",
+        quellen / "Uebungen" / "blatt01.pdf",
         "Übungsblatt 1",
         ["Berechnen Sie den Zinseszins für K(0) = 500, i = 0,02 und n = 2."],
     )
     _blatt(
-        quellen / "exams" / "klausur.pdf",
+        quellen / "Klausuren" / "klausur.pdf",
         "Probeklausur",
         ["Berechnen Sie K(4) bei einfacher Verzinsung mit K(0) = 100 und i = 0,03."],
     )
@@ -140,9 +140,9 @@ def netze(quellen):
     p.draw_line((250, 355), (460, 355), width=2)
     _kasten(p, (120, 165, 600, 400))
     d.folie("Kabeltypen", ["Kupferkabel und Glasfaser"])
-    d.speichere(quellen / "slides" / "01_Netze.pdf")
+    d.speichere(quellen / "Vorlesung" / "01_Netze.pdf")
     _blatt(
-        quellen / "exams" / "klausur.pdf",
+        quellen / "Klausuren" / "klausur.pdf",
         "Altklausur",
         ["Zeichnen Sie eine Sterntopologie mit zwei Rechnern und beschriften Sie sie."],
     )
@@ -153,7 +153,7 @@ KURSE = {"Begriffe": begriffe, "Zinsen": zinsen, "Netze": netze}
 
 def lege_an(ordner):
     for name, kurs in KURSE.items():
-        kurs(Path(ordner) / "data" / name / "sources")
+        kurs(Path(ordner) / "Kurse" / name)
 
 
 if __name__ == "__main__":

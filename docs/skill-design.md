@@ -103,7 +103,7 @@ lokale Firecrawl-Instanz. Sie bleiben auf Themen aus Folien und Übungen begrenz
 |---|---|---|---|
 | `themen-analyse` | neues Fach oder neues Material | `work/planning/themenliste.md` | Themenliste, offene Aufträge, bei einem Kurs ohne Markierungen die Auswahlregel |
 | `lernblatt-erweiterung` | gelber Textmarker oder Notiz, die mehr verlangt | `ergaenzt()`-Texte und Quellenledger | mit der Themenliste |
-| `lernblatt-generator` | freigegebene Liste und Auftrag zum Bau | HTML und Bilder unter `output/` | Themen, die nicht in die gewünschte Länge passen |
+| `lernblatt-generator` | freigegebene Liste und Auftrag zum Bau | HTML und Bilder unter `output/<Fach>/` | Themen, die nicht in die gewünschte Länge passen |
 
 ## Annahmen, die aus Testkursen stammen
 
@@ -115,8 +115,8 @@ ein neuer Kurs nicht, ändere den Wert, nicht die Regel:
 - **Folienaufbau:** Titel im oberen Drittel, Fußzeile in den untersten 5 %, Folgezeilen
   eines Satzes eingerückt.
 - **Markierfarben:** Gelb und Rot, wenn Markierungen ins Bild eingebrannt sind.
-- **Download:** `moodle-kurs-material` kennt nur das Moodle der Goethe-Uni. Dateien von
-  Hand abzulegen geht immer.
+- **Material:** Der Nutzer legt die Dateien von Hand unter `Kurse/<Fach>/` ab. Es gibt keinen
+  Download aus Moodle oder OLAT.
 
 ## Kalibrierungen
 - Screenshots auf relevanten Ausschnitt **zuschneiden**, nicht ganze Folienseite.

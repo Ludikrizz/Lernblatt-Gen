@@ -22,7 +22,7 @@ def _deck(pfad, seiten):
 @pytest.fixture
 def folien(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
-    pfad = tmp_path / "data/Probe/sources/slides/01.pdf"
+    pfad = tmp_path / "Kurse/Probe/Vorlesung/01.pdf"
     pfad.parent.mkdir(parents=True)
     _deck(pfad, ["Alpha hat 3 Teile", "Beta ist rund", "Gamma ist leer"])
     assert main(["extract", "Probe"]) == 0

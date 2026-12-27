@@ -1,5 +1,5 @@
 """Extrahiert Text lokal + baut die Folien-Titel-Map. Token-sparsam: laedt nichts
-in den Context, schreibt nur nach data/<Fach>/work/cache/.
+in den Context, schreibt nur nach Kurse/<Fach>/work/cache/.
 
     lernblatt extract "<Fach>"
 
@@ -373,7 +373,7 @@ def extract_document(fach, path, document_id):
 
 def main(fach):
     if not quellen(fach):
-        sys.exit(f"FEHLER: keine PDFs unter {kursordner(fach)}/sources/ gefunden")
+        sys.exit(f"FEHLER: keine PDFs unter {kursordner(fach)}/Vorlesung/, Uebungen/, Klausuren/")
     decks, warn = [], []
 
     for d, pre in quellen(fach):
@@ -429,7 +429,7 @@ def main(fach):
         print(f"WARN {w}")
     print("Naechste Schritte: Klausur-Zusammenfassung in cache/text/KL_*.md lesen,")
     print(
-        f"slide_titles.txt zu Themen verdichten, Tabelle in data/{fach}/work/planning/themenliste.md."
+        f"slide_titles.txt zu Themen verdichten, Tabelle in Kurse/{fach}/work/planning/themenliste.md."
     )
 
 
