@@ -26,7 +26,7 @@ und folge den dort verankerten Regeln. Lies zusätzlich `docs/markierungen.md` u
 
 ## Ablauf
 
-1. Prüfe, ob `data/<Fach>/work/planning/themenliste.md` existiert. Eine vorhandene Liste ist
+1. Prüfe, ob `Kurse/<Fach>/work/planning/themenliste.md` existiert. Eine vorhandene Liste ist
    eine Nutzerentscheidung und wird fortgeschrieben, nicht still überschrieben.
 2. Extrahiere Material und Markierungen lokal.
 3. Verdichte Folientitel zu echten Themen. Entferne Organisations- und Wiederholungstitel,
@@ -43,7 +43,7 @@ und folge den dort verankerten Regeln. Lies zusätzlich `docs/markierungen.md` u
 7. Nimm markierte Themen verbindlich auf. Such zu jeder Übungs- und Klausuraufgabe die Folien
    mit dem nötigen Stoff, auch unmarkierte, und nenn die Aufgabe dazu. Gibt es keine Folie,
    kommt das Thema unter `Offene Punkte` mit einer Frage an den Nutzer.
-8. Schreibe `data/<Fach>/work/planning/themenliste.md` und nenne Budget, Quellenlage und offene
+8. Schreibe `Kurse/<Fach>/work/planning/themenliste.md` und nenne Budget, Quellenlage und offene
    Nutzerentscheidungen.
 
 ## Abschlusskriterium

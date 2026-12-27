@@ -1,5 +1,5 @@
-"""Zaehlt Themen-Treffer und Themen-Kopplungen in den data/<Fach>/work/cache/-Extrakten.
-Token-sparsam: laedt nichts in den Context, schreibt data/<Fach>/work/cache/graph.md.
+"""Zaehlt Themen-Treffer und Themen-Kopplungen in den Kurse/<Fach>/work/cache/-Extrakten.
+Token-sparsam: laedt nichts in den Context, schreibt Kurse/<Fach>/work/cache/graph.md.
 
     uv run lernblatt graph "<Fach>" --init  # Starter unter work/planning/terms.txt
     uv run lernblatt graph "<Fach>"         # liest work/planning/terms.txt, schreibt graph.md
@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
-from lernblatt.paths import cache, fest, kursordner
+from lernblatt.paths import QUELLEN, cache, fest, kursordner
 
 # ponytail: Knopf. Klausurnaehe hoeher drehen, wenn die Rangliste zu folienlastig wird.
 GEWICHT = {"KL": 3, "UE": 2, "VL": 1}
@@ -170,7 +170,11 @@ def budget(fach, themen_gesamt):
     Ohne eigenes Blatt als Referenz ist die Seitenzahl ~1/10 der Folien-Themen
     (gemessen 7,2 / 12,4 / 12,7 Folien-Themen je Blattseite).
     """
-    treffer = glob.glob(f"{kursordner(fach)}/sources/**/[Ll]ernblatt*.pdf", recursive=True)
+    # Nicht unter output/ suchen: Dort liegen erzeugte Blätter, keine Referenz.
+    basis = kursordner(fach)
+    treffer = glob.glob(f"{basis}/[Ll]ernblatt*.pdf")
+    for ordner, _ in QUELLEN:
+        treffer += glob.glob(f"{basis}/{ordner}/**/[Ll]ernblatt*.pdf", recursive=True)
     if treffer:
         try:
             import pymupdf

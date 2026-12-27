@@ -1,6 +1,6 @@
 """Findet leere Flächen und verkleinerte Schrift im A4-Druck eines Lernblatts.
 
-    lernblatt check "data/<Fach>/output/Lernblatt_<Fach>.html"
+    lernblatt check "Kurse/<Fach>/output/Lernblatt_<Fach>.html"
 
 Druckt das Blatt mit dem installierten Chrome in eine temporäre PDF und misst dort.
 """

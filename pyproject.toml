@@ -42,7 +42,7 @@ venv = ".venv"
 target-version = "py312"
 line-length = 100
 src = ["src", "tests"]
-extend-exclude = ["tools", "data", "scratch"]
+extend-exclude = ["tools", "Kurse", "scratch"]
 
 [tool.ruff.lint]
 # E9: Syntaxfehler, F: Pyflakes (undefinierte Namen, ungenutzte Importe),

@@ -14,8 +14,8 @@ from lernblatt.cli import main
 @pytest.fixture
 def course(tmp_path, monkeypatch):
     monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
-    folder = tmp_path / "data" / "Probe"
-    slides = folder / "sources" / "slides"
+    folder = tmp_path / "Kurse" / "Probe"
+    slides = folder / "Vorlesung"
     slides.mkdir(parents=True)
     with pdf.open() as doc:
         p = doc.new_page(width=600, height=440)
@@ -40,7 +40,7 @@ def test_prompt_workflow(course):
     plan = work / "planning" / "themenliste.md"
     plan.parent.mkdir(parents=True)
     plan.write_text("Freigegeben", encoding="utf-8")
-    path = course / "sources" / "slides" / "Deck.pdf"
+    path = course / "Vorlesung" / "Deck.pdf"
     cache = work / "cache"
     index = cache / "regions" / "VL_Deck.json"
     assert main(["annots", "Probe"]) == 0
@@ -74,7 +74,7 @@ def test_prompt_workflow(course):
 
 
 def test_changed_pdf_and_interrupted_rebuild(course, monkeypatch):
-    pdf_path = course / "sources" / "slides" / "Deck.pdf"
+    pdf_path = course / "Vorlesung" / "Deck.pdf"
     index = course / "work" / "cache" / "regions" / "VL_Deck.json"
     assert main(["extract", "Probe"]) == 0
     before = json.loads(index.read_bytes())
@@ -96,7 +96,7 @@ def test_changed_pdf_and_interrupted_rebuild(course, monkeypatch):
 
 
 def test_flattened_and_raster_marks_are_flagged_not_linked(course, monkeypatch):
-    slides = course / "sources" / "slides"
+    slides = course / "Vorlesung"
     with pdf.open(slides / "Deck.pdf") as doc:
         doc.bake()
         pixmap = doc[0].get_pixmap()

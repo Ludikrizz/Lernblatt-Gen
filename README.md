@@ -16,19 +16,29 @@ Voraussetzungen: [uv](https://docs.astral.sh/uv/), ein Coding-Agent und optional
    cd Lernblatt-Gen
    ```
 
-2. Ruf den Skill `lernblatt` mit dem Ordner deines Kursmaterials auf:
+2. Kopiere `Kurse/Beispielkurs/`, gib der Kopie den Namen deines Fachs und leg dein Material
+   als PDF hinein:
+
+   ```text
+   Kurse/Datenbanken/
+     Vorlesung/    Folien
+     Uebungen/     Übungsblätter und Lösungen
+     Klausuren/    Altklausuren und Probeklausuren, optional
+   ```
+
+3. Ruf den Skill `lernblatt` mit dem Fach auf:
 
    | Agent | Aufruf |
    |---|---|
-   | Claude Code | `lernblatt C:/Uni/Datenbanken` (ohne `/`) |
-   | Codex | `$lernblatt C:/Uni/Datenbanken` |
-   | Pi | `/skill:lernblatt C:/Uni/Datenbanken` |
-   | andere | „Nutze den Skill lernblatt für C:/Uni/Datenbanken“ |
+   | Claude Code | `lernblatt Datenbanken` (ohne `/`) |
+   | Codex | `$lernblatt Datenbanken` |
+   | Pi | `/skill:lernblatt Datenbanken` |
+   | andere | „Nutze den Skill lernblatt für Datenbanken“ |
 
-3. Prüf die Themenliste und gib sie frei. Danach baut der Agent das Lernblatt nach
-   `data/<Fach>/output/`.
+4. Prüf die Themenliste und gib sie frei. Danach baut der Agent das Lernblatt nach
+   `Kurse/<Fach>/output/`.
 
-Der Agent kopiert dein Material und lässt den Ordner unverändert. Alle Skills und
+Der Agent ändert dein Material nicht. Alle Skills und
 Rollen liegen in `.agents/`. `AGENTS.md` erklärt jedem Agenten, wie er sie findet.
 
 ## Ohne Agent
@@ -39,7 +49,7 @@ uv run lernblatt --help
 uv run lernblatt selftest
 ```
 
-Lege das Kursmaterial unter `data/<Fach>/sources/{slides,exercises,exams}/` ab.
+Lege das Kursmaterial unter `Kurse/<Fach>/{Vorlesung,Uebungen,Klausuren}/` ab.
 Danach:
 
 ```bash
@@ -51,7 +61,7 @@ uv run lernblatt graph "<Fach>" --init
 ## Dokumentation
 
 - [`AGENTS.md`](AGENTS.md): Struktur, Befehle, Regeln und Zusammenarbeit.
-- [`data/README.md`](data/README.md): Layout der Kursdaten.
+- [`Kurse/README.md`](Kurse/README.md): Layout der Kursdaten.
 - [`.agents/`](.agents/): Skills und Rollen für Agenten.
 - [`docs/`](docs/): Stil, Markierungen, Bildzuschnitt und Skill-Design.
 

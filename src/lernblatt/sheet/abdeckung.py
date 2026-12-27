@@ -1,6 +1,6 @@
 """Findet Markierungen, die nicht im Lernblatt angekommen sind.
 
-    lernblatt check "data/<Fach>/output/Lernblatt_<Fach>.html"
+    lernblatt check "Kurse/<Fach>/output/Lernblatt_<Fach>.html"
 
 Je Kasten sucht die Prüfung jede Folienzeile im Text oder im Bild des Lernblatts, je
 Textmarker und Notiz den Einbauort, den `lb.auftrag("<Deck> p<Seite> <Kennung>")` nennt.

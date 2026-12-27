@@ -112,7 +112,7 @@ def test_a_changed_calculation_is_reported(wurzel, capsys):
 
 
 def test_a_labelled_figure_keeps_its_labels(wurzel, capsys):
-    folien = str(wurzel / "data/Netze/sources/slides/01_Netze.pdf")
+    folien = str(wurzel / "Kurse/Netze/Vorlesung/01_Netze.pdf")
     bilder = ausgabe("Netze", "bilder")
     for seite in _index("Netze")[:2]:
         rect = ",".join(str(v) for v in seite["marks"][0]["crop"])

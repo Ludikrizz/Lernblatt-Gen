@@ -1,11 +1,10 @@
 """Wo was liegt. Eine Stelle, damit die Module nicht auseinanderlaufen.
 
-Alle Kursdaten liegen unter data/<Fach>/ (nicht im Git):
+Alle Kursdaten liegen unter Kurse/<Fach>/ (nicht im Git):
 
-  sources/         Kursmaterial, unverändert
-    slides/        Vorlesungsfolien (Präfix VL)
-    exercises/     Übungen und Lösungen (UE)
-    exams/         Alt- und Probeklausuren (KL)
+  Vorlesung/       Vorlesungsfolien (Präfix VL), unverändert
+  Uebungen/        Übungen und Lösungen (UE), unverändert
+  Klausuren/       Alt- und Probeklausuren (KL), unverändert
   work/            Arbeitsdaten der Pipeline
     planning/      Handarbeit und Nutzerfreigaben. Nie automatisch löschen.
     analyses/      dauerhafte Befunde und Aufgabeninventare.
@@ -23,7 +22,7 @@ können.
 import os
 from pathlib import Path
 
-QUELLEN = [("slides", "VL"), ("exercises", "UE"), ("exams", "KL")]
+QUELLEN = [("Vorlesung", "VL"), ("Uebungen", "UE"), ("Klausuren", "KL")]
 
 
 def root():
@@ -40,13 +39,13 @@ def root():
 
 
 def kursordner(fach):
-    """data/<Fach>/ ohne Anlegen."""
-    return f"{root()}/data/{fach}"
+    """Kurse/<Fach>/ ohne Anlegen."""
+    return f"{root()}/Kurse/{fach}"
 
 
 def fach_von(pfad):
-    """Fachname zu einem Pfad unter data/<Fach>/, sonst None."""
-    basis = Path(root(), "data").resolve()
+    """Fachname zu einem Pfad unter Kurse/<Fach>/, sonst None."""
+    basis = Path(root(), "Kurse").resolve()
     try:
         teile = Path(pfad).resolve().relative_to(basis).parts
     except ValueError:
@@ -61,17 +60,17 @@ def _anlegen(basis, teile):
 
 
 def cache(fach, *teile):
-    """Pfad unter data/<Fach>/work/cache/. Legt den Ordner an."""
+    """Pfad unter Kurse/<Fach>/work/cache/. Legt den Ordner an."""
     return _anlegen(f"{kursordner(fach)}/work/cache", teile)
 
 
 def fest(fach, *teile):
-    """Dauerhafter Pfad unter data/<Fach>/work/ (planning, analyses, build)."""
+    """Dauerhafter Pfad unter Kurse/<Fach>/work/ (planning, analyses, build)."""
     return _anlegen(f"{kursordner(fach)}/work", teile)
 
 
 def ausgabe(fach, *teile):
-    """Pfad unter data/<Fach>/output/. Legt den Ordner an."""
+    """Pfad unter Kurse/<Fach>/output/. Legt den Ordner an."""
     return _anlegen(f"{kursordner(fach)}/output", teile)
 
 
@@ -86,10 +85,10 @@ def prefix_fuer_datei(name, prefix):
 def quellen(fach):
     """[(Ordner, Präfix)] mit den PDFs des Fachs.
 
-    Standard sind die drei Unterordner von data/<Fach>/sources/. Liegen dort
+    Standard sind die drei Unterordner von Kurse/<Fach>/. Liegen dort
     nur flache PDFs (laufender Kurs, noch nicht sortiert), gelten sie als Folien.
     """
-    src = f"{kursordner(fach)}/sources"
+    src = kursordner(fach)
     if not os.path.isdir(src):
         return []
     unter = [(f"{src}/{u}", p) for u, p in QUELLEN if os.path.isdir(f"{src}/{u}")]
@@ -115,16 +114,16 @@ def _selftest():
     with tempfile.TemporaryDirectory() as tmp:
         os.environ["LERNBLATT_ROOT"] = tmp
         try:
-            assert cache("X", "text", "a.md").endswith("data/X/work/cache/text/a.md")
-            assert fest("X", "planning", "terms.txt").endswith("data/X/work/planning/terms.txt")
-            assert ausgabe("X", "bilder", "a.png").endswith("data/X/output/bilder/a.png")
+            assert cache("X", "text", "a.md").endswith("Kurse/X/work/cache/text/a.md")
+            assert fest("X", "planning", "terms.txt").endswith("Kurse/X/work/planning/terms.txt")
+            assert ausgabe("X", "bilder", "a.png").endswith("Kurse/X/output/bilder/a.png")
             assert fach_von(ausgabe("X", "bilder", "a.png")) == "X"
             assert fach_von(f"{tmp}/a.png") is None
-            assert quellen("X") == [], "ohne sources/ keine Quellen"
-            for u in ("slides", "exercises"):
-                os.makedirs(f"{tmp}/data/X/sources/{u}")
-            open(f"{tmp}/data/X/sources/slides/01.pdf", "w").close()
-            open(f"{tmp}/data/X/sources/slides/Klausur_Zusammenfassung.pdf", "w").close()
+            assert quellen("X") == [], "ohne Quellordner keine Quellen"
+            for u in ("Vorlesung", "Uebungen"):
+                os.makedirs(f"{tmp}/Kurse/X/{u}")
+            open(f"{tmp}/Kurse/X/Vorlesung/01.pdf", "w").close()
+            open(f"{tmp}/Kurse/X/Vorlesung/Klausur_Zusammenfassung.pdf", "w").close()
             assert [p for _, p in quellen("X")] == ["VL", "UE"], quellen("X")
             assert [p for p, _, _ in pdfs("X")] == ["VL", "KL"], list(pdfs("X"))
         finally:
@@ -132,7 +131,7 @@ def _selftest():
                 os.environ.pop("LERNBLATT_ROOT", None)
             else:
                 os.environ["LERNBLATT_ROOT"] = alt
-    print("selftest ok - data/<Fach>/ mit sources/, work/, output/")
+    print("selftest ok - Kurse/<Fach>/ mit Vorlesung/, Uebungen/, Klausuren/, work/, output/")
 
 
 if __name__ == "__main__":

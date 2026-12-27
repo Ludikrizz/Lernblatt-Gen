@@ -1,9 +1,18 @@
 # --- Kursdaten pro Fach ------------------------------------------------------
 # Folien, Übungen, Klausuren, Arbeitsdaten und fertige Lernblätter liegen unter
-# data/<Fach>/. Sie sind urheberrechtlich geschützt oder reproduzierbar.
-# Nur die Strukturbeschreibung bleibt im Repo.
-data/*
-!data/README.md
+# Kurse/<Fach>/. Sie sind urheberrechtlich geschützt oder reproduzierbar.
+# Nur die Strukturbeschreibung und der leere Beispielkurs bleiben im Repo.
+Kurse/*
+!Kurse/README.md
+!Kurse/Beispielkurs/
+Kurse/Beispielkurs/*
+!Kurse/Beispielkurs/Vorlesung/
+!Kurse/Beispielkurs/Uebungen/
+!Kurse/Beispielkurs/Klausuren/
+Kurse/Beispielkurs/*/*
+!Kurse/Beispielkurs/*/.gitkeep
+# Früherer Ort der Kursdaten. Bleibt gesperrt, falls dort noch Material liegt.
+/data/
 
 # Lokale Recherche und Evaluierungen
 /research/

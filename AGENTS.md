@@ -21,17 +21,16 @@ Claude Code, das diesen Ordner nicht selbst durchsucht. Es gibt keine Kopien in 
 
 | Skill | Wann | Eingabe | Ergebnis |
 |---|---|---|---|
-| `lernblatt` | **Start.** Neuer Ordner mit Kursmaterial oder ein Fach fortsetzen | Ordner, optional Fachname | führt durch alle Stufen bis zum fertigen Blatt |
+| `lernblatt` | **Start.** Neues Fach unter `Kurse/` oder ein Fach fortsetzen | Fach | führt durch alle Stufen bis zum fertigen Blatt |
 | `themen-analyse` | Stufe 1: neues Fach oder neues Material | Fach | `work/planning/themenliste.md` zur Freigabe |
 | `lernblatt-erweiterung` | Stufe 2: gelber Textmarker oder Notiz verlangt mehr als den Folientext | Fach | belegte Zusätze und `work/analyses/erweiterungen_quellen.md` |
 | `lernblatt-generator` | Stufe 3: Blatt bauen, fortschreiben, korrigieren, andere Länge | Fach, optional Länge | HTML und Bilder unter `output/` |
-| `moodle-kurs-material` | Material liegt noch in Moodle oder OLAT | Kurs-URL oder ZIP | sortierte Dateien unter `sources/` |
 
 So nutzt du einen Skill:
 
 1. Der Nutzer nennt ihn, mit oder ohne `/`, oder die Aufgabe passt zu ihm.
 2. Lies seine `SKILL.md` ganz, bevor du anfängst, und folge der Anleitung.
-3. Der Rest der Nachricht ist die Eingabe. Beispiel: `lernblatt C:/Uni/Datenbanken`.
+3. Der Rest der Nachricht ist die Eingabe. Beispiel: `lernblatt Datenbanken`.
 
 Ist unklar, welcher Skill passt, nimm `lernblatt`. Er bestimmt den Stand des Fachs.
 
@@ -63,13 +62,14 @@ Für kleine Aufgaben brauchst du keinen Subagenten. Die Prüfung nach einem Bau 
 ```text
 src/lernblatt/            Python-Paket mit der Kommandozeile `lernblatt`
   cli.py                  Einstieg: uv run lernblatt <befehl>
-  paths.py                alle Pfade unter data/<Fach>/
+  paths.py                alle Pfade unter Kurse/<Fach>/
   analysis/               extract, annotations, prompts, regions, visuell, graph (Themenanalyse)
   sheet/                  slides, render, annotate, html (Bau), check, abdeckung, dubletten, herkunft, offen, druckbild (Prüfung)
 tests/                    pytest: Selbsttests und CLI
-scripts/moodle/           PowerShell-Skripte für den Moodle-Download
-data/<Fach>/              Kursdaten, nicht im Git (Layout: data/README.md)
-  sources/                slides/, exercises/, exams/
+Kurse/<Fach>/              Kursdaten, nicht im Git (Layout: Kurse/README.md)
+  Vorlesung/              Folien, legt der Nutzer ab
+  Uebungen/               Übungen und Lösungen, legt der Nutzer ab
+  Klausuren/              Alt- und Probeklausuren, legt der Nutzer ab
   work/                   planning/, analyses/, build/, cache/
   output/                 fertige Lernblätter, Bilder unter output/bilder/
 docs/                     Design-, Inhalts- und Prozessdokumentation
@@ -79,7 +79,7 @@ scratch/                  temporäre Skripte und Renderprüfungen, nicht im Git
 ```
 
 Die Pfadlogik steht nur in `src/lernblatt/paths.py`. Liegen unter
-`data/<Fach>/sources/` nur PDFs ohne Unterordner, gelten sie als Folien.
+`Kurse/<Fach>/` nur PDFs ohne Unterordner, gelten sie als Folien.
 
 ## Einrichtung
 
@@ -105,13 +105,13 @@ uv add <paket>             # neue Abhängigkeit, aktualisiert uv.lock
 - Das Paket findet die Projektwurzel selbst über `pyproject.toml` und diese
   `AGENTS.md`. `LERNBLATT_ROOT` überschreibt sie, wenn die Kursdaten woanders liegen.
 
-`data/<Fach>/work/cache/` ist wegwerfbar. `planning/`, `analyses/` und `build/`
+`Kurse/<Fach>/work/cache/` ist wegwerfbar. `planning/`, `analyses/` und `build/`
 bleiben erhalten.
 
 ## Arbeitsablauf
 
-Nennt der Nutzer einen Ordner mit Kursmaterial, folge `.agents/skills/lernblatt/SKILL.md`. Der
-Skill sortiert das Material ein und führt durch die drei Stufen:
+Nennt der Nutzer ein Fach, folge `.agents/skills/lernblatt/SKILL.md`. Der Skill prüft das
+Material und führt durch die drei Stufen:
 
 1. **Themenanalyse:** Extrakte, PDF-Markierungen, Übungen und Klausuren auswerten.
 2. **Ergänzung:** Gelbe Textmarker und Notizen, die mehr verlangen, per Websuche
@@ -143,10 +143,10 @@ still zu überschreiben.
 ## Builds
 
 Alle Befehle laufen aus der Projektwurzel, dem Ordner mit dieser `AGENTS.md`.
-Ersetze `<Fach>` durch den Ordnernamen unter `data/`:
+Ersetze `<Fach>` durch den Ordnernamen unter `Kurse/`:
 
 ```bash
-uv run python "data/<Fach>/work/build/build_lernblatt.py"
+uv run python "Kurse/<Fach>/work/build/build_lernblatt.py"
 ```
 
 Ein Build-Skript importiert den HTML-Builder aus dem Paket und schreibt nach `output/`:
@@ -188,9 +188,9 @@ er eingearbeitet ist. Ablauf: `docs/html-style-guide.md`.
 Beispiel mit Platzhaltern:
 
 ```bash
-uv run lernblatt crop --pdf "data/<Fach>/sources/slides/<datei>.pdf" \
-  --pages 1,2 --out "data/<Fach>/output/bilder" --prefix VL01
-uv run lernblatt check "data/<Fach>/output/bilder"
+uv run lernblatt crop --pdf "Kurse/<Fach>/Vorlesung/<datei>.pdf" \
+  --pages 1,2 --out "Kurse/<Fach>/output/bilder" --prefix VL01
+uv run lernblatt check "Kurse/<Fach>/output/bilder"
 ```
 
 ## Prüfungen
@@ -201,13 +201,13 @@ uv run ruff format --check .
 uv run pytest                  # Selbsttests aller Module und CLI-Tests
 uv run lernblatt selftest      # dieselben Selbsttests ohne pytest
 uv run lernblatt <befehl> --selftest   # ein Modul einzeln
-uv run python -m py_compile "data/<Fach>/work/build/build_lernblatt.py"
+uv run python -m py_compile "Kurse/<Fach>/work/build/build_lernblatt.py"
 ```
 
 Nach jedem Build zusätzlich prüfen:
 
 1. Alle referenzierten Bildpfade existieren.
-2. `uv run lernblatt check "data/<Fach>/output/<datei>.html"` ausführen. Jedes `EIGENTEXT` ist
+2. `uv run lernblatt check "Kurse/<Fach>/output/<datei>.html"` ausführen. Jedes `EIGENTEXT` ist
    behoben oder steht auf der Folie in einem Bild oder als Formel. `LEER` und `NEBEN` sind
    behoben oder begründet. `FEHLT` nennt Markierungen, die nicht im Blatt angekommen sind.
 3. HTML-Formeln verwenden `LernblattHTML.formel()` und natives MathML.
@@ -220,7 +220,7 @@ Für eine Browserprüfung kann die Projektwurzel temporär dienen:
 uv run python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Öffne danach `http://127.0.0.1:8765/data/<Fach>/output/<datei>.html`. Beende den
+Öffne danach `http://127.0.0.1:8765/Kurse/<Fach>/output/<datei>.html`. Beende den
 Server nach der Prüfung.
 
 ## Inhalts- und Stilregeln

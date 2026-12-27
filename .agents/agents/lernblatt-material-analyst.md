@@ -39,7 +39,7 @@ Du analysierst Material lokal und übergibst eine belastbare Grundlage für die 
    Aufgabenform und Seiten. Fehlt eine Folie, nenn die Lücke. Schreib keine Erklärung dazu.
 8. Prüfe jede Notiz auf einzelne Teilaufträge. Markiere Quellenlücken sichtbar,
    statt fehlende Fachinhalte zu erfinden.
-9. Schreibe einen kompakten Bericht nach `data/<Fach>/work/analyses/material.md`.
+9. Schreibe einen kompakten Bericht nach `Kurse/<Fach>/work/analyses/material.md`.
 
 ## Bericht
 

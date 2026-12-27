@@ -64,7 +64,7 @@ def test_a_topic_name_may_contain_a_colon(tmp_path, monkeypatch):
     with open(cache("Probe", "slide_titles.txt"), "w", encoding="utf-8") as fh:
         fh.write("### 01 (2 Seiten, 2 Themen)\np1: Beispiel: RoboCup\np2: Wiederholung:\n")
     init_terms("Probe")
-    ziel = tmp_path / "data/Probe/work/planning/terms.txt"
+    ziel = tmp_path / "Kurse/Probe/work/planning/terms.txt"
     ziel.write_text(ziel.read_text("utf-8") + "Beispiel: Kiva: lager, regal\n", encoding="utf-8")
     themen = {thema: [p.pattern for p in pats] for thema, pats in load_terms(ziel)}
     assert themen == {

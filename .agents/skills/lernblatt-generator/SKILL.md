@@ -15,7 +15,7 @@ description: >-
 
 # Lernblatt-Generator (Stufe 3)
 
-Zweck: aus der **freigegebenen** Themenliste (`data/<Fach>/work/planning/themenliste.md`,
+Zweck: aus der **freigegebenen** Themenliste (`Kurse/<Fach>/work/planning/themenliste.md`,
 Output von `themen-analyse`) und den belegten Ergänzungen aus
 `lernblatt-erweiterung` die Lernblätter als **eine `.html` pro Fach** bauen.
 Läuft immer erst, nachdem die Themenliste freigegeben ist.
@@ -59,7 +59,7 @@ Verlangt der Nutzer eine weitere Länge zu einem fertigen Blatt, ergänze im Bui
 ## Ablauf pro Fach
 
 ### 1. Freigegebene Themenliste laden und Modus wählen
-Lies `data/<Fach>/work/planning/themenliste.md` und die belegten Ergänzungen aus
+Lies `Kurse/<Fach>/work/planning/themenliste.md` und die belegten Ergänzungen aus
 `lernblatt-erweiterung`. Arbeite **kapitelweise** (eine Vorlesung je Schritt im
 Context) — das hält den Token-Verbrauch niedrig und die Struktur folgt
 der Vorlesung.
@@ -72,7 +72,7 @@ draußen, bis der Nutzer eine Zeile hochstuft. Themen mit `★` (eigene Markieru
 `work/cache/markierungen.md`, dort stehen Text und Crop-Rechteck. Steht in der Themenliste ein
 eigenes Rechteck mit Grund, gilt das.
 
-**Prüf, ob `data/<Fach>/work/build/build_lernblatt.py` schon existiert.**
+**Prüf, ob `Kurse/<Fach>/work/build/build_lernblatt.py` schon existiert.**
 
 | Fall | Modus |
 |---|---|
@@ -90,7 +90,7 @@ bei jedem Lauf anders aussehen. Das Build-Skript dagegen ist linear lesbar, der
 Nutzer kann es selbst korrigieren, und ein neuer Lauf erzeugt deterministisch
 dieselbe Seite plus die neuen Kapitel.
 
-1. Lies `data/<Fach>/work/build/build_lernblatt.py`. Es zeigt dir, welche Themen schon
+1. Lies `Kurse/<Fach>/work/build/build_lernblatt.py`. Es zeigt dir, welche Themen schon
    drin sind und in welchem Ton sie geschrieben sind — halt dich daran.
 2. Nimm aus der Themenliste die Zeilen mit `Δ = neu` und die, deren Rang gestiegen
    ist. Nur für diese Schritt 2 und 3 laufen lassen (rendern, annotieren). Die
@@ -116,7 +116,7 @@ Abschnitt „Eigene Korrekturen mit `<mark>`“.
 
 ### 1b. Ist das Deck markiert? Dann führt die Markierung, nicht der Screenshot
 
-Prüf `data/<Fach>/work/cache/markierungen.md` (erzeugt in Stufe 1 von `lernblatt annots`). Hat das
+Prüf `Kurse/<Fach>/work/cache/markierungen.md` (erzeugt in Stufe 1 von `lernblatt annots`). Hat das
 Deck Markierungen, **lies `docs/markierungen.md`** — dort steht der vollständige
 Vertrag. Kurzfassung mit dem, was du beim Bauen tust:
 
@@ -166,7 +166,7 @@ Animations-Bau-Stufe (`final pN` in
 Aufruf:
 ```bash
 uv run lernblatt crop \
-  --pdf "data/<Fach>/sources/slides/<Deck>.pdf" \
+  --pdf "Kurse/<Fach>/Vorlesung/<Deck>.pdf" \
   --pages 11,19,20 --out "<Ausgabeordner>/bilder" --prefix VLxx
 ```
 Der Crop kommt aus der PDF-Geometrie, nicht aus festen Prozentwerten: Titelband,
@@ -246,7 +246,7 @@ Stellen zu finden, dann annotieren und das Ergebnis einmal gegenprüfen.
 Nutze `LernblattHTML` statt HTML von Hand — die Klasse kodiert das Layout (Farben,
 Größen, Abstände, A4-Marker, Druck-CSS). Vollständige Spez: `docs/html-style-guide.md`.
 
-Das Build-Skript gehört nach **`data/<Fach>/work/build/build_lernblatt.py`** und bleibt
+Das Build-Skript gehört nach **`Kurse/<Fach>/work/build/build_lernblatt.py`** und bleibt
 dort liegen. Es ist der Quelltext des Lernblatts: nächste Woche wird es ergänzt und
 neu ausgeführt, statt die HTML anzufassen. Gliedere es mit Kommentar-Zeilen je
 Vorlesung (`# --- Deck 07: Clustering`), damit die Einfügestelle beim Erweitern
@@ -359,7 +359,7 @@ wird nicht angeboten.
   nach `bilder/`; die Datei bleibt bei ~13 KB statt 631 KB. `save(bundle=True)`
   erzeugt die Ein-Datei-Fassung zum Verschicken — die dann auch niemand mehr öffnet
   außer einem Browser.
-- **Rendere nach `<Ausgabeordner>/bilder/`** (`data/<Fach>/output/bilder/`), nicht
+- **Rendere nach `<Ausgabeordner>/bilder/`** (`Kurse/<Fach>/output/bilder/`), nicht
   nach `work/`. Die Bilder
   gehören zum Artefakt und ziehen mit ihm um.
 - Für die Sichtprüfung reicht ein Screenshot bei reduzierter Größe. Ein
@@ -380,5 +380,5 @@ wird nicht angeboten.
   `.html` lässt sich daraus jederzeit neu erzeugen, umgekehrt nicht. Schreib die
   benutzten `--rect`-Werte als Kommentar hinein, sonst weiß nächste Woche niemand
   mehr, welcher Ausschnitt gerendert wurde.
-- Referenz-Output eines Fachs: `data/<Fach>/output/` +
-  `data/<Fach>/work/build/build_lernblatt.py`.
+- Referenz-Output eines Fachs: `Kurse/<Fach>/output/` +
+  `Kurse/<Fach>/work/build/build_lernblatt.py`.

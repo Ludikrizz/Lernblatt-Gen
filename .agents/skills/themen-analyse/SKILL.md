@@ -10,7 +10,7 @@ description: >-
   wenn neue Foliensätze oder Übungen dazukommen. Nutze diesen Skill immer, wenn der Nutzer
   eine Themenliste, Relevanz-Analyse, Klausur-Schwerpunkte oder die Vorbereitung eines
   Lernblatts will, oder eine Themenliste erweitern oder neu bewerten will, auch wenn er nur
-  ein Fach unter data/ nennt. Läuft vor `lernblatt-generator`.
+  ein Fach unter Kurse/ nennt. Läuft vor `lernblatt-generator`.
 ---
 
 # Themen-Analyse (Stufe 1)
@@ -39,7 +39,7 @@ Klausurthema aufgenommen wird.
    und nicht aus einer Zählung. Kommt immer `rein`, ohne Budget-Prüfung. Oft die
    einzige Quelle, solange die Vorlesung noch läuft. Siehe Schritt 2b.
 1. **Klausur** — Altklausuren, Probeklausuren, Klausur-Zusammenfassung des
-   Dozenten, alles in `sources/exams/`. Stärkstes Signal für die **Form** der Aufgaben,
+   Dozenten, alles in `Klausuren/`. Stärkstes Signal für die **Form** der Aufgaben,
    nicht für die Themenauswahl. Siehe Schritt 3.
 2. **Übung** — was in Übungsaufgaben tatsächlich drankam.
 3. **Kopplung** — wie hängt ein Folien-Thema an 1 und 2? Ein Thema, das man zum
@@ -76,11 +76,11 @@ ihm nur die Zahl dazu. Regeln dafür in Schritt 8.
 ## Ablauf
 
 ### 1. Fach-Ordner bestätigen und Modus wählen
-Arbeite auf `data/<Fach>/` mit den Unterordnern `sources/slides/`,
-`sources/exercises/`, `sources/exams/`. Frag den Fachnamen, falls unklar.
-Liegen unter `sources/` nur PDFs ohne Unterordner, gelten sie als Folien.
+Arbeite auf `Kurse/<Fach>/` mit den Unterordnern `Vorlesung/`,
+`Uebungen/`, `Klausuren/`. Frag den Fachnamen, falls unklar.
+Liegen im Fachordner nur PDFs ohne diese Unterordner, gelten sie als Folien.
 
-**Prüf, ob `data/<Fach>/work/planning/themenliste.md` schon existiert.** Davon hängt ab, wie
+**Prüf, ob `Kurse/<Fach>/work/planning/themenliste.md` schon existiert.** Davon hängt ab, wie
 du arbeitest:
 
 | Fall | Modus |
@@ -138,8 +138,8 @@ installiert es `winget install --id UB-Mannheim.TesseractOCR -e`. Unter macOS un
 Seiten mit weniger als 30 Wörtern plus großer Grafik gehen an PyMuPDF4LLM.
 RapidOCR läuft zuerst. Tesseract mit `deu+eng` übernimmt lokal bei einem Fehler.
 Das Skript schreibt
-nach `data/<Fach>/work/cache/` — alles dort ist wegwerfbar und in Sekunden neu da
-(Layout: `data/README.md`):
+nach `Kurse/<Fach>/work/cache/` — alles dort ist wegwerfbar und in Sekunden neu da
+(Layout: `Kurse/README.md`):
 - `text/VL_*.md`, `text/KL_*.md`, `text/UE_*.md` — **Markdown** je Vorlesung,
   Überschriften/Listen/Tabellen erhalten, Seiten getrennt durch
   `<!-- Seite N -->`.
@@ -170,7 +170,7 @@ Selbsttest: `uv run lernblatt extract --selftest`
 ```bash
 uv run lernblatt annots "<Fach>"
 ```
-Schreibt `data/<Fach>/work/cache/markierungen.md`. Läuft in unter einer Sekunde und meldet
+Schreibt `Kurse/<Fach>/work/cache/markierungen.md`. Läuft in unter einer Sekunde und meldet
 `0 Markierungen`, wenn es keine gibt — dann entfallen Signal 0 und `analyses/markierungen.md`.
 
 Findet das Skript etwas, **lies die Datei ganz und dazu `docs/markierungen.md`**.
@@ -185,7 +185,7 @@ Themenliste folgt.
 | **nichts markiert** (im markierten Deck) | Kein Thema. Der Nutzer hat die Seite bewusst ausgelassen. |
 
 Schreib jeden Textmarker und jede Notiz mit Kennung, Ziel und geplantem Einbauort nach
-`data/<Fach>/work/analyses/markierungen.md`. Der Generator hakt sie dort ab.
+`Kurse/<Fach>/work/analyses/markierungen.md`. Der Generator hakt sie dort ab.
 Nach einer neuen Folienfassung nennt `extract` unter `GEÄNDERT` die Seiten und Abschnitte, die du prüfst.
 
 **Aufträge mit Status `review` gehören vor die Freigabe.** Liste sie über der Tabelle
@@ -212,11 +212,11 @@ Was dabei leicht untergeht:
   nach dem empfohlenen Weg und setz `Auswahlregel: offen, Vorschlag …` in die Quellenlage.
 
 ### 3. Klausur-Material ganz lesen (Signal 1)
-Lies **alle** `data/<Fach>/work/cache/text/KL_*.md` (meist klein). Die
+Lies **alle** `Kurse/<Fach>/work/cache/text/KL_*.md` (meist klein). Die
 Zusammenfassung/Themenliste des Dozenten (oft `Zusammenfassung*`, `Themen*`) ist
 das stärkste Einzelsignal, weil sie Themen und Aufgabentypen direkt nennt.
 
-Ein wichtiger Sonderfall: Ein PDF in `sources/slides/`, dessen Name sowohl
+Ein wichtiger Sonderfall: Ein PDF in `Vorlesung/`, dessen Name sowohl
 „Zusammenfassung" als auch „Klausur" enthält, liegt technisch im Folienordner, ist
 aber als Klausur-Zusammenfassung zu behandeln. Lies die Datei vollständig.
 Übernimm jede Themenliste einzeln, jede Beispielaufgabe mit Aufgabenform und
@@ -224,7 +224,7 @@ nötigem Vorwissen in die Aufgaben-Liste. `lernblatt extract` ordnet diese Datei
 als `KL_*.md` ein, damit sie im Graphen als Klausurquelle zählt. Prüfe, dass sie
 unter `cache/text/KL_*.md` auftaucht.
 
-Schreib dabei eine **Aufgaben-Liste** nach `data/<Fach>/work/analyses/aufgaben.md`, je Aufgabe:
+Schreib dabei eine **Aufgaben-Liste** nach `Kurse/<Fach>/work/analyses/aufgaben.md`, je Aufgabe:
 `Art (Transfer/Wissen) | Form | gefragtes Thema | Vorwissen zum Lösen`.
 Formen: rechnen, Query schreiben, modellieren, Definition, erklären, Multiple
 Choice, Auflistung, Grafik zeichnen oder beschriften. Die Spalte *Vorwissen* ist wichtiger als
@@ -291,7 +291,7 @@ Das ist der Normalfall bei neuen Kursen. Dann:
 
 ### 4. Übungsaufgaben auswerten (Signal 2)
 Dasselbe für `UE_*.md`: welche Aufgabe fragt welches Thema, was braucht man zum
-Lösen. Ist `sources/exercises/` leer, notiere das und stütze dich auf Signal 1.
+Lösen. Ist `Uebungen/` leer, notiere das und stütze dich auf Signal 1.
 Übungsaufgaben sagen die Transfer-Aufgaben der Klausur oft direkt vorher.
 
 ### 5. Folien-Titel zu Themen verdichten + `terms.txt` schreiben
@@ -304,7 +304,7 @@ Starter erzeugen, dann von Hand verdichten:
 ```bash
 uv run lernblatt graph "<Fach>" --init
 ```
-Das schreibt `data/<Fach>/work/planning/terms.txt` mit den Roh-Titeln (in einem Testkurs
+Das schreibt `Kurse/<Fach>/work/planning/terms.txt` mit den Roh-Titeln (in einem Testkurs
 326, davon ist der Großteil Müll). Kürze auf ~20–50 echte Themen, bei einem durchgehend
 markierten Kurs auch mehr, und gib je Thema die
 **Suchwörter** an — Synonyme, englische Begriffe, Abkürzungen, typische
@@ -326,7 +326,7 @@ für 0-Treffer-Themen in Schritt 6.
 ```bash
 uv run lernblatt graph "<Fach>"
 ```
-Schreibt `data/<Fach>/work/cache/graph.md`: je Thema die Treffer in KL/UE/VL, den **Grad**
+Schreibt `Kurse/<Fach>/work/cache/graph.md`: je Thema die Treffer in KL/UE/VL, den **Grad**
 und die stärksten Nachbarn. Zwei Themen auf derselben Seite = eine Kante,
 gewichtet nach Quelle (Klausur 3, Übung 2, Folien 1). Hoher Grad = das Thema
 taucht überall zusammen mit anderen auf, ist also Träger des Stoffs.
@@ -341,7 +341,7 @@ in Schritt 8 gebraucht werden:
 
 - **Umfangs-Budget** — Folien-Themen gesamt, Ziel-Seitenzahl und daraus „rund N
   Themen mit `rein`". Die Seitenzahl kommt aus dem eigenen Beispiel-Lernblatt
-  (`Lernblatt*.pdf` unter `data/<Fach>/sources/`), sonst aus einer Schätzung (1 Blattseite je 10 Folien-Themen).
+  (`Lernblatt*.pdf` unter `Kurse/<Fach>/`), sonst aus einer Schätzung (1 Blattseite je 10 Folien-Themen).
   Unter rund 20 Themen sagen Budget und Grad nichts aus. Dann entscheiden Markierungen und Aufgaben.
 - **stumme Decks** — Foliensätze, in denen kein einziges Thema aus `terms.txt`
   trifft. Fast immer fehlen Suchwörter oder ein ganzer Foliensatz wurde beim
@@ -389,7 +389,7 @@ fachfremdes Bild oder Beispiel-Datensatz) und gib das Ergebnis als eigenen Block
 mit Rang `Bonus` aus — zuletzt lernen, Aufwand klein halten.
 
 ### 8. Relevanz-Tabelle ausgeben
-Schreibe `data/<Fach>/work/planning/themenliste.md` und lege sie dem Nutzer vor. Aufbau der Datei:
+Schreibe `Kurse/<Fach>/work/planning/themenliste.md` und lege sie dem Nutzer vor. Aufbau der Datei:
 
 1. `Freigabe: offen`. Nach der Freigabe steht dort, wer sie wann erteilt hat.
 2. `## Quellenlage` und die Rechnung zum Budget.
@@ -496,8 +496,8 @@ Bitte den Nutzer explizit um Freigabe: streichen, ergänzen, Rang ändern, `opti
 hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
 
 ## Gotchas
-- **Quellenpfad:** Kursmaterial liegt in `data/<Fach>/sources/`. Das Layout steht
-  in `data/README.md`.
+- **Quellenpfad:** Kursmaterial liegt in `Kurse/<Fach>/`. Das Layout steht
+  in `Kurse/README.md`.
 - **PowerShell-Variablen überleben nicht** zwischen Tool-Aufrufen → jedes Skript
   macht alles in einem Lauf.
 - Der pdf-inspector-Erstpass bleibt schnell. OCR kostet nur auf Problemseiten und bei Bildern Zeit.
@@ -511,8 +511,8 @@ hochstufen. Die freigegebene Datei ist der Input für `lernblatt-generator`.
   die `VL_*.md` am Stück.
 - Parser liefern Kandidaten. Das Sprachmodell entscheidet weiterhin,
   was relevant ist, welcher Ausschnitt passt und ob der fertige Crop verständlich ist.
-- **`data/<Fach>/work/cache/` ist wegwerfbar.** `work/planning/`, `work/analyses/` und `work/build/`
-  bleiben erhalten. Das vollständige Layout steht in `data/README.md`.
+- **`Kurse/<Fach>/work/cache/` ist wegwerfbar.** `work/planning/`, `work/analyses/` und `work/build/`
+  bleiben erhalten. Das vollständige Layout steht in `Kurse/README.md`.
   `--init` überschreibt `terms.txt` nicht.
 - **Nie ganze `cache/text/VL_*.md` in den Context laden** — in einem Testkurs 505 KB.
   Dafür gibt es `slide_titles.txt` und `graph.md`. `KL_*`/`UE_*` sind klein genug.

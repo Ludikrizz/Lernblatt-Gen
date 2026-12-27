@@ -180,7 +180,7 @@ def cli(argv):
     if "--selftest" in argv:
         _selftest()
     elif not a:
-        sys.exit('Ordner noetig, z.B. lernblatt check "data/Mein Fach/output/bilder"')
+        sys.exit('Ordner noetig, z.B. lernblatt check "Kurse/Mein Fach/output/bilder"')
     elif a[0].lower().endswith((".html", ".htm")):
         dubletten.main(a[0])
         herkunft.main(a[0])

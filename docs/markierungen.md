@@ -6,7 +6,7 @@ einem Menschen, der in der Vorlesung saß, und nicht aus einer Wortzählung.
 Klausur, Übung und Kopplungs-Graph stehen dahinter.
 
 Gelesen werden sie mit
-`uv run lernblatt annots "<Fach>"` → `data/<Fach>/work/cache/markierungen.md`.
+`uv run lernblatt annots "<Fach>"` → `Kurse/<Fach>/work/cache/markierungen.md`.
 Echte Markierungen liegen in der Annotations-Ebene des PDFs. Der Textpass von
 `pdf-inspector` gibt sie nicht aus. **Verlass dich trotzdem nicht darauf, dass ein
 Extrakt frei von Notizen ist:** Der OCR-Fallback liest die gerenderte Seite, und bei
@@ -264,7 +264,7 @@ Drei Rechtecke je Kasten, und die Reihenfolge ist die Rangfolge:
 ## Der private Seitenindex
 
 `lernblatt extract` schreibt neben jedes Markdown einen Index nach
-`data/<Fach>/work/cache/regions/<Präfix>_<Datei>.json`. Er belegt, woher ein Wort
+`Kurse/<Fach>/work/cache/regions/<Präfix>_<Datei>.json`. Er belegt, woher ein Wort
 stammt. Das Markdown selbst bleibt unverändert. **Der Index ist nur für die Prüfung
 durch den Agenten da. Nichts daraus kommt ins Lernblatt**, auch keine Seitenzahl,
 kein Dateiname und keine Kennung.

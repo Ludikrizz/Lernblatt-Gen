@@ -1,15 +1,18 @@
-# `data/`: Kursdaten pro Fach
+# `Kurse/`: Kursdaten pro Fach
 
-Jedes Fach hat einen eigenen Ordner `data/<Fach>/`. Git ignoriert alles in
-`data/` außer dieser Datei, weil Kursmaterial urheberrechtlich geschützt ist.
+Jedes Fach hat einen eigenen Ordner `Kurse/<Fach>/`. Git ignoriert alles
+hier außer dieser Datei und dem leeren `Beispielkurs/`, weil Kursmaterial urheberrechtlich
+geschützt ist.
+
+**Neues Fach:** Kopiere `Beispielkurs/`, gib der Kopie den Namen deines Fachs und leg deine PDFs
+in die 3 Ordner. `work/` und `output/` entstehen von selbst.
 
 ```text
-data/<Fach>/
-  sources/                 Kursmaterial, unverändert
-    slides/                Vorlesungsfolien (Präfix VL)
-    exercises/             Übungen und Lösungen (Präfix UE)
-    exams/                 Alt- und Probeklausuren (Präfix KL)
-    Syllabus.txt           Kursüberblick, optional
+Kurse/<Fach>/
+  Vorlesung/               Vorlesungsfolien (Präfix VL)
+  Uebungen/                Übungen und Lösungen (Präfix UE)
+  Klausuren/               Alt- und Probeklausuren (Präfix KL), optional
+  Syllabus.txt             Kursüberblick, optional
   work/                    Arbeitsdaten der Pipeline
     planning/              manuell gepflegt und freigegeben
       terms.txt            Suchbegriffe für den Themengraphen
@@ -39,7 +42,7 @@ data/<Fach>/
 
 ## Regeln
 
-1. Lege Kursmaterial unter `sources/` ab. Ändere es nicht.
+1. Lege Kursmaterial unter `Vorlesung/`, `Uebungen/` und `Klausuren/` ab. Agenten ändern es nicht.
 2. Speichere Nutzerfreigaben und manuelle Suchbegriffe unter `work/planning/`.
 3. Speichere dauerhafte Befunde und Aufgabeninventare unter `work/analyses/`.
 4. Speichere ausführbare Generatorquellen unter `work/build/`.
@@ -47,8 +50,8 @@ data/<Fach>/
 
 Fertige Lernblätter liegen unter `output/`, nie unter `work/`.
 
-Liegen unter `sources/` nur PDFs ohne Unterordner, gelten sie als Folien. Das
+Liegen im Fachordner nur PDFs ohne diese Unterordner, gelten sie als Folien. Das
 hilft bei einem laufenden Kurs, dessen Material noch nicht sortiert ist.
 
 `LERNBLATT_ROOT` setzt eine andere Projektwurzel. Die Kursdaten liegen dann unter
-`$LERNBLATT_ROOT/data/<Fach>/`.
+`$LERNBLATT_ROOT/Kurse/<Fach>/`.

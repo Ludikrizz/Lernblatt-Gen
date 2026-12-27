@@ -125,7 +125,7 @@ lb.tabelle(
     [["Klassifikation", "überwacht"]],
 )  #   lb.img_tag(...) setzt ein Bild rein
 lb.pic("VL03-17_annot.png", anteil=0.8)
-lb.save("data/<Fach>/output/Lernblatt_<Fach>.html")
+lb.save("Kurse/<Fach>/output/Lernblatt_<Fach>.html")
 ```
 ### Drei Längen aus einem Skript
 Was die Längen inhaltlich unterscheidet, steht in `style-guide.md`, Abschnitt 2.
@@ -200,7 +200,7 @@ sonst driftet der Stil auseinander. `pic(hinweis="…")` setzt eine Caption und 
 nur für Grafiken gedacht, die **nicht** von den Folien stammen.
 
 ## Sichtprüfung
-`uv run lernblatt check "data/<Fach>/output/Lernblatt_<Fach>.html"` meldet:
+`uv run lernblatt check "Kurse/<Fach>/output/Lernblatt_<Fach>.html"` meldet:
 
 | Meldung | Bedeutung |
 |---|---|

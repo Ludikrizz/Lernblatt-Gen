@@ -1,6 +1,6 @@
 """Findet Text, der schon in einem Folien-Crop steht und als HTML wiederholt wird.
 
-    lernblatt check "data/<Fach>/output/Lernblatt_<Fach>.html"
+    lernblatt check "Kurse/<Fach>/output/Lernblatt_<Fach>.html"
 
 `lernblatt crop` merkt sich je Bild die lesbaren Folienwörter unter work/cache/crops/.
 Diese Nachweise sind privat und kommen nie ins Lernblatt. Verglichen wird nur innerhalb

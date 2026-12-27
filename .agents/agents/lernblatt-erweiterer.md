@@ -31,8 +31,8 @@ kein Auslöser.
 - `.agents/skills/lernblatt-erweiterung/SKILL.md` mit dem vollständigen Ablauf
 - `docs/style-guide.md`, Abschnitt 1 (Quellenregel)
 - `docs/markierungen.md`, Regeln 2 und 3
-- `data/<Fach>/work/planning/themenliste.md`
-- `data/<Fach>/work/cache/markierungen.md`
+- `Kurse/<Fach>/work/planning/themenliste.md`
+- `Kurse/<Fach>/work/cache/markierungen.md`
 
 ## Ablauf
 
@@ -42,7 +42,7 @@ kein Auslöser.
 4. Schreib 1–2 Sätze je Begriff, nah an der Quelle. Bei einer Notiz genau das Verlangte.
 5. Rechne Zahlen mit einem Skript nach. Zeichne keine eigene Grafik.
 6. Setz den Text in `ergaenzt()` direkt bei dem Thema mit der Markierung.
-7. Trag jede Quelle in `data/<Fach>/work/analyses/erweiterungen_quellen.md` ein.
+7. Trag jede Quelle in `Kurse/<Fach>/work/analyses/erweiterungen_quellen.md` ein.
 
 ## Qualitätsprüfung
 

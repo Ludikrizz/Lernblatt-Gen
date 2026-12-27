@@ -17,7 +17,7 @@ GRAFIK = "60,150,400,300"
 def kurs(tmp_path, monkeypatch, capsys):
     """Ein Diagramm mit nativem und eingebranntem Label, dazu Satz und Bildunterschrift."""
     monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
-    folien = tmp_path / "data" / "Probe" / "sources" / "slides"
+    folien = tmp_path / "Kurse" / "Probe" / "Vorlesung"
     folien.mkdir(parents=True)
     with fitz.open() as bild:
         p = bild.new_page(width=150, height=60)
@@ -164,7 +164,7 @@ def test_a_needless_reason_is_named(kurs, capsys):
 
 def test_a_real_hyphen_at_the_line_end_and_a_label_beside_the_text(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
-    folien = tmp_path / "data" / "Probe" / "sources" / "slides"
+    folien = tmp_path / "Kurse" / "Probe" / "Vorlesung"
     folien.mkdir(parents=True)
     with fitz.open() as doc:
         page = doc.new_page(width=600, height=400)
@@ -189,7 +189,7 @@ def test_a_real_hyphen_at_the_line_end_and_a_label_beside_the_text(tmp_path, mon
 def _deck(tmp_path, monkeypatch, zeilen, *kaesten):
     """Eine Folie mit `zeilen` als [(y, Text)] und Kästen."""
     monkeypatch.setenv("LERNBLATT_ROOT", str(tmp_path))
-    folien = tmp_path / "data" / "Probe" / "sources" / "slides"
+    folien = tmp_path / "Kurse" / "Probe" / "Vorlesung"
     folien.mkdir(parents=True)
     with fitz.open() as doc:
         page = doc.new_page(width=600, height=400)

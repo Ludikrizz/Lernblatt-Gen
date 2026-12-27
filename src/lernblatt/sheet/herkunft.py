@@ -1,6 +1,6 @@
 """Findet Sätze im Lernblatt, die nicht aus den Folien stammen.
 
-    lernblatt check "data/<Fach>/output/Lernblatt_<Fach>.html"
+    lernblatt check "Kurse/<Fach>/output/Lernblatt_<Fach>.html"
 
 Die Folien sind die einzige Quelle des Lernblatts. Eigener oder recherchierter Text darf
 nur in einem Kasten `ergaenzt()` stehen, und den verlangt ein Textmarker oder eine Notiz.

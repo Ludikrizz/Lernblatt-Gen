@@ -30,9 +30,9 @@ Zusätze, die der Nutzer durch eine Markierung verlangt. Verbindlich ist die Que
 
 ## Eingaben
 
-1. `data/<Fach>/work/planning/themenliste.md` mit den freigegebenen Aufträgen
-2. `data/<Fach>/work/cache/markierungen.md` mit Wortlaut, Seite und Ziel
-3. `data/<Fach>/work/cache/text/` für die Suche auf den Folien
+1. `Kurse/<Fach>/work/planning/themenliste.md` mit den freigegebenen Aufträgen
+2. `Kurse/<Fach>/work/cache/markierungen.md` mit Wortlaut, Seite und Ziel
+3. `Kurse/<Fach>/work/cache/text/` für die Suche auf den Folien
 4. `docs/markierungen.md`, Regeln 2 und 3
 
 ## Ablauf je Auftrag
@@ -48,7 +48,7 @@ Zusätze, die der Nutzer durch eine Markierung verlangt. Verbindlich ist die Que
 4. **Knapp schreiben.** 1–2 Sätze je Begriff, nah an der Quelle und mit den Bezeichnungen der
    Folien. Beispiele und Zahlen stammen aus der Quelle. Verlangt die Notiz eine Rechnung,
    rechne sie mit einem Skript nach.
-5. **Quelle eintragen** in `data/<Fach>/work/analyses/erweiterungen_quellen.md`:
+5. **Quelle eintragen** in `Kurse/<Fach>/work/analyses/erweiterungen_quellen.md`:
    `Begriff | Deck und Seite | Auslöser | URL | belegte Aussage`.
 
 Findest du keine verlässliche Quelle, lass den Zusatz weg und nenn ihn dem Nutzer. Schreib nie
@@ -76,5 +76,5 @@ with lb.ergaenzt("Faltung"):  # 08 p9, gelber Textmarker
 - Jeder gelbe Begriff und jeder Auftrag ist beantwortet oder dem Nutzer als offen genannt.
 - Jeder `ergaenzt()`-Kasten hat einen Auslöser und eine Zeile im Ledger.
 - Kein Kasten steht ohne Auftrag im Lernblatt.
-- `uv run lernblatt check "data/<Fach>/output/<datei>.html"` meldet kein `EIGENTEXT`, das nicht
+- `uv run lernblatt check "Kurse/<Fach>/output/<datei>.html"` meldet kein `EIGENTEXT`, das nicht
   auf der Folie in einem Bild oder als Formel steht.
