@@ -28,12 +28,6 @@ cd Lernblatt-Gen
 
 ### 2. Fach anlegen
 
-Kopier die Vorlage und gib ihr den Namen deines Fachs:
-
-```bash
-cp -r Kurse/Beispielkurs Kurse/Datenbanken
-```
-
 Leg deine PDFs in die 3 Ordner:
 
 ```text
@@ -42,8 +36,6 @@ Kurse/Datenbanken/
   Uebungen/     Übungsblätter und Lösungen, optional
   Klausuren/    Altklausuren und Probeklausuren, optional
 ```
-
-Gelesen werden nur PDFs direkt in diesen Ordnern. Exportiere PowerPoint und Word vorher als PDF.
 
 ### 3. Folien markieren (empfohlen)
 
