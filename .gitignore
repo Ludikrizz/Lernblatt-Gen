@@ -14,6 +14,9 @@ Kurse/Beispielkurs/*/*
 # Fertige Lernblätter enthalten Folienbilder.
 /output/*
 !/output/.gitkeep
+# Demo: eigene Kopie von Folien und ihr Lernblatt.
+/Demo/Kurse/
+/Demo/output/
 # Früherer Ort der Kursdaten. Bleibt gesperrt, falls dort noch Material liegt.
 /data/
 
