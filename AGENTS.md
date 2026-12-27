@@ -11,6 +11,15 @@ gelber Textmarker oder eine Notiz des Nutzers es verlangt. Dieser Zusatz kommt a
 Websuche, steht in `ergaenzt()` und hat eine Quelle in
 `work/analyses/erweiterungen_quellen.md`. Verbindlich: `docs/style-guide.md`, Abschnitt 1.
 
+## Referenzbeispiel: zuerst lesen
+
+`Beispiel/` zeigt an 9 Folien den ganzen Weg: Folien mit Markierungen, Themenliste, Quellen,
+Build-Skript und die fertigen Seiten. **Lies `Beispiel/README.md` vor jeder Arbeit an einem Fach.**
+Lies dazu `Beispiel/themenliste.md` vor einer Themenliste und `Beispiel/build_lernblatt.py` vor
+einer Ergänzung, einem Bau oder einer Prüfung. Halte dich an diese Form.
+Kannst du Bilder lesen, sieh dir auch `folien.png` und die `blatt-*.png` dort an. Übernimm nie den
+Inhalt. Gib einem Subagenten diesen Hinweis mit.
+
 ## Skills und Rollen für jeden Agenten
 
 Alles für Agenten liegt in `.agents/`, unabhängig vom Modell und vom Werkzeug. Das gilt auch für
@@ -24,7 +33,7 @@ Claude Code, das diesen Ordner nicht selbst durchsucht. Es gibt keine Kopien in 
 | `lernblatt` | **Start.** Neues Fach unter `Kurse/` oder ein Fach fortsetzen | Fach | führt durch alle Stufen bis zum fertigen Blatt |
 | `themen-analyse` | Stufe 1: neues Fach oder neues Material | Fach | `work/planning/themenliste.md` zur Freigabe |
 | `lernblatt-erweiterung` | Stufe 2: gelber Textmarker oder Notiz verlangt mehr als den Folientext | Fach | belegte Zusätze und `work/analyses/erweiterungen_quellen.md` |
-| `lernblatt-generator` | Stufe 3: Blatt bauen, fortschreiben, korrigieren, andere Länge | Fach, optional Länge | HTML und Bilder unter `output/` |
+| `lernblatt-generator` | Stufe 3: Blatt bauen, fortschreiben, korrigieren, andere Länge | Fach, optional Länge | HTML und Bilder unter `output/<Fach>/` |
 
 So nutzt du einen Skill:
 
@@ -66,13 +75,14 @@ src/lernblatt/            Python-Paket mit der Kommandozeile `lernblatt`
   analysis/               extract, annotations, prompts, regions, visuell, graph (Themenanalyse)
   sheet/                  slides, render, annotate, html (Bau), check, abdeckung, dubletten, herkunft, offen, druckbild (Prüfung)
 tests/                    pytest: Selbsttests und CLI
-Kurse/<Fach>/              Kursdaten, nicht im Git (Layout: Kurse/README.md)
+Kurse/<Fach>/             Kursdaten, nicht im Git (Layout: Kurse/README.md)
   Vorlesung/              Folien, legt der Nutzer ab
   Uebungen/               Übungen und Lösungen, legt der Nutzer ab
   Klausuren/              Alt- und Probeklausuren, legt der Nutzer ab
   work/                   planning/, analyses/, build/, cache/
-  output/                 fertige Lernblätter, Bilder unter output/bilder/
+output/<Fach>/            fertige Lernblätter und bilder/, nicht im Git
 docs/                     Design-, Inhalts- und Prozessdokumentation
+Beispiel/                 Referenzbeispiel: Eingabe, Zwischenstände, Ausgabe
 .agents/skills/           Projekt-Skills, Start: lernblatt
 .agents/agents/           Rollen für Subagenten
 scratch/                  temporäre Skripte und Renderprüfungen, nicht im Git
@@ -104,6 +114,7 @@ uv add <paket>             # neue Abhängigkeit, aktualisiert uv.lock
   `%PROGRAMFILES%/Tesseract-OCR/tessdata`.
 - Das Paket findet die Projektwurzel selbst über `pyproject.toml` und diese
   `AGENTS.md`. `LERNBLATT_ROOT` überschreibt sie, wenn die Kursdaten woanders liegen.
+  Sie wirkt auf `<Fach>`. Pfade für `crop`, `check` und das Build-Skript gibst du dann ganz an.
 
 `Kurse/<Fach>/work/cache/` ist wegwerfbar. `planning/`, `analyses/` und `build/`
 bleiben erhalten.
@@ -149,7 +160,7 @@ Ersetze `<Fach>` durch den Ordnernamen unter `Kurse/`:
 uv run python "Kurse/<Fach>/work/build/build_lernblatt.py"
 ```
 
-Ein Build-Skript importiert den HTML-Builder aus dem Paket und schreibt nach `output/`:
+Ein Build-Skript importiert den HTML-Builder aus dem Paket und schreibt nach `output/<Fach>/`:
 
 ```python
 import sys
@@ -171,8 +182,8 @@ Ohne Argument entstehen `standard` und jede schon vorhandene Länge. Regeln je L
 `docs/style-guide.md`, Abschnitt 2.
 
 Die Builds schreiben die HTML-Dateien vollständig neu. Bilder liegen neben dem
-HTML unter `output/bilder/` und werden relativ verlinkt, nicht als Base64
-eingebettet. Die Schriften stehen daneben in `output/schriften.css`.
+HTML unter `output/<Fach>/bilder/` und werden relativ verlinkt, nicht als Base64
+eingebettet. Die Schriften stehen daneben in `schriften.css`.
 
 Ein `<mark>` im fertigen HTML ist ein Änderungswunsch des Nutzers. Der Bau bricht ab, bis
 er eingearbeitet ist. Ablauf: `docs/html-style-guide.md`.
@@ -180,7 +191,7 @@ er eingearbeitet ist. Ablauf: `docs/html-style-guide.md`.
 ## Crop-Workflow
 
 1. Die finale Animationsstufe der Folie bestimmen.
-2. Mit `lernblatt crop` nach `output/bilder/` rendern.
+2. Mit `lernblatt crop` nach `output/<Fach>/bilder/` rendern.
 3. Rechteckwarnungen prüfen und jeden Crop allein verständlich machen.
 4. `lernblatt check` über den vollständigen Bilderordner ausführen.
 5. Das HTML neu bauen und im Browser prüfen.
@@ -189,8 +200,8 @@ Beispiel mit Platzhaltern:
 
 ```bash
 uv run lernblatt crop --pdf "Kurse/<Fach>/Vorlesung/<datei>.pdf" \
-  --pages 1,2 --out "Kurse/<Fach>/output/bilder" --prefix VL01
-uv run lernblatt check "Kurse/<Fach>/output/bilder"
+  --pages 1,2 --out "output/<Fach>/bilder" --prefix VL01
+uv run lernblatt check "output/<Fach>/bilder"
 ```
 
 ## Prüfungen
@@ -207,7 +218,7 @@ uv run python -m py_compile "Kurse/<Fach>/work/build/build_lernblatt.py"
 Nach jedem Build zusätzlich prüfen:
 
 1. Alle referenzierten Bildpfade existieren.
-2. `uv run lernblatt check "Kurse/<Fach>/output/<datei>.html"` ausführen. Jedes `EIGENTEXT` ist
+2. `uv run lernblatt check "output/<Fach>/<datei>.html"` ausführen. Jedes `EIGENTEXT` ist
    behoben oder steht auf der Folie in einem Bild oder als Formel. `LEER` und `NEBEN` sind
    behoben oder begründet. `FEHLT` nennt Markierungen, die nicht im Blatt angekommen sind.
 3. HTML-Formeln verwenden `LernblattHTML.formel()` und natives MathML.
@@ -220,7 +231,7 @@ Für eine Browserprüfung kann die Projektwurzel temporär dienen:
 uv run python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Öffne danach `http://127.0.0.1:8765/Kurse/<Fach>/output/<datei>.html`. Beende den
+Öffne danach `http://127.0.0.1:8765/output/<Fach>/<datei>.html`. Beende den
 Server nach der Prüfung.
 
 ## Inhalts- und Stilregeln

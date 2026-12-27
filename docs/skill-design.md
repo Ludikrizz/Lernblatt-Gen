@@ -103,7 +103,7 @@ lokale Firecrawl-Instanz. Sie bleiben auf Themen aus Folien und Übungen begrenz
 |---|---|---|---|
 | `themen-analyse` | neues Fach oder neues Material | `work/planning/themenliste.md` | Themenliste, offene Aufträge, bei einem Kurs ohne Markierungen die Auswahlregel |
 | `lernblatt-erweiterung` | gelber Textmarker oder Notiz, die mehr verlangt | `ergaenzt()`-Texte und Quellenledger | mit der Themenliste |
-| `lernblatt-generator` | freigegebene Liste und Auftrag zum Bau | HTML und Bilder unter `output/` | Themen, die nicht in die gewünschte Länge passen |
+| `lernblatt-generator` | freigegebene Liste und Auftrag zum Bau | HTML und Bilder unter `output/<Fach>/` | Themen, die nicht in die gewünschte Länge passen |
 
 ## Annahmen, die aus Testkursen stammen
 

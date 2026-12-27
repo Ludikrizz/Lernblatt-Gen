@@ -15,7 +15,8 @@ Aufruf: Der Nutzer nennt einen Ordner unter `Kurse/`, zum Beispiel `lernblatt Da
 das Fach, zeig die Ordner unter `Kurse/` und frag. `Beispielkurs` ist nur die leere Vorlage.
 
 Dieser Skill steuert nur den Ablauf. Die Regeln stehen in `AGENTS.md` und in den Skills der
-einzelnen Stufen. Lies jeden davon erst, wenn seine Stufe beginnt. Alle Befehle laufen aus der
+einzelnen Stufen. Lies jeden davon erst, wenn seine Stufe beginnt. Nur `Beispiel/README.md`
+liest du sofort: Dort siehst du an einem Beispiel, was am Ende herauskommen soll. Alle Befehle laufen aus der
 Projektwurzel, dem Ordner mit `AGENTS.md`.
 
 ## 1. Einrichten
@@ -54,12 +55,12 @@ Der Nutzer legt sein Material selbst ab:
 
 Nimm die erste Zeile, die zutrifft:
 
-| Stand unter `Kurse/<Fach>/` | Weiter mit |
+| Stand des Fachs | Weiter mit |
 |---|---|
 | kein PDF unter `Vorlesung/` | Schritt 2 |
 | keine `work/planning/themenliste.md` oder neues Material | Schritt 4 |
 | Themenliste ohne erteilte Freigabe | Freigabe in Schritt 4 |
-| Freigabe da, kein HTML unter `output/` | Schritt 5 |
+| Freigabe da, kein HTML unter `output/<Fach>/` | Schritt 5 |
 | HTML mit offenem `<mark>` | Korrekturen nach `docs/html-style-guide.md` |
 | fertiges HTML | frag, was der Nutzer ändern will |
 

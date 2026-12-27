@@ -25,6 +25,10 @@ Layout-Spez: `docs/html-style-guide.md`. Inhaltliche Stil-Spez: `docs/style-guid
 renderst.**
 Ground Truth = Vorlesungsfolien; die alten Lernblätter sind nur Stil-Referenz.
 
+**Lies zuerst `Beispiel/README.md` und `Beispiel/build_lernblatt.py`.** Sie zeigen für
+jede Art von Folie den richtigen Baustein und das fertige Blatt. Dein Build-Skript sieht genauso
+aus. Sieh dir `Beispiel/blatt-standard-1.png` an, wenn du Bilder lesen kannst.
+
 ## Quellenregel: nur Folientext
 **Schreib keinen eigenen Text.** Keine Zusammenfassung, kein Merksatz, keine Erklärung, kein
 eigenes Beispiel, keine eigene Rechnung, kein „typischer Fehler“. Das gilt auch, wenn der Satz
@@ -252,6 +256,8 @@ neu ausgeführt, statt die HTML anzufassen. Gliedere es mit Kommentar-Zeilen je
 Vorlesung (`# --- Deck 07: Clustering`), damit die Einfügestelle beim Erweitern
 ohne Suchen zu finden ist.
 
+Das Muster ist `Beispiel/build_lernblatt.py`. Das Gerüst:
+
 ```python
 import sys
 
@@ -259,22 +265,10 @@ from lernblatt.sheet.html import baue
 
 
 def inhalt(lb):
-    lb.h_deck("03 Lineare Regression")  # Foliensatz-Trenner
-    lb.h_topic("Kleinste Quadrate")  # Folientitel 1:1
-    lb.para("Gesucht ist die Gerade mit der kleinsten <b>Summe der quadrierten Residuen</b>.")
-    lb.formel("<mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow>", "x gleich 1")
-    lb.glossar("Residuum", "Abstand zwischen Messwert und Vorhersage.")
-    with lb.fuer("standard", "ausfuehrlich"):  # fehlt in kurz
-        lb.sublabel("Modellannahmen:")
-        lb.bullet("offenes Format (CSV statt Excel).", color="red")
-        with lb.beispiel("Gerade durch drei Punkte"):  # Beispiel der Folie, grüner Kasten
-            lb.pic("VL03-11.png", anteil=0.62)  # so breit wie auf der Folie
-        with lb.neben("VL03-12.png", 0.35):  # schmales Bild rechts, sein Text links
-            lb.bullet("…Folientext zum Bild…")
-    lb.tabelle(["Verfahren", "Paradigma"], [["Klassifikation", "überwacht"]])
-    with lb.ergaenzt("Residuum"):  # 03 p11, gelber Textmarker, Quelle im Ledger
-        lb.para("…belegte Definition…")
-    lb.auftrag("03_Regression p11 m2")  # Einbauort für `lernblatt check`, steht nicht im Blatt
+    # --- Deck 04: Caches
+    lb.h_deck("04 Caches")
+    lb.h_topic("Grundbegriffe")  # p2 m1
+    ...
 
 
 baue("<Fach>", inhalt, sys.argv[1:])  # z.B. `... build_lernblatt.py kurz standard`
@@ -287,7 +281,7 @@ Testlauf hatte ein Kurs mit zweiter Liste 74 geklebte, gekürzte oder falsch zug
 Kurs ohne sie keinen.
 
 Methoden: `h_deck`, `h_topic`, `sublabel`, `para`, `formel(mathml,aria)`,
-`glossar(term,def)`, `bullet(text,color="red")`, `akzent`, `tabelle(kopf,zeilen)`, `img_tag` (Bild in
+`glossar(term,def)`, `bullet(text,color="red",unter=[…])` (Unterpunkte, auch verschachtelt), `akzent`, `tabelle(kopf,zeilen,zeilentitel=True)`, `img_tag` (Bild in
 einer Tabellenzelle), `raw` (inline-SVG), `pic(fname,anteil=,width=,hinweis=)`,
 `with neben(fname,anteil):`, `with beispiel(titel):`, `with ergaenzt(titel):`, `fuer(*längen)`,
 `auftrag("<Deck> p<Seite> <Kennung>")`, `weggelassen(ort, grund)`.
@@ -339,7 +333,8 @@ Sieh das HTML danach im Browser oder als Headless-Screenshot an:
 - sind Formeln MathML und sind Zeilenabstände kompakt?
 - sitzen die Crops, ist ein Bild zu groß geraten, schneidet ein Crop Beschriftung ab?
 
-Mach die Sichtprüfung und `lernblatt check` für jede gebaute Länge.
+Vergleich die Seiten mit `Beispiel/blatt-*.png`. Mach die Sichtprüfung und
+`lernblatt check` für jede gebaute Länge.
 
 Lass das Blatt danach von `lernblatt-reviewer` (`.agents/agents/`) prüfen, nicht von dem Agenten, der es gebaut hat.
 Im Testlauf mit 2 Kursen fand diese Prüfung eine falsche Antwort, die keine Meldung zeigte.
@@ -359,7 +354,7 @@ wird nicht angeboten.
   nach `bilder/`; die Datei bleibt bei ~13 KB statt 631 KB. `save(bundle=True)`
   erzeugt die Ein-Datei-Fassung zum Verschicken — die dann auch niemand mehr öffnet
   außer einem Browser.
-- **Rendere nach `<Ausgabeordner>/bilder/`** (`Kurse/<Fach>/output/bilder/`), nicht
+- **Rendere nach `<Ausgabeordner>/bilder/`** (`output/<Fach>/bilder/`), nicht
   nach `work/`. Die Bilder
   gehören zum Artefakt und ziehen mit ihm um.
 - Für die Sichtprüfung reicht ein Screenshot bei reduzierter Größe. Ein
@@ -380,5 +375,5 @@ wird nicht angeboten.
   `.html` lässt sich daraus jederzeit neu erzeugen, umgekehrt nicht. Schreib die
   benutzten `--rect`-Werte als Kommentar hinein, sonst weiß nächste Woche niemand
   mehr, welcher Ausschnitt gerendert wurde.
-- Referenz-Output eines Fachs: `Kurse/<Fach>/output/` +
+- Referenz-Output eines Fachs: `output/<Fach>/` +
   `Kurse/<Fach>/work/build/build_lernblatt.py`.

@@ -1,6 +1,6 @@
 """Findet Überschriften, Labels und Sätze im Lernblatt, denen ihre Fortsetzung fehlt.
 
-    lernblatt check "Kurse/<Fach>/output/Lernblatt_<Fach>.html"
+    lernblatt check "output/<Fach>/Lernblatt_<Fach>.html"
 
 Das passiert vor allem in `kurz`, wenn eine Unterliste oder ein Bild wegfällt, aber der
 Satz davor („Vorteile:“, „in Abhängigkeit von“) stehen bleibt.

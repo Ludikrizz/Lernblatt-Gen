@@ -341,3 +341,12 @@ def test_a_line_that_is_only_touched_is_no_cut_but_a_split_paragraph_is():
         assert zerschnitten(page, nur_beruehrt) == []
         geteilt = fitz.Rect(90, 100, 300, zeilen[1][0].y0)
         assert "Textblock nur zu" in zerschnitten(page, geteilt)[0]
+
+
+def test_a_course_without_images_passes_but_a_wrong_path_does_not(tmp_path, capsys):
+    from lernblatt.cli import main
+
+    main(["check", str(tmp_path / "bilder")])
+    assert "nichts zu prüfen" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="Ordner fehlt"):
+        main(["check", str(tmp_path / "tippfehler" / "bilder")])

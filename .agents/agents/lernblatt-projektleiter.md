@@ -28,7 +28,7 @@ Arbeite als enger, prüfbarer Ablauf statt als freie Zusammenfassung.
 1. Lies `AGENTS.md` und bei jeder Inhaltsarbeit `docs/README.md`, danach die für den
    Schritt nötigen verlinkten Dokumente.
 2. Prüfe `Kurse/<Fach>/`, `work/planning/`, `work/analyses/`, `work/build/`
-   und `output/`.
+   und `output/<Fach>/`.
 3. Bestimme den Zustand: Material fehlt, Analyse fehlt, Freigabe fehlt, Bau fehlt
    oder Gegencheck steht an.
 4. Arbeite zuerst mit lokalen Extrakten und Markierungsberichten. Lade große PDFs

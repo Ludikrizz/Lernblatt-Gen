@@ -11,6 +11,9 @@ Kurse/Beispielkurs/*
 !Kurse/Beispielkurs/Klausuren/
 Kurse/Beispielkurs/*/*
 !Kurse/Beispielkurs/*/.gitkeep
+# Fertige Lernblätter enthalten Folienbilder.
+/output/*
+!/output/.gitkeep
 # Früherer Ort der Kursdaten. Bleibt gesperrt, falls dort noch Material liegt.
 /data/
 

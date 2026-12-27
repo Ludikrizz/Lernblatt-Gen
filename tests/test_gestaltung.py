@@ -151,3 +151,17 @@ def test_brackets_grow_only_around_tall_content():
     fest, hoch = re.findall(r"<math.*?</math>", lb.html(), re.S)
     assert re.findall(r'<mo stretchy="false">(.)</mo>', fest) == ["(", ")"]
     assert re.findall(r'<mo stretchy="false">(.)</mo>', hoch) == ["[", "]"]
+
+
+def test_bullets_nest_to_any_depth():
+    lb = LernblattHTML("T")
+    lb.bullet("Oben: a", unter=["Label: b", ("c", ["d"])])
+    assert body(lb).count('<ul class="text">') == 3
+    assert "<li><b>Label:</b> b</li><li>c<ul" in body(lb)
+
+
+def test_first_table_column_is_bold_only_with_row_titles():
+    lb = LernblattHTML("T")
+    lb.tabelle(["", "A"], [["Vorteil", "x"]])
+    lb.tabelle(["A", "B"], [["langer Text", "x"]], zeilentitel=False)
+    assert '<table class="lb titel">' in body(lb) and '<table class="lb">' in body(lb)

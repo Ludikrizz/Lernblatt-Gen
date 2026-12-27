@@ -3,6 +3,8 @@
 Projekt: automatische Lernblatt-Generierung pro Studienfach aus Vorlesungsfolien,
 Übungen und Klausuren, im Stil der eigenen Beispiel-Lernblätter.
 
+- **[Beispiel/](../Beispiel/README.md)** — **Referenzbeispiel**: 9 Folien mit Markierungen, Themenliste,
+  Build-Skript und fertige Seiten. Zuerst lesen.
 - [style-guide.md](style-guide.md) — fachunabhängige **inhaltliche** Stil-Spez. Abschnitt 1
   ist die **Quellenregel**: nur Folientext, Zusätze nur auf Verlangen und per Websuche.
 - [html-style-guide.md](html-style-guide.md) — **HTML-Layout** der Ausgabe (eine

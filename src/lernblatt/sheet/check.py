@@ -118,9 +118,13 @@ def befunde(pfad, streng=False):
 
 
 def main(ordner, streng=False):
-    bilder = sorted(n for n in os.listdir(ordner) if n.lower().endswith(".png"))
+    if not os.path.isdir(os.path.dirname(os.path.abspath(ordner))):
+        sys.exit(f"Ordner fehlt: {ordner}")
+    dateien = os.listdir(ordner) if os.path.isdir(ordner) else []
+    bilder = sorted(n for n in dateien if n.lower().endswith(".png"))
     if not bilder:
-        sys.exit(f"keine PNG in {ordner}")
+        print(f"Keine Bilder in {ordner}, nichts zu prüfen.")
+        return
     treffer = 0
     for n in bilder:
         b = befunde(os.path.join(ordner, n), streng)
@@ -180,7 +184,7 @@ def cli(argv):
     if "--selftest" in argv:
         _selftest()
     elif not a:
-        sys.exit('Ordner noetig, z.B. lernblatt check "Kurse/Mein Fach/output/bilder"')
+        sys.exit('Ordner noetig, z.B. lernblatt check "output/Mein Fach/bilder"')
     elif a[0].lower().endswith((".html", ".htm")):
         dubletten.main(a[0])
         herkunft.main(a[0])

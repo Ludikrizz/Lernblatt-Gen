@@ -283,7 +283,8 @@ Das ist der Normalfall bei neuen Kursen. Dann:
 - Signal 1 entfällt, Signal 2 (Übungen) wird das stärkste. Übungsaufgaben sagen die
   Transferaufgaben am zuverlässigsten vorher.
 - Rang ohne Klausur: `Sehr hoch` für den Stoff einer Übungsaufgabe und was man zum Lösen
-  braucht, `Hoch` für markierte Themen mit hohem Grad, sonst `Mittel`. Die Spalte `KL` entfällt.
+  braucht, `Hoch` für markierte Themen mit hohem Grad, sonst `Mittel`. Die Spalte `KL` entfällt,
+  ohne Übungen ebenso die Spalte `UE`.
 - Nach Aufgabenformen im Vorlesungsmaterial suchen: Folien mit „Aufgabe",
   „Beispiel", „Übung", durchgerechnete Beispiele, Klausurhinweis-Folien.
 - **Schreib in die Ausgabe, dass Signal 1 fehlt.** Der Nutzer soll wissen, worauf
@@ -342,7 +343,8 @@ in Schritt 8 gebraucht werden:
 - **Umfangs-Budget** — Folien-Themen gesamt, Ziel-Seitenzahl und daraus „rund N
   Themen mit `rein`". Die Seitenzahl kommt aus dem eigenen Beispiel-Lernblatt
   (`Lernblatt*.pdf` unter `Kurse/<Fach>/`), sonst aus einer Schätzung (1 Blattseite je 10 Folien-Themen).
-  Unter rund 20 Themen sagen Budget und Grad nichts aus. Dann entscheiden Markierungen und Aufgaben.
+  Unter rund 20 Themen sagen Budget und Grad nichts aus. Dann entscheiden Markierungen und Aufgaben,
+  die Budget-Rechnung und die Spalte `Grad` entfallen.
 - **stumme Decks** — Foliensätze, in denen kein einziges Thema aus `terms.txt`
   trifft. Fast immer fehlen Suchwörter oder ein ganzer Foliensatz wurde beim
   Verdichten übersehen. Reine Orga-Dateien (z.B. `00_Infos`) dürfen stumm bleiben.
@@ -389,7 +391,9 @@ fachfremdes Bild oder Beispiel-Datensatz) und gib das Ergebnis als eigenen Block
 mit Rang `Bonus` aus — zuletzt lernen, Aufwand klein halten.
 
 ### 8. Relevanz-Tabelle ausgeben
-Schreibe `Kurse/<Fach>/work/planning/themenliste.md` und lege sie dem Nutzer vor. Aufbau der Datei:
+Schreibe `Kurse/<Fach>/work/planning/themenliste.md` und lege sie dem Nutzer vor. Ein
+fertiges Muster ist `Beispiel/themenliste.md`, die Folien dazu erklärt
+`Beispiel/README.md`. Lies beide vorher. Aufbau der Datei:
 
 1. `Freigabe: offen`. Nach der Freigabe steht dort, wer sie wann erteilt hat.
 2. `## Quellenlage` und die Rechnung zum Budget.

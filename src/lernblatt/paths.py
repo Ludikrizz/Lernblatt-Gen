@@ -10,8 +10,11 @@ Alle Kursdaten liegen unter Kurse/<Fach>/ (nicht im Git):
     analyses/      dauerhafte Befunde und Aufgabeninventare.
     build/         reproduzierbare Generator- und Kapitelquellen.
     cache/         maschinell erzeugt. Löschen ist folgenlos.
-  output/          fertige Lernblätter, Probeklausuren
-    bilder/        gerenderte Folien-Crops, relativ verlinkt
+
+Fertige Lernblätter liegen unter output/<Fach>/, ebenfalls nicht im Git:
+
+  Lernblatt_<Fach>.html
+  bilder/          gerenderte Folien-Crops, relativ verlinkt
 
 Die Projektwurzel ist der erste Elternordner mit pyproject.toml und AGENTS.md.
 LERNBLATT_ROOT überschreibt sie, z.B. wenn Kursdaten außerhalb des Repos liegen.
@@ -44,13 +47,14 @@ def kursordner(fach):
 
 
 def fach_von(pfad):
-    """Fachname zu einem Pfad unter Kurse/<Fach>/, sonst None."""
-    basis = Path(root(), "Kurse").resolve()
-    try:
-        teile = Path(pfad).resolve().relative_to(basis).parts
-    except ValueError:
-        return None
-    return teile[0] if len(teile) > 1 else None
+    """Fachname zu einem Pfad unter Kurse/<Fach>/ oder output/<Fach>/, sonst None."""
+    pfad = Path(pfad).resolve()
+    for ordner in ("Kurse", "output"):
+        basis = Path(root(), ordner).resolve()
+        if pfad.is_relative_to(basis):
+            teile = pfad.relative_to(basis).parts
+            return teile[0] if len(teile) > 1 else None
+    return None
 
 
 def _anlegen(basis, teile):
@@ -70,8 +74,8 @@ def fest(fach, *teile):
 
 
 def ausgabe(fach, *teile):
-    """Pfad unter Kurse/<Fach>/output/. Legt den Ordner an."""
-    return _anlegen(f"{kursordner(fach)}/output", teile)
+    """Pfad unter output/<Fach>/. Legt den Ordner an."""
+    return _anlegen(f"{root()}/output/{fach}", teile)
 
 
 def prefix_fuer_datei(name, prefix):
@@ -116,8 +120,9 @@ def _selftest():
         try:
             assert cache("X", "text", "a.md").endswith("Kurse/X/work/cache/text/a.md")
             assert fest("X", "planning", "terms.txt").endswith("Kurse/X/work/planning/terms.txt")
-            assert ausgabe("X", "bilder", "a.png").endswith("Kurse/X/output/bilder/a.png")
+            assert ausgabe("X", "bilder", "a.png").endswith("/output/X/bilder/a.png")
             assert fach_von(ausgabe("X", "bilder", "a.png")) == "X"
+            assert fach_von(fest("X", "build", "a.py")) == "X"
             assert fach_von(f"{tmp}/a.png") is None
             assert quellen("X") == [], "ohne Quellordner keine Quellen"
             for u in ("Vorlesung", "Uebungen"):
@@ -131,7 +136,9 @@ def _selftest():
                 os.environ.pop("LERNBLATT_ROOT", None)
             else:
                 os.environ["LERNBLATT_ROOT"] = alt
-    print("selftest ok - Kurse/<Fach>/ mit Vorlesung/, Uebungen/, Klausuren/, work/, output/")
+    print(
+        "selftest ok - Kurse/<Fach>/ mit Vorlesung/, Uebungen/, Klausuren/, work/ und output/<Fach>/"
+    )
 
 
 if __name__ == "__main__":

@@ -45,8 +45,8 @@ jobs:
       # 1. Kein Kursmaterial und keine generierten Daten im Repo (Urheberrecht).
       - name: Repo-Hygiene
         run: |
-          bad=$(git ls-files | grep -E '^(Kurse|data|scratch)/' \
-                | grep -vE '^Kurse/README\.md$|^Kurse/Beispielkurs/[A-Za-z]+/\.gitkeep$|^scratch/\.gitkeep$' || true)
+          bad=$(git ls-files | grep -E '^(Kurse|data|output|scratch)/' \
+                | grep -vE '^Kurse/README\.md$|^Kurse/Beispielkurs/[A-Za-z]+/\.gitkeep$|^(output|scratch)/\.gitkeep$' || true)
           pdfs=$(git ls-files '*.pdf' '*.PDF' | grep -v '^tools/' || true)
           if [ -n "$bad$pdfs" ]; then
             echo "::error::Kursmaterial oder generierte Dateien im Commit:"
@@ -58,7 +58,7 @@ jobs:
       - name: Keine lokalen Projektpfade
         run: |
           if git ls-files 'src/*' 'tests/*' '.agents/*' \
-                          'AGENTS.md' 'docs/*' 'Kurse/*' \
+                          'AGENTS.md' 'docs/*' 'Kurse/*' 'Beispiel/*' \
              | xargs grep -nE '[A-Za-z]:/Studium|[A-Za-z]:\\Studium'; then
             echo "::error::Fester Projektpfad gefunden. lernblatt.paths oder relative Pfade nutzen."
             exit 1

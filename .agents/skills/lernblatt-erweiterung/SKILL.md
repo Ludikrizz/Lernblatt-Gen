@@ -19,6 +19,9 @@ Das Lernblatt besteht aus dem Wortlaut der Folien. Dieser Skill liefert die einz
 Zusätze, die der Nutzer durch eine Markierung verlangt. Verbindlich ist die Quellenregel in
 `docs/style-guide.md`, Abschnitt 1.
 
+Muster für Text und Ledger: `Beispiel/build_lernblatt.py` (p2 und p7) und
+`Beispiel/erweiterungen_quellen.md`. Die Erklärung dazu steht in `Beispiel/README.md`.
+
 ## Auslöser
 
 | Auslöser | Ergebnis |
@@ -76,5 +79,5 @@ with lb.ergaenzt("Faltung"):  # 08 p9, gelber Textmarker
 - Jeder gelbe Begriff und jeder Auftrag ist beantwortet oder dem Nutzer als offen genannt.
 - Jeder `ergaenzt()`-Kasten hat einen Auslöser und eine Zeile im Ledger.
 - Kein Kasten steht ohne Auftrag im Lernblatt.
-- `uv run lernblatt check "Kurse/<Fach>/output/<datei>.html"` meldet kein `EIGENTEXT`, das nicht
+- `uv run lernblatt check "output/<Fach>/<datei>.html"` meldet kein `EIGENTEXT`, das nicht
   auf der Folie in einem Bild oder als Formel steht.

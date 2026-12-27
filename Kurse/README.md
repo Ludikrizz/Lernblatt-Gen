@@ -5,7 +5,7 @@ hier außer dieser Datei und dem leeren `Beispielkurs/`, weil Kursmaterial urheb
 geschützt ist.
 
 **Neues Fach:** Kopiere `Beispielkurs/`, gib der Kopie den Namen deines Fachs und leg deine PDFs
-in die 3 Ordner. `work/` und `output/` entstehen von selbst.
+in die 3 Ordner. `work/` entsteht von selbst.
 
 ```text
 Kurse/<Fach>/
@@ -36,8 +36,6 @@ Kurse/<Fach>/
       markierungen.md      PDF-Markierungen (lernblatt annots)
       graph.md             Themengraph und Budget (lernblatt graph)
       review/              temporäre Render- und Sichtprüfungen
-  output/                  fertige Lernmaterialien
-    bilder/                Folien-Crops, relativ verlinkt
 ```
 
 ## Regeln
@@ -48,10 +46,10 @@ Kurse/<Fach>/
 4. Speichere ausführbare Generatorquellen unter `work/build/`.
 5. Speichere nur reproduzierbare Zwischenstände unter `work/cache/`.
 
-Fertige Lernblätter liegen unter `output/`, nie unter `work/`.
+Fertige Lernblätter liegen unter `output/<Fach>/` im Hauptordner, nie hier.
 
 Liegen im Fachordner nur PDFs ohne diese Unterordner, gelten sie als Folien. Das
 hilft bei einem laufenden Kurs, dessen Material noch nicht sortiert ist.
 
 `LERNBLATT_ROOT` setzt eine andere Projektwurzel. Die Kursdaten liegen dann unter
-`$LERNBLATT_ROOT/Kurse/<Fach>/`.
+`$LERNBLATT_ROOT/Kurse/<Fach>/`, die Lernblätter unter `$LERNBLATT_ROOT/output/<Fach>/`.

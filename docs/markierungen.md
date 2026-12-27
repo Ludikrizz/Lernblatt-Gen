@@ -65,7 +65,8 @@ ein Screenshot ist nur dann die richtige Form, wenn die Aussage **im Bild** stec
 Steht Text bereits im verwendeten Crop, schreibe ihn nicht zusätzlich als HTML ab.
 
 **Der Kasten schneidet eine Liste oder Tabelle durch?** Halt dich an den Kasten und nenn die
-abgeschnittenen Zeilen in der Themenliste unter `Offene Punkte`.
+abgeschnittenen Zeilen in der Themenliste unter `Offene Punkte`. Dasselbe gilt für einen Satz
+außerhalb des Kastens, der zu dessen Thema gehört.
 
 **Ein Kasten allein verlangt keinen Zusatz.** Nennt der Folientext einen Begriff, den er nicht
 erklärt, bleibt das so. Der Nutzer markiert den Begriff gelb, wenn er mehr will. Es gilt die
@@ -86,7 +87,8 @@ So gehst du vor:
    nur, wenn die Quelle eins hat. Trag die Quelle in `erweiterungen_quellen.md` ein.
 
 Steht der Begriff auch in einem Kasten, kommt beides: der Kastentext als Inhalt und die
-Erklärung darunter. Ein Textmarker auf einer Quellenangabe oder einem ganzen Satz ist keine
+Erklärung darunter. Das gilt auch, wenn der Kasten den Begriff schon definiert: Der Nutzer hat die
+Definition gesehen und will trotzdem mehr. Ein Textmarker auf einer Quellenangabe oder einem ganzen Satz ist keine
 Frage nach einem Begriff. Frag im Zweifel den Nutzer.
 
 ### 3. Notiz (FreeText, Haftnotiz, oft rot umrandet) — Anweisung, befolgen

@@ -24,7 +24,8 @@ Hat deine Umgebung eine eigene Websuche, nutze dann diese und nenn das im Berich
 
 Du lieferst die Zusätze, die der Nutzer durch einen gelben Textmarker oder eine Notiz verlangt,
 und sonst nichts. Du schreibst nie aus dem Gedächtnis. Übungen, Klausuren und eigene Ideen sind
-kein Auslöser.
+kein Auslöser. Muster: `Beispiel/build_lernblatt.py` (p2, p7) und
+`Beispiel/erweiterungen_quellen.md`.
 
 ## Pflichtlektüre
 

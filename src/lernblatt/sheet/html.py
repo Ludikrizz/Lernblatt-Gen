@@ -128,7 +128,7 @@ table.lb{ border-collapse:collapse; width:100%; margin:.3em 0 .5em; font-size:.9
 table.lb th{ color:var(--blau); font-weight:600; text-align:left; padding:.25em .5em;
              border-bottom:2px solid var(--blau); }
 table.lb td{ border-bottom:1px solid #cfd4dc; padding:.25em .5em; vertical-align:top; }
-table.lb td:first-child{ font-weight:600; }
+table.lb.titel td:first-child{ font-weight:600; }
 table.lb img{ display:block; max-width:100%; height:auto; }
 .knopf{ position:fixed; top:12px; right:12px; z-index:9; display:flex; gap:8px; }
 .knopf summary{ list-style:none; }
@@ -204,6 +204,8 @@ h2,h3{ scroll-margin-top:.6rem; }
   /* Ragt ein Bild über den Rand, verkleinert Chrome das ganze Blatt. */
   .neben img.shot,table.lb img{ max-width:100% !important; }
   h1,h2,h3,.akzent,.sublabel,.etikett{ break-after:avoid; }
+  /* Ein Hinweis am Ende eines Themas gehört zu seinem Thema, nicht zum nächsten. */
+  .akzent:has(+ h2),.akzent:has(+ h3){ break-after:auto; }
   /* Über beide Spalten gesetzt, stünde ein Kapiteltitel allein am Seitenende. */
   .kurz h2.deck{ column-span:none; }
   /* Kein einzelner Listenpunkt, keine einzelne Zeile, kein Bild ohne seinen Vorspann. */
@@ -288,6 +290,15 @@ NUMMER = re.compile(r"(?:<b>)?\d+\.\s")
 def _mit_label(text):
     """Setzt das Label vor dem Doppelpunkt fett. Labels sind Anker beim Lernen."""
     return LABEL.sub(r"<b>\1</b>", text)
+
+
+def _unterliste(punkte):
+    """Eingerückte Liste unter einem Stichpunkt, beliebig tief."""
+    if not punkte:
+        return ""
+    paare = [(p, ()) if isinstance(p, str) else p for p in punkte]
+    inhalt = "".join(f"<li>{_mit_label(t)}{_unterliste(u)}</li>" for t, u in paare)
+    return f'<ul class="text">{inhalt}</ul>'
 
 
 def _klartext(markup):
@@ -507,12 +518,13 @@ class LernblattHTML:
         self._pflicht("glossar")
         self._punkt(f'<li><b>{term}</b><span class="def">{definition}</span></li>', True)
 
-    def bullet(self, text, color=None):
+    def bullet(self, text, color=None, unter=()):
+        """Stichpunkt. `unter` sind seine Unterpunkte: Text oder (Text, [Unterpunkte])."""
         text = _mit_label(text)
         # Ein Schritt "1. ..." traegt seine Nummer selbst und braucht keinen Punkt davor.
         arten = [a for a, ja in (("red", color == "red"), ("nr", NUMMER.match(text))) if ja]
         cls = f' class="{" ".join(arten)}"' if arten else ""
-        self._punkt(f"<li{cls}>{text}</li>")
+        self._punkt(f"<li{cls}>{text}{_unterliste(unter)}</li>")
 
     def img_tag(self, fname, width=None, alt="", anteil=None):
         """<img> mit Platzhalter statt Bilddaten — auch fuer eine Tabellenzelle.
@@ -555,15 +567,17 @@ class LernblattHTML:
         cap = f"<figcaption>{html.escape(hinweis)}</figcaption>" if hinweis else ""
         self._add(f"<figure>{self.img_tag(fname, width, alt, anteil)}{cap}</figure>")
 
-    def tabelle(self, kopf, zeilen):
+    def tabelle(self, kopf, zeilen, zeilentitel=True):
         """Tabelle aus Kopfzeile und Zeilen. Zellen duerfen HTML enthalten —
         `img_tag()` setzt ein Bild hinein. Eine Zuordnung (Verfahren -> Paradigma
         -> Beispiel -> Grafik) liest sich als Tabelle deutlich schneller als als
         Fliesstext, und genau danach fragen die Notizen im PDF meistens.
+        Die erste Spalte ist fett. Stehen dort keine Zeilentitel: `zeilentitel=False`.
         """
+        art = "lb titel" if zeilentitel else "lb"
         k = "".join(f"<th>{c}</th>" for c in kopf)
         z = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in zeilen)
-        self._add(f'<table class="lb"><thead><tr>{k}</tr></thead><tbody>{z}</tbody></table>')
+        self._add(f'<table class="{art}"><thead><tr>{k}</tr></thead><tbody>{z}</tbody></table>')
 
     def raw(self, markup):
         """Roh-HTML, z.B. ein inline-SVG. Sparsam nutzen — alles, wofuer es oben

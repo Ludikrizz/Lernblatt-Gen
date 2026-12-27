@@ -35,8 +35,8 @@ Voraussetzungen: [uv](https://docs.astral.sh/uv/), ein Coding-Agent und optional
    | Pi | `/skill:lernblatt Datenbanken` |
    | andere | „Nutze den Skill lernblatt für Datenbanken“ |
 
-4. Prüf die Themenliste und gib sie frei. Danach baut der Agent das Lernblatt nach
-   `Kurse/<Fach>/output/`.
+4. Prüf die Themenliste und gib sie frei. Danach baut der Agent das Lernblatt:
+   `output/<Fach>/Lernblatt_<Fach>.html`.
 
 Der Agent ändert dein Material nicht. Alle Skills und
 Rollen liegen in `.agents/`. `AGENTS.md` erklärt jedem Agenten, wie er sie findet.
@@ -63,6 +63,7 @@ uv run lernblatt graph "<Fach>" --init
 - [`AGENTS.md`](AGENTS.md): Struktur, Befehle, Regeln und Zusammenarbeit.
 - [`Kurse/README.md`](Kurse/README.md): Layout der Kursdaten.
 - [`.agents/`](.agents/): Skills und Rollen für Agenten.
+- [`Beispiel/`](Beispiel/README.md): Beispiel mit Folien und fertigem Lernblatt.
 - [`docs/`](docs/): Stil, Markierungen, Bildzuschnitt und Skill-Design.
 
 Kursmaterial ist urheberrechtlich geschützt und kommt nie ins Repo.
