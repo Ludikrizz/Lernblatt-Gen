@@ -37,6 +37,7 @@ Claude Code, das diesen Ordner nicht selbst durchsucht. Es gibt keine Kopien in 
 | `themen-analyse` | Stufe 1: neues Fach oder neues Material | Fach | `work/planning/themenliste.md` zur Freigabe |
 | `lernblatt-erweiterung` | Stufe 2: gelber Textmarker oder Notiz verlangt mehr als den Folientext | Fach | belegte Zusätze und `work/analyses/erweiterungen_quellen.md` |
 | `lernblatt-generator` | Stufe 3: Blatt bauen, fortschreiben, korrigieren, andere Länge | Fach, optional Länge | HTML und Bilder unter `output/<Fach>/` |
+| `lernblatt-demo` | **Nur Vorführung**, wenn der Nutzer „demo“ schreibt. Getrennt von allen Fächern | keine | Blatt aus 5 Folien unter `Demo/output/`, in unter 5 Minuten |
 
 So nutzt du einen Skill:
 
@@ -89,6 +90,7 @@ docs/                     Design-, Inhalts- und Prozessdokumentation
 Beispiel/                 Referenzbeispiel: Folien und fertige Blätter (PNG, HTML)
   docs/                   Anleitung, Themenliste, Quellen
   skripte/                Build-Skript und erzeugen.py
+Demo/                     Live-Demo mit eigenen Kurse/ und output/, siehe Demo/README.md
 .agents/skills/           Projekt-Skills, Start: lernblatt
 .agents/agents/           Rollen für Subagenten
 scratch/                  temporäre Skripte und Renderprüfungen, nicht im Git
