@@ -14,11 +14,14 @@ Websuche, steht in `ergaenzt()` und hat eine Quelle in
 ## Referenzbeispiel: zuerst lesen
 
 `Beispiel/` zeigt an 9 Folien den ganzen Weg: Folien mit Markierungen, Themenliste, Quellen,
-Build-Skript und die fertigen Seiten. **Lies `Beispiel/README.md` vor jeder Arbeit an einem Fach.**
-Lies dazu `Beispiel/themenliste.md` vor einer Themenliste und `Beispiel/build_lernblatt.py` vor
-einer Ergänzung, einem Bau oder einer Prüfung. Halte dich an diese Form.
-Kannst du Bilder lesen, sieh dir auch `folien.png` und die `blatt-*.png` dort an. Übernimm nie den
-Inhalt. Gib einem Subagenten diesen Hinweis mit.
+Build-Skript und die fertigen Seiten. Halte dich an diese Form und übernimm nie den Inhalt.
+
+1. **Lies `Beispiel/docs/README.md` vor jeder Arbeit an einem Fach.**
+2. Vor einer Themenliste: `Beispiel/docs/themenliste.md`.
+3. Vor einer Ergänzung, einem Bau oder einer Prüfung: `Beispiel/skripte/build_lernblatt.py`.
+4. Kannst du Bilder lesen: `Beispiel/folien.png` und `Beispiel/blatt-*.png`.
+
+Gib einem Subagenten diese Liste mit.
 
 ## Skills und Rollen für jeden Agenten
 
@@ -82,7 +85,9 @@ Kurse/<Fach>/             Kursdaten, nicht im Git (Layout: Kurse/README.md)
   work/                   planning/, analyses/, build/, cache/
 output/<Fach>/            fertige Lernblätter und bilder/, nicht im Git
 docs/                     Design-, Inhalts- und Prozessdokumentation
-Beispiel/                 Referenzbeispiel: Eingabe, Zwischenstände, Ausgabe
+Beispiel/                 Referenzbeispiel: Folien und fertige Blätter (PNG, HTML)
+  docs/                   Anleitung, Themenliste, Quellen
+  skripte/                Build-Skript und erzeugen.py
 .agents/skills/           Projekt-Skills, Start: lernblatt
 .agents/agents/           Rollen für Subagenten
 scratch/                  temporäre Skripte und Renderprüfungen, nicht im Git
@@ -183,7 +188,7 @@ Ohne Argument entstehen `standard` und jede schon vorhandene Länge. Regeln je L
 
 Die Builds schreiben die HTML-Dateien vollständig neu. Bilder liegen neben dem
 HTML unter `output/<Fach>/bilder/` und werden relativ verlinkt, nicht als Base64
-eingebettet. Die Schriften stehen daneben in `schriften.css`.
+eingebettet. Die Schriftdateien liegen daneben in `schriften/`.
 
 Ein `<mark>` im fertigen HTML ist ein Änderungswunsch des Nutzers. Der Bau bricht ab, bis
 er eingearbeitet ist. Ablauf: `docs/html-style-guide.md`.

@@ -63,7 +63,8 @@ uv run lernblatt graph "<Fach>" --init
 - [`AGENTS.md`](AGENTS.md): Struktur, Befehle, Regeln und Zusammenarbeit.
 - [`Kurse/README.md`](Kurse/README.md): Layout der Kursdaten.
 - [`.agents/`](.agents/): Skills und Rollen für Agenten.
-- [`Beispiel/`](Beispiel/README.md): Beispiel mit Folien und fertigem Lernblatt.
+- [`Beispiel/`](Beispiel/): Folien und fertiges Lernblatt. Öffne `Lernblatt_Rechnerarchitektur.html`.
+  Die Erklärung steht in [`Beispiel/docs/README.md`](Beispiel/docs/README.md).
 - [`docs/`](docs/): Stil, Markierungen, Bildzuschnitt und Skill-Design.
 
 Kursmaterial ist urheberrechtlich geschützt und kommt nie ins Repo.

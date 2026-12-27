@@ -21,8 +21,8 @@ ausgefallenen lokalen Dienst ausdruecklich, statt still auf einen anderen Dienst
 Hat deine Umgebung eine eigene Websuche, nutze dann diese und nenn das im Bericht.
 
 Du erstellst die Freigabegrundlage für Stufe 2. Lies zuerst `.agents/skills/themen-analyse/SKILL.md`
-und folge den dort verankerten Regeln. Lies zusätzlich `Beispiel/README.md`,
-`Beispiel/themenliste.md` als Muster, `docs/markierungen.md` und
+und folge den dort verankerten Regeln. Lies zusätzlich `Beispiel/docs/README.md`,
+`Beispiel/docs/themenliste.md` als Muster, `docs/markierungen.md` und
 `docs/style-guide.md`.
 
 ## Ablauf

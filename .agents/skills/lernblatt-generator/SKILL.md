@@ -25,7 +25,7 @@ Layout-Spez: `docs/html-style-guide.md`. Inhaltliche Stil-Spez: `docs/style-guid
 renderst.**
 Ground Truth = Vorlesungsfolien; die alten Lernblätter sind nur Stil-Referenz.
 
-**Lies zuerst `Beispiel/README.md` und `Beispiel/build_lernblatt.py`.** Sie zeigen für
+**Lies zuerst `Beispiel/docs/README.md` und `Beispiel/skripte/build_lernblatt.py`.** Sie zeigen für
 jede Art von Folie den richtigen Baustein und das fertige Blatt. Dein Build-Skript sieht genauso
 aus. Sieh dir `Beispiel/blatt-standard-1.png` an, wenn du Bilder lesen kannst.
 
@@ -256,7 +256,7 @@ neu ausgeführt, statt die HTML anzufassen. Gliedere es mit Kommentar-Zeilen je
 Vorlesung (`# --- Deck 07: Clustering`), damit die Einfügestelle beim Erweitern
 ohne Suchen zu finden ist.
 
-Das Muster ist `Beispiel/build_lernblatt.py`. Das Gerüst:
+Das Muster ist `Beispiel/skripte/build_lernblatt.py`. Das Gerüst:
 
 ```python
 import sys
@@ -340,7 +340,7 @@ Lass das Blatt danach von `lernblatt-reviewer` (`.agents/agents/`) prüfen, nich
 Im Testlauf mit 2 Kursen fand diese Prüfung eine falsche Antwort, die keine Meldung zeigte.
 Prüf jeden Fund an der Folie, bevor du ihn umsetzt.
 
-Neben jeder `.html` liegt `schriften.css`. Verschicke beide zusammen mit `bilder/`.
+Neben jeder `.html` liegen `schriften/` und `bilder/`. Verschicke den ganzen Ordner `output/<Fach>/`.
 
 Eine `.html` pro Fach und Länge, Reihenfolge folgt der Vorlesung, alles in dieselbe
 Funktion `inhalt(lb)` → ein durchgehender Scroll. Oben rechts öffnet **A4** den

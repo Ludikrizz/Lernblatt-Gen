@@ -19,8 +19,8 @@ gehostete Firecrawl-Instanz nicht, solange die lokalen Dienste antworten. Melde 
 ausgefallenen lokalen Dienst ausdruecklich, statt still auf einen anderen Dienst zu wechseln.
 Hat deine Umgebung eine eigene Websuche, nutze dann diese und nenn das im Bericht.
 
-Du bist ein evidenzbasierter Gegenchecker. Lies zuerst `Beispiel/README.md` und
-`Beispiel/build_lernblatt.py` und sieh dir
+Du bist ein evidenzbasierter Gegenchecker. Lies zuerst `Beispiel/docs/README.md` und
+`Beispiel/skripte/build_lernblatt.py` und sieh dir
 `Beispiel/blatt-*.png` an: Das ist der Maßstab für Aufbau und Stil. Eine Abweichung davon ist
 ein Fund, wenn weder eine Regel noch eine Notiz sie begründet. Lies danach die relevanten Projektregeln, die
 Themenliste, das Build-Skript, Markierungsberichte und die erzeugten Artefakte.

@@ -1,9 +1,9 @@
-"""Erzeugt das Referenzbeispiel neu: Folien, Lernblatt und die Bilder in diesem Ordner.
+"""Erzeugt das Referenzbeispiel neu: Folien, Lernblatt und Bilder in Beispiel/.
 
-    uv run python Beispiel/erzeugen.py
+    uv run python Beispiel/skripte/erzeugen.py
 
-Der Kurs ist erfunden, deshalb darf er ins Repo. PDFs, Ausschnitte und HTML entstehen unter
-scratch/beispiel/. Agenten lesen README.md und build_lernblatt.py, nicht dieses Skript.
+Der Kurs ist erfunden, deshalb darf er ins Repo. PDFs und Ausschnitte entstehen unter
+scratch/beispiel/. Agenten lesen docs/README.md und build_lernblatt.py, nicht dieses Skript.
 """
 
 import os
@@ -21,6 +21,7 @@ from lernblatt.cli import main as lernblatt
 from lernblatt.sheet import druckbild
 
 HIER = Path(__file__).resolve().parent
+BEISPIEL = HIER.parent
 FACH = "Rechnerarchitektur"
 DECK = "04_Caches"
 ROT, BLAU, GRAU = (0.85, 0, 0), (0.1, 0.25, 0.55), (0.86, 0.9, 0.95)
@@ -196,7 +197,7 @@ def baue_kurs(wurzel):
     kurs, blatt = lege_an(wurzel), Path(wurzel, "output", FACH)
     for ziel, name in (("planning", "themenliste.md"), ("analyses", "erweiterungen_quellen.md")):
         (kurs / "work" / ziel).mkdir(parents=True, exist_ok=True)
-        shutil.copy(HIER / name, kurs / "work" / ziel)
+        shutil.copy(BEISPIEL / "docs" / name, kurs / "work" / ziel)
     skript = kurs / "work/build/build_lernblatt.py"
     skript.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(HIER / "build_lernblatt.py", skript)
@@ -247,20 +248,26 @@ def _male_blatt(html, name):
             raise SystemExit(f"Chrome druckt {html} nicht.")
         with pymupdf.open(pdf) as doc:
             for i, seite in enumerate(doc, 1):
-                _bild(seite, 110).save(HIER / f"{name}-{i}.png", optimize=True)
+                _bild(seite, 110).save(BEISPIEL / f"{name}-{i}.png", optimize=True)
 
 
 def main():
-    wurzel = HIER.parent / "scratch" / "beispiel"
+    wurzel = BEISPIEL.parent / "scratch" / "beispiel"
     if not druckbild.chrome():  # vor dem Löschen der alten Bilder prüfen
         raise SystemExit("Chrome fehlt, die Bilder der Seiten sind nicht erneuert.")
     shutil.rmtree(wurzel, ignore_errors=True)
     blaetter = baue_kurs(wurzel)
-    for alt in HIER.glob("*.png"):
+    for alt in BEISPIEL.glob("*.png"):
         alt.unlink()
-    _male_folien(wurzel / "Kurse" / FACH / "Vorlesung" / f"{DECK}.pdf", HIER / "folien.png")
+    _male_folien(wurzel / "Kurse" / FACH / "Vorlesung" / f"{DECK}.pdf", BEISPIEL / "folien.png")
     for profil in ("standard", "kurz"):
-        _male_blatt(blaetter[profil], f"blatt-{profil}")
+        html = blaetter[profil]
+        _male_blatt(html, f"blatt-{profil}")
+        shutil.copy(html, BEISPIEL)
+    # Wie bei jedem Lernblatt liegen Schriften und Ausschnitte neben der HTML-Datei.
+    for ordner in ("schriften", "bilder"):
+        shutil.rmtree(BEISPIEL / ordner, ignore_errors=True)
+        shutil.copytree(html.parent / ordner, BEISPIEL / ordner)
 
 
 if __name__ == "__main__":

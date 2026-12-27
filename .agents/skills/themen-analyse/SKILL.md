@@ -392,8 +392,8 @@ mit Rang `Bonus` aus — zuletzt lernen, Aufwand klein halten.
 
 ### 8. Relevanz-Tabelle ausgeben
 Schreibe `Kurse/<Fach>/work/planning/themenliste.md` und lege sie dem Nutzer vor. Ein
-fertiges Muster ist `Beispiel/themenliste.md`, die Folien dazu erklärt
-`Beispiel/README.md`. Lies beide vorher. Aufbau der Datei:
+fertiges Muster ist `Beispiel/docs/themenliste.md`, die Folien dazu erklärt
+`Beispiel/docs/README.md`. Lies beide vorher. Aufbau der Datei:
 
 1. `Freigabe: offen`. Nach der Freigabe steht dort, wer sie wann erteilt hat.
 2. `## Quellenlage` und die Rechnung zum Budget.

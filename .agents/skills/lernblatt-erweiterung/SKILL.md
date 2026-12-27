@@ -19,8 +19,8 @@ Das Lernblatt besteht aus dem Wortlaut der Folien. Dieser Skill liefert die einz
 Zusätze, die der Nutzer durch eine Markierung verlangt. Verbindlich ist die Quellenregel in
 `docs/style-guide.md`, Abschnitt 1.
 
-Muster für Text und Ledger: `Beispiel/build_lernblatt.py` (p2 und p7) und
-`Beispiel/erweiterungen_quellen.md`. Die Erklärung dazu steht in `Beispiel/README.md`.
+Muster für Text und Ledger: `Beispiel/skripte/build_lernblatt.py` (p2 und p7) und
+`Beispiel/docs/erweiterungen_quellen.md`. Die Erklärung dazu steht in `Beispiel/docs/README.md`.
 
 ## Auslöser
 

@@ -15,7 +15,7 @@ Aufruf: Der Nutzer nennt einen Ordner unter `Kurse/`, zum Beispiel `lernblatt Da
 das Fach, zeig die Ordner unter `Kurse/` und frag. `Beispielkurs` ist nur die leere Vorlage.
 
 Dieser Skill steuert nur den Ablauf. Die Regeln stehen in `AGENTS.md` und in den Skills der
-einzelnen Stufen. Lies jeden davon erst, wenn seine Stufe beginnt. Nur `Beispiel/README.md`
+einzelnen Stufen. Lies jeden davon erst, wenn seine Stufe beginnt. Nur `Beispiel/docs/README.md`
 liest du sofort: Dort siehst du an einem Beispiel, was am Ende herauskommen soll. Alle Befehle laufen aus der
 Projektwurzel, dem Ordner mit `AGENTS.md`.
 

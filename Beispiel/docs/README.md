@@ -1,17 +1,18 @@
 # Referenzbeispiel: so sieht ein Lernblatt aus
 
-**Das Muster für Aufbau, Stil und Form.** Lies diese Datei zuerst, dazu `themenliste.md` vor einer
-Themenliste und `build_lernblatt.py` vor einer Ergänzung, einem Bau oder einer Prüfung. Mach es
-genauso. Kannst du Bilder
-lesen, sieh dir auch die Seiten an. Der Kurs ist erfunden: Übernimm die Form, nie den Inhalt.
+**Das Muster für Aufbau, Stil und Form.** Lies diese Datei zuerst, dazu
+`themenliste.md` vor einer Themenliste und `build_lernblatt.py` vor einer Ergänzung, einem Bau oder
+einer Prüfung. Mach es genauso. Kannst du Bilder lesen, sieh dir auch die Seiten an. Der Kurs ist
+erfunden: Übernimm die Form, nie den Inhalt.
 
 | Schritt | Datei | Was sie zeigt |
 |---|---|---|
-| Eingabe | `folien.png` | 9 Folien mit Kästen, Textmarker und Notiz |
-| Stufe 1 | `themenliste.md` | Themenliste **nach** der Freigabe. Du schreibst `Freigabe: offen` und wartest auf den Nutzer |
-| Stufe 2 | `erweiterungen_quellen.md` | Quellen der 2 Zusätze |
-| Stufe 3 | `build_lernblatt.py` | **der Quelltext des Lernblatts** |
-| Ergebnis | `blatt-standard-1.png`, `blatt-standard-2.png`, `blatt-kurz-1.png` | die gedruckten Seiten |
+| Eingabe | `Beispiel/folien.png` | 9 Folien mit Kästen, Textmarker und Notiz |
+| Stufe 1 | `Beispiel/docs/themenliste.md` | Themenliste **nach** der Freigabe. Du schreibst `Freigabe: offen` und wartest auf den Nutzer |
+| Stufe 2 | `Beispiel/docs/erweiterungen_quellen.md` | Quellen der 2 Zusätze |
+| Stufe 3 | `Beispiel/skripte/build_lernblatt.py` | **der Quelltext des Lernblatts** |
+| Ergebnis | `Beispiel/blatt-standard-1.png`, `Beispiel/blatt-standard-2.png`, `Beispiel/blatt-kurz-1.png` | die gedruckten Seiten |
+| Ergebnis | `Beispiel/Lernblatt_Rechnerarchitektur.html`, `Beispiel/Lernblatt_Rechnerarchitektur_kurz.html` | das Blatt für den Browser, mit `bilder/` und `schriften/` daneben wie unter `output/<Fach>/`. Zum Nachbauen lies das Build-Skript, nicht das HTML |
 
 ## Von der Folie zum Blatt
 
@@ -91,5 +92,5 @@ Regeln und Grenzfälle stehen in `docs/style-guide.md`, `docs/html-style-guide.m
 Regel. Melde den Widerspruch.
 
 Neu erzeugen nach einer Änderung an Stil oder Bausteinen:
-`uv run python Beispiel/erzeugen.py`. Das ganze Blatt als HTML liegt danach unter
-`scratch/beispiel/output/`.
+`uv run python Beispiel/skripte/erzeugen.py`. Das Skript erneuert die Bilder und
+die HTML-Dateien. Der ganze Kurs mit PDFs liegt danach unter `scratch/beispiel/`.

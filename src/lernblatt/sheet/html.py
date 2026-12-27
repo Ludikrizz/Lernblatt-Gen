@@ -10,6 +10,7 @@ import html
 import json
 import os
 import re
+import shutil
 import unicodedata
 from contextlib import contextmanager
 from functools import cache
@@ -49,17 +50,25 @@ SCHRIFTEN = (
 )
 
 
-@cache
-def schriften_css():
-    """@font-face mit eingebetteten Schriften.
+SCHRIFTORDNER = Path(__file__).with_name("schriften")
 
-    Als eigene Stildatei neben dem Lernblatt bleibt die .html klein. Direkt verlinkte
-    Schriftdateien sperrt Firefox bei lokal geoeffneten Seiten, data:-URIs nicht.
+
+@cache
+def schriften_css(bundle=False):
+    """@font-face je Schrift. Die Dateien liegen in schriften/ neben dem Lernblatt.
+
+    Nur `bundle=True` schreibt die Schriftdaten selbst in die Seite. Firefox sperrt
+    verlinkte Schriften bei lokal geoeffneten Seiten und zeigt dann eine Ersatzschrift.
     """
-    ordner = Path(__file__).with_name("schriften")
+
+    def quelle(datei):
+        if bundle:
+            return f"data:font/woff2;base64,{b64_of(SCHRIFTORDNER / f'{datei}.woff2')}"
+        return f"schriften/{datei}.woff2"
+
     return "".join(
-        f'@font-face{{ font-family:"{name}"; font-weight:{gewicht}; src:url(data:font/woff2;'
-        f'base64,{b64_of(ordner / f"{datei}.woff2")}) format("woff2"); }}\n'
+        f'@font-face{{ font-family:"{name}"; font-weight:{gewicht}; '
+        f'src:url({quelle(datei)}) format("woff2"); }}\n'
         for name, datei, gewicht in SCHRIFTEN
     )
 
@@ -216,12 +225,16 @@ h2,h3{ scroll-margin-top:.6rem; }
 """
 
 
-def _seite():
+def _seite(profil):
     """Schmaler Rand, damit der Text die ganze A4-Breite nutzt, und die Seitenzahl.
-    Andere Browser als Chrome und Edge lassen die Seitenzahl weg."""
+    Andere Browser als Chrome und Edge lassen die Seitenzahl weg.
+
+    Sie nutzt die Schrift des Blatts. Eine Schrift, die nur hier vorkommt, lädt Chrome in
+    der Ein-Datei-Fassung zu spät, und die Seitenzahl fehlt."""
+    schrift = "Source Sans 3" if profil == "kurz" else "Lexend"
     return (
         "@page{ size:A4; margin:10mm 10mm 13mm; @bottom-center{ content:counter(page); "
-        'font:9pt "Source Sans 3",sans-serif; color:#555; } }\n'
+        f'font:9pt "{schrift}",sans-serif; color:#555; }} }}\n'
     )
 
 
@@ -605,16 +618,11 @@ class LernblattHTML:
             f'<div class="knopf">{menue if links else ""}{abfrage}'
             '<button onclick="lbDruck()" title="Druckdialog für A4 öffnen">A4</button></div>'
         )
-        fonts = (
-            f"<style>{schriften_css()}</style>"
-            if bundle
-            else '<link rel="stylesheet" href="schriften.css">'
-        )
         doc = (
             f'<!doctype html>\n<html lang="de"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n{fonts}\n"
-            f"<style>{CSS}{_seite()}</style>\n"
+            f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n"
+            f"<style>{schriften_css(bundle)}{CSS}{_seite(self.profil)}</style>\n"
             f"</head>\n"
             f'<body class="{self.profil}">\n{knopf}\n<main class="page">\n'
             f'<div id="rail" data-a4="{A4_PX[self.profil]}"></div>\n'
@@ -651,7 +659,8 @@ class LernblattHTML:
         doc = self.html(os.path.dirname(out_path), bundle)
         open(out_path, "w", encoding="utf-8").write(doc)
         if not bundle:
-            Path(out_path).with_name("schriften.css").write_text(schriften_css(), encoding="utf-8")
+            ziel = Path(out_path).with_name("schriften")
+            shutil.copytree(SCHRIFTORDNER, ziel, dirs_exist_ok=True)
         kb = len(doc.encode()) / 1024
         art = "eingebettet" if bundle else f"{len(self.bilder)} Bilder verlinkt"
         print(f"{out_path}  {kb:.0f} KB  ({art})")

@@ -72,11 +72,12 @@ def test_text_can_stand_beside_an_image(tmp_path):
 def test_fonts_travel_with_the_sheet(tmp_path):
     lb = LernblattHTML("T")
     text = Path(lb.save(tmp_path / "a.html")).read_text(encoding="utf-8")
-    css = (tmp_path / "schriften.css").read_text(encoding="utf-8")
-    assert 'href="schriften.css"' in text and "font/woff2" not in text
-    assert css.count("data:font/woff2;base64,") == 4 and "http" not in css
+    dateien = re.findall(r"url\((schriften/[\w-]+\.woff2)\)", text)
+    assert len(dateien) == 4 and all((tmp_path / d).is_file() for d in dateien)
+    assert "base64" not in text and not list(tmp_path.glob("*.css"))
+    assert (tmp_path / "schriften" / "Lexend-LICENSE.txt").is_file()
     paket = Path(lb.save(tmp_path / "b.html", bundle=True)).read_text(encoding="utf-8")
-    assert "schriften.css" not in paket and paket.count("data:font/woff2;base64,") == 4
+    assert "schriften/" not in paket and paket.count("data:font/woff2;base64,") == 4
 
 
 def test_image_keeps_its_size_in_the_narrow_columns_of_kurz(tmp_path):

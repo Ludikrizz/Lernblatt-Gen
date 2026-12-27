@@ -40,8 +40,9 @@ Gründe und Belege: [gestaltung.md](gestaltung.md).
 
 ### Schriften
 Lexend und Source Sans 3 liegen mit ihrer Lizenz (SIL OFL 1.1) unter
-`src/lernblatt/sheet/schriften/`. `save()` schreibt sie als `schriften.css` neben das
-Lernblatt. **Verschicke diese Datei mit**, sonst zeigt der Browser eine Ersatzschrift. Mit
+`src/lernblatt/sheet/schriften/`. `save()` kopiert den Ordner als `schriften/` neben das
+Lernblatt, das HTML verlinkt die Dateien nur. **Verschicke den Ordner mit**, sonst zeigt der Browser
+eine Ersatzschrift. Firefox zeigt sie bei lokal geöffneten Seiten immer, Chrome und Edge nicht. Mit
 `save(bundle=True)` stecken Schriften und Bilder in der einen `.html`.
 
 ## Drei Überschriften-Ebenen
@@ -101,8 +102,8 @@ weiter. Ein Bild ist im Druck höchstens 85 mm hoch.
 
 ## Bau-Muster
 Das vollständige Muster mit jedem üblichen Baustein ist
-[Beispiel/build_lernblatt.py](../Beispiel/build_lernblatt.py). Welche Folie zu welchem Baustein führt,
-steht in [Beispiel/README.md](../Beispiel/README.md).
+[Beispiel/skripte/build_lernblatt.py](../Beispiel/skripte/build_lernblatt.py). Welche Folie zu welchem Baustein führt,
+steht in [Beispiel/docs/README.md](../Beispiel/docs/README.md).
 
 ### Drei Längen aus einem Skript
 Was die Längen inhaltlich unterscheidet, steht in `style-guide.md`, Abschnitt 2.
