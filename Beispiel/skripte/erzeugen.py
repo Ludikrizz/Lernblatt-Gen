@@ -19,6 +19,7 @@ from PIL import Image
 
 from lernblatt.cli import main as lernblatt
 from lernblatt.sheet import druckbild
+from lernblatt.sheet.html import SCHRIFTORDNER
 
 HIER = Path(__file__).resolve().parent
 BEISPIEL = HIER.parent
@@ -251,6 +252,13 @@ def _male_blatt(html, name):
                 _bild(seite, 110).save(BEISPIEL / f"{name}-{i}.png", optimize=True)
 
 
+def fuer_beispiel(html):
+    """Das Blatt mit Schriftpfaden, die von Beispiel/ aus stimmen."""
+    pfad = os.path.relpath(SCHRIFTORDNER, BEISPIEL).replace(os.sep, "/")
+    text = html.read_text(encoding="utf-8")
+    return re.sub(r'url\("[^"]*/(?=[\w-]+\.woff2")', f'url("{pfad}/', text)
+
+
 def main():
     wurzel = BEISPIEL.parent / "scratch" / "beispiel"
     if not druckbild.chrome():  # vor dem Löschen der alten Bilder prüfen
@@ -263,11 +271,9 @@ def main():
     for profil in ("standard", "kurz"):
         html = blaetter[profil]
         _male_blatt(html, f"blatt-{profil}")
-        shutil.copy(html, BEISPIEL)
-    # Wie bei jedem Lernblatt liegen Schriften und Ausschnitte neben der HTML-Datei.
-    for ordner in ("schriften", "bilder"):
-        shutil.rmtree(BEISPIEL / ordner, ignore_errors=True)
-        shutil.copytree(html.parent / ordner, BEISPIEL / ordner)
+        (BEISPIEL / html.name).write_text(fuer_beispiel(html), encoding="utf-8", newline="\n")
+    shutil.rmtree(BEISPIEL / "bilder", ignore_errors=True)
+    shutil.copytree(html.parent / "bilder", BEISPIEL / "bilder")
 
 
 if __name__ == "__main__":

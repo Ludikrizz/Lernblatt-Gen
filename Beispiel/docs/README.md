@@ -12,7 +12,7 @@ erfunden: Übernimm die Form, nie den Inhalt.
 | Stufe 2 | `Beispiel/docs/erweiterungen_quellen.md` | Quellen der 2 Zusätze |
 | Stufe 3 | `Beispiel/skripte/build_lernblatt.py` | **der Quelltext des Lernblatts** |
 | Ergebnis | `Beispiel/blatt-standard-1.png`, `Beispiel/blatt-standard-2.png`, `Beispiel/blatt-kurz-1.png` | die gedruckten Seiten |
-| Ergebnis | `Beispiel/Lernblatt_Rechnerarchitektur.html`, `Beispiel/Lernblatt_Rechnerarchitektur_kurz.html` | das Blatt für den Browser, mit `bilder/` und `schriften/` daneben wie unter `output/<Fach>/`. Zum Nachbauen lies das Build-Skript, nicht das HTML |
+| Ergebnis | `Beispiel/Lernblatt_Rechnerarchitektur.html`, `Beispiel/Lernblatt_Rechnerarchitektur_kurz.html` | das Blatt für den Browser, mit `bilder/` daneben wie unter `output/<Fach>/`. Zum Nachbauen lies das Build-Skript, nicht das HTML |
 
 ## Von der Folie zum Blatt
 

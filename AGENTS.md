@@ -186,9 +186,16 @@ baue("<Fach>", inhalt, sys.argv[1:])
 Ohne Argument entstehen `standard` und jede schon vorhandene Länge. Regeln je Länge:
 `docs/style-guide.md`, Abschnitt 2.
 
-Die Builds schreiben die HTML-Dateien vollständig neu. Bilder liegen neben dem
-HTML unter `output/<Fach>/bilder/` und werden relativ verlinkt, nicht als Base64
-eingebettet. Die Schriftdateien liegen daneben in `schriften/`.
+Die Builds schreiben die HTML-Dateien vollständig neu.
+
+**Keine eingebetteten Daten, keine Kopien.** Das spart Tokens und hält die Ordner klein:
+
+- Schreib nie Schrift- oder Bilddaten (Base64, `data:`) in eine HTML-, CSS- oder andere Textdatei.
+- Die Schriften liegen genau einmal im Repo, unter `src/lernblatt/sheet/schriften/`. Jedes Blatt
+  verlinkt sie. Kopiere sie in keinen Fachordner und leg dort keine Schrift-CSS an.
+- Neben dem HTML liegt nur `bilder/`, relativ verlinkt.
+- Einzige Ausnahme: Der Nutzer will ein Blatt verschicken und verlangt eine einzelne Datei. Dafür gibt
+  es `save(bundle=True)`. Lies diese Datei nie.
 
 Ein `<mark>` im fertigen HTML ist ein Änderungswunsch des Nutzers. Der Bau bricht ab, bis
 er eingearbeitet ist. Ablauf: `docs/html-style-guide.md`.

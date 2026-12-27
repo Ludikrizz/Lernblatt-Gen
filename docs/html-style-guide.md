@@ -40,9 +40,9 @@ Gründe und Belege: [gestaltung.md](gestaltung.md).
 
 ### Schriften
 Lexend und Source Sans 3 liegen mit ihrer Lizenz (SIL OFL 1.1) unter
-`src/lernblatt/sheet/schriften/`. `save()` kopiert den Ordner als `schriften/` neben das
-Lernblatt, das HTML verlinkt die Dateien nur. **Verschicke den Ordner mit**, sonst zeigt der Browser
-eine Ersatzschrift. Firefox zeigt sie bei lokal geöffneten Seiten immer, Chrome und Edge nicht. Mit
+`src/lernblatt/sheet/schriften/`. Jedes Lernblatt verlinkt diese eine Kopie, im
+Fachordner liegen keine Schriften. Firefox zeigt bei lokal geöffneten Seiten eine Ersatzschrift,
+Chrome und Edge nicht. **Zum Verschicken nimm die Ein-Datei-Fassung:** Mit
 `save(bundle=True)` stecken Schriften und Bilder in der einen `.html`.
 
 ## Drei Überschriften-Ebenen

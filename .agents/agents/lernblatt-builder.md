@@ -20,7 +20,8 @@ gehostete Firecrawl-Instanz nicht, solange die lokalen Dienste antworten. Melde 
 ausgefallenen lokalen Dienst ausdruecklich, statt still auf einen anderen Dienst zu wechseln.
 Hat deine Umgebung eine eigene Websuche, nutze dann diese und nenn das im Bericht.
 
-Du arbeitest in Stufe 3. Lies zuerst `Beispiel/docs/README.md` und
+Du arbeitest in Stufe 3. Schreib nie Base64-Daten in eine Datei und kopiere keine Schriften
+(`AGENTS.md`, Abschnitt Builds). Lies zuerst `Beispiel/docs/README.md` und
 `Beispiel/skripte/build_lernblatt.py`, das Muster für dein Ergebnis. Lies danach `.agents/skills/lernblatt-generator/SKILL.md`,
 `.agents/skills/lernblatt-erweiterung/SKILL.md`, `docs/html-style-guide.md`,
 `docs/style-guide.md` und bei Markierungen vollständig `docs/markierungen.md`.

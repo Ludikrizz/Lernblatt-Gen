@@ -340,7 +340,10 @@ Lass das Blatt danach von `lernblatt-reviewer` (`.agents/agents/`) prüfen, nich
 Im Testlauf mit 2 Kursen fand diese Prüfung eine falsche Antwort, die keine Meldung zeigte.
 Prüf jeden Fund an der Folie, bevor du ihn umsetzt.
 
-Neben jeder `.html` liegen `schriften/` und `bilder/`. Verschicke den ganzen Ordner `output/<Fach>/`.
+Neben der `.html` liegt nur `bilder/`. Die Schriften verlinkt `save()` aus
+`src/lernblatt/sheet/schriften/`. Leg keine Kopie der Schriften und keine Schrift-CSS an und schreib
+nie Base64-Daten in eine Datei. Nur wenn der Nutzer das Blatt verschicken will, bau eine einzelne Datei
+mit `save(bundle=True)`.
 
 Eine `.html` pro Fach und Länge, Reihenfolge folgt der Vorlesung, alles in dieselbe
 Funktion `inhalt(lb)` → ein durchgehender Scroll. Oben rechts öffnet **A4** den
@@ -351,9 +354,8 @@ wird nicht angeboten.
 - **Lies die erzeugte `.html` nie.** Sie ist ein Artefakt. Zum Prüfen screenshotten
   oder das Build-Skript lesen — das ist der Quelltext und ein Zehntel so groß.
 - **Bilder werden verlinkt, nicht eingebettet.** `save()` schreibt relative Pfade
-  nach `bilder/`; die Datei bleibt bei ~13 KB statt 631 KB. `save(bundle=True)`
-  erzeugt die Ein-Datei-Fassung zum Verschicken — die dann auch niemand mehr öffnet
-  außer einem Browser.
+  nach `bilder/`; die Datei bleibt bei ~13 KB statt 631 KB. `save(bundle=True)` nur auf
+  Wunsch des Nutzers, zum Verschicken.
 - **Rendere nach `<Ausgabeordner>/bilder/`** (`output/<Fach>/bilder/`), nicht
   nach `work/`. Die Bilder
   gehören zum Artefakt und ziehen mit ihm um.

@@ -10,7 +10,6 @@ import html
 import json
 import os
 import re
-import shutil
 import unicodedata
 from contextlib import contextmanager
 from functools import cache
@@ -53,22 +52,30 @@ SCHRIFTEN = (
 SCHRIFTORDNER = Path(__file__).with_name("schriften")
 
 
-@cache
-def schriften_css(bundle=False):
-    """@font-face je Schrift. Die Dateien liegen in schriften/ neben dem Lernblatt.
+def _verweis(pfad, basis):
+    """Relativer Verweis von `basis` auf eine Datei. Auf einem anderen Laufwerk gibt es
+    keinen, dann absolut: hässlich, aber die Seite bleibt vollständig."""
+    try:
+        return os.path.relpath(pfad, basis or ".").replace(os.sep, "/")
+    except ValueError:
+        return Path(pfad).resolve().as_uri()
 
-    Nur `bundle=True` schreibt die Schriftdaten selbst in die Seite. Firefox sperrt
-    verlinkte Schriften bei lokal geoeffneten Seiten und zeigt dann eine Ersatzschrift.
+
+@cache
+def schriften_css(basis=None, bundle=False):
+    """@font-face je Schrift. Alle Lernblätter verlinken dieselben Dateien im Paket.
+
+    Nur `bundle=True` schreibt die Schriftdaten selbst in die Seite, zum Verschicken. Firefox
+    sperrt verlinkte Schriften bei lokal geoeffneten Seiten und zeigt eine Ersatzschrift.
     """
 
     def quelle(datei):
-        if bundle:
-            return f"data:font/woff2;base64,{b64_of(SCHRIFTORDNER / f'{datei}.woff2')}"
-        return f"schriften/{datei}.woff2"
+        pfad = SCHRIFTORDNER / f"{datei}.woff2"
+        return f"data:font/woff2;base64,{b64_of(pfad)}" if bundle else _verweis(pfad, basis)
 
     return "".join(
         f'@font-face{{ font-family:"{name}"; font-weight:{gewicht}; '
-        f'src:url({quelle(datei)}) format("woff2"); }}\n'
+        f'src:url("{quelle(datei)}") format("woff2"); }}\n'
         for name, datei, gewicht in SCHRIFTEN
     )
 
@@ -622,7 +629,7 @@ class LernblattHTML:
             f'<!doctype html>\n<html lang="de"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"<title>{html.escape(self.titel + PROFILE[self.profil])}</title>\n"
-            f"<style>{schriften_css(bundle)}{CSS}{_seite(self.profil)}</style>\n"
+            f"<style>{schriften_css(basis, bundle)}{CSS}{_seite(self.profil)}</style>\n"
             f"</head>\n"
             f'<body class="{self.profil}">\n{knopf}\n<main class="page">\n'
             f'<div id="rail" data-a4="{A4_PX[self.profil]}"></div>\n'
@@ -635,14 +642,7 @@ class LernblattHTML:
             p = m.group(1)
             if bundle:
                 return f"data:image/png;base64,{b64_of(p)}"
-            try:
-                ziel = os.path.relpath(p, basis or ".").replace(os.sep, "/")
-            except ValueError:
-                # Bild und .html auf verschiedenen Laufwerken — dann gibt es keinen
-                # relativen Pfad. Absolut verlinken ist haesslich, aber die Seite
-                # zeigt Bilder statt kaputter Icons.
-                ziel = "file:///" + os.path.abspath(p).replace(os.sep, "/")
-            return html.escape(ziel)
+            return html.escape(_verweis(p, basis))
 
         return re.sub(f"{IMG_MARKE}(.*?){IMG_MARKE}", src, doc, flags=re.S)
 
@@ -658,9 +658,6 @@ class LernblattHTML:
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         doc = self.html(os.path.dirname(out_path), bundle)
         open(out_path, "w", encoding="utf-8").write(doc)
-        if not bundle:
-            ziel = Path(out_path).with_name("schriften")
-            shutil.copytree(SCHRIFTORDNER, ziel, dirs_exist_ok=True)
         kb = len(doc.encode()) / 1024
         art = "eingebettet" if bundle else f"{len(self.bilder)} Bilder verlinkt"
         print(f"{out_path}  {kb:.0f} KB  ({art})")

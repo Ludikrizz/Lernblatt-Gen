@@ -68,10 +68,10 @@ def test_the_guide_names_only_files_that_exist():
 
 def test_the_shown_sheet_is_the_current_build_with_its_images(blaetter):
     for profil in ("standard", "kurz"):
-        html = blaetter[profil].read_text(encoding="utf-8")
+        html = erzeugen.fuer_beispiel(blaetter[profil])
         assert (HIER / blaetter[profil].name).read_text(encoding="utf-8") == html, (
             "Neu erzeugen: uv run python Beispiel/skripte/erzeugen.py"
         )
         assert "base64" not in html
-        for datei in re.findall(r'src="([^"]+)"|url\(([^)]+)\)', html):
+        for datei in re.findall(r'src="([^"]+)"|url\("([^"]+)"\)', html):
             assert (HIER / "".join(datei)).is_file(), datei

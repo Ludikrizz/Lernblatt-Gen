@@ -69,13 +69,12 @@ def test_text_can_stand_beside_an_image(tmp_path):
     assert neben.count("<div>") + 1 == neben.count("</div>")
 
 
-def test_fonts_travel_with_the_sheet(tmp_path):
+def test_all_sheets_share_one_copy_of_the_fonts(tmp_path):
     lb = LernblattHTML("T")
     text = Path(lb.save(tmp_path / "a.html")).read_text(encoding="utf-8")
-    dateien = re.findall(r"url\((schriften/[\w-]+\.woff2)\)", text)
-    assert len(dateien) == 4 and all((tmp_path / d).is_file() for d in dateien)
-    assert "base64" not in text and not list(tmp_path.glob("*.css"))
-    assert (tmp_path / "schriften" / "Lexend-LICENSE.txt").is_file()
+    assert len(re.findall(r'url\("[^"]+/schriften/[\w-]+\.woff2"\)', text)) == 4
+    assert "base64" not in text
+    assert [p.name for p in tmp_path.iterdir()] == ["a.html"], "keine Kopien neben dem Blatt"
     paket = Path(lb.save(tmp_path / "b.html", bundle=True)).read_text(encoding="utf-8")
     assert "schriften/" not in paket and paket.count("data:font/woff2;base64,") == 4
 
